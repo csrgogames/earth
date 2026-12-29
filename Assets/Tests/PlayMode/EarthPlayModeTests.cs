@@ -148,8 +148,11 @@ namespace EARTH.Tests.PlayMode
             GeodeticPosition target = EarthGeodetic.DestinationPoint(
                 standing.Latitude, standing.Longitude, 90.0, 10000.0);
             origin.Rebase(target);
-            yield return null;
 
+            // Assert synchronously: handlers run inside Rebase.  Yielding
+            // first would let the player's next Update auto-rebase back
+            // to itself, because the character is now 10 km from the new
+            // origin, past the auto-rebase threshold.
             Assert.Greater(Vector3.Distance(worldBefore, player.transform.position), 1000f,
                            "the character did not move with the world");
 
@@ -162,6 +165,16 @@ namespace EARTH.Tests.PlayMode
             GeodeticPosition position = origin.ToGeodetic(player.transform.position);
             Assert.AreEqual(geodeticBefore.Latitude, position.Latitude, 1e-4);
             Assert.AreEqual(geodeticBefore.Longitude, position.Longitude, 1e-4);
+
+            yield return null;
+
+            // After a frame, the auto-rebase has centred the character on
+            // the new origin again; its geographic position is unchanged.
+            GeodeticPosition settled = origin.ToGeodetic(player.transform.position);
+            Assert.AreEqual(geodeticBefore.Latitude, settled.Latitude, 1e-4);
+            Assert.AreEqual(geodeticBefore.Longitude, settled.Longitude, 1e-4);
+            Assert.Less(player.transform.position.magnitude, 250f,
+                        "the auto-rebase did not centre the character");
         }
 
         [UnityTest]

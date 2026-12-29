@@ -20,9 +20,23 @@ namespace EARTH.Geospatial.Tests
         private static GoldenVectors _vectors;
 
         [Serializable]
+        private class Tolerances
+        {
+            // Unity's JsonUtility cannot populate a Dictionary, and a
+            // JSON object cannot populate a double[] field, so model
+            // the tolerance object explicitly.  Field names must match
+            // the keys written by Tools/generate_golden_vectors.py.
+            public double ecef_metres;
+            public double angle_degrees;
+            public double distance_metres;
+            public double illuminated_fraction;
+            public double position_metres;
+        }
+
+        [Serializable]
         private class GoldenVectors
         {
-            public double[] tolerances;
+            public Tolerances tolerances;
             public LocationVector[] locations;
             public DistanceVector[] distances;
             public BearingVector[] bearings;
@@ -142,7 +156,7 @@ namespace EARTH.Geospatial.Tests
         [Test]
         public void GeodeticToEcefMatchesTheReference()
         {
-            double tolerance = Load().tolerances[0];
+            double tolerance = Load().tolerances.ecef_metres;
 
             foreach (LocationVector entry in Load().locations)
             {
@@ -158,7 +172,7 @@ namespace EARTH.Geospatial.Tests
         [Test]
         public void EcefToGeodeticRoundTrips()
         {
-            double tolerance = Load().tolerances[0];
+            double tolerance = Load().tolerances.ecef_metres;
 
             foreach (LocationVector entry in Load().locations)
             {
@@ -177,7 +191,7 @@ namespace EARTH.Geospatial.Tests
         [Test]
         public void LocalTangentFrameRoundTrips()
         {
-            double tolerance = Load().tolerances[0];
+            double tolerance = Load().tolerances.ecef_metres;
 
             foreach (LocationVector entry in Load().locations)
             {
@@ -197,7 +211,7 @@ namespace EARTH.Geospatial.Tests
         [Test]
         public void LocalToEcefMatchesTheReference()
         {
-            double tolerance = Load().tolerances[0];
+            double tolerance = Load().tolerances.ecef_metres;
 
             foreach (LocationVector entry in Load().locations)
             {
@@ -219,7 +233,7 @@ namespace EARTH.Geospatial.Tests
         [Test]
         public void HaversineDistanceMatchesTheReference()
         {
-            double tolerance = Load().tolerances[2];
+            double tolerance = Load().tolerances.distance_metres;
             Dictionary<string, LocationVector> map = LocationMap();
 
             foreach (DistanceVector entry in Load().distances)
@@ -237,7 +251,7 @@ namespace EARTH.Geospatial.Tests
         [Test]
         public void InitialBearingMatchesTheReference()
         {
-            double tolerance = Load().tolerances[1];
+            double tolerance = Load().tolerances.angle_degrees;
             Dictionary<string, LocationVector> map = LocationMap();
 
             foreach (BearingVector entry in Load().bearings)
@@ -255,7 +269,7 @@ namespace EARTH.Geospatial.Tests
         [Test]
         public void DestinationPointMatchesTheReference()
         {
-            double tolerance = Load().tolerances[1];
+            double tolerance = Load().tolerances.angle_degrees;
             Dictionary<string, LocationVector> map = LocationMap();
 
             foreach (DestinationVector entry in Load().destinations)
@@ -278,7 +292,7 @@ namespace EARTH.Geospatial.Tests
         [Test]
         public void SolarPositionMatchesTheReference()
         {
-            double tolerance = Load().tolerances[1];
+            double tolerance = Load().tolerances.angle_degrees;
             Dictionary<string, LocationVector> map = LocationMap();
 
             foreach (SolarVector entry in Load().solar)
@@ -308,7 +322,7 @@ namespace EARTH.Geospatial.Tests
         [Test]
         public void LunarPositionMatchesTheReference()
         {
-            double tolerance = Load().tolerances[1];
+            double tolerance = Load().tolerances.angle_degrees;
             Dictionary<string, LocationVector> map = LocationMap();
 
             foreach (LunarVector entry in Load().lunar)
@@ -324,7 +338,7 @@ namespace EARTH.Geospatial.Tests
                 Assert.AreEqual(entry.azimuth_degrees, lunar.AzimuthDegrees, tolerance,
                                 $"{entry.label} {entry.location} azimuth");
                 Assert.AreEqual(entry.illuminated_fraction, lunar.IlluminatedFraction,
-                                Load().tolerances[3],
+                                Load().tolerances.illuminated_fraction,
                                 $"{entry.label} {entry.location} illuminated fraction");
                 Assert.AreEqual(entry.phase_name, lunar.PhaseName,
                                 $"{entry.label} {entry.location} phase");
@@ -405,7 +419,7 @@ namespace EARTH.Geospatial.Tests
             Assert.AreEqual(1, EarthTilingScheme.NumberOfYTilesAtLevel(0));
             Assert.AreEqual(4, EarthTilingScheme.NumberOfXTilesAtLevel(1));
             Assert.AreEqual(2, EarthTilingScheme.NumberOfYTilesAtLevel(1));
-            Assert.AreEqual(2048, EarthTilingScheme.NumberOfXTilesAtLevel(9));
+            Assert.AreEqual(1024, EarthTilingScheme.NumberOfXTilesAtLevel(9));
             Assert.AreEqual(512, EarthTilingScheme.NumberOfYTilesAtLevel(9));
         }
 

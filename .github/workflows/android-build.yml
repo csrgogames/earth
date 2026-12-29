@@ -51,7 +51,7 @@ jobs:
         run: python Tools/stage_unity_data.py
 
       - name: activate the unity licence
-        uses: game-ci/unity-activate@v2
+        uses: game-ci/unity-activate@v3.0.0-beta.1
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}

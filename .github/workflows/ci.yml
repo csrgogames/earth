@@ -173,6 +173,25 @@ jobs:
           artifactsPath: build/playmode-results
           githubToken: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: reproduce the editor run manually
+        if: always()
+        run: |
+          set +e
+          mkdir -p build/manual
+          docker images --format '{{.Repository}}:{{.Tag}}' > build/manual/images.txt 2>&1
+          img=$(grep '6000.0.40f1' build/manual/images.txt | head -1)
+          echo "editor image: $img" >> build/manual/images.txt
+          timeout 1200 docker run --rm --shm-size=1025m \
+            -v /home/runner:/root \
+            -v "$GITHUB_WORKSPACE":/github/workspace \
+            -w /github/workspace \
+            "$img" \
+            unity-editor -batchmode -logFile /github/workspace/build/manual/editor.log \
+              -projectPath . -runTests -testPlatform editmode \
+              -testResults /github/workspace/build/manual/results.xml \
+            > build/manual/stdout.log 2>&1
+          echo "manual editor exit code: $?" >> build/manual/images.txt
+
       - name: surface unity errors as annotations
         if: always()
         run: |
@@ -181,7 +200,7 @@ jobs:
           sed -e 's/%/%25/g' -e 's/$/%0A/' /tmp/build-files.txt | tr -d '\n' > /tmp/build-files-msg.txt
           echo "::notice::Files under build/: $(cat /tmp/build-files-msg.txt)"
           find build -type f \( -name '*.log' -o -name '*.xml' -o -name '*.txt' \) 2>/dev/null | sort | head -8 | while IFS= read -r f; do
-            { echo "=== $f ==="; head -250 "$f" 2>/dev/null; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/log-msg.txt
+            { echo "=== $f ==="; head -200 "$f" 2>/dev/null; echo "--- tail ---"; tail -200 "$f" 2>/dev/null; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/log-msg.txt
             echo "::error::$(cat /tmp/log-msg.txt)"
           done
 

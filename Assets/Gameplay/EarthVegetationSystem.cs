@@ -133,50 +133,50 @@ namespace EARTH.Gameplay
                 case EarthLandCoverClass.Desert:
                     rules.Form = EarthPlantForm.Succulent;
                     rules.Density = 0.05f;
-                    rules.MinTemperatureCelsius = -5.0;
-                    rules.MaxTemperatureCelsius = 55.0;
-                    rules.MinPrecipitationMillimetres = 0.0;
-                    rules.MaxElevationMetres = 3500.0;
-                    rules.MaxSlopeDegrees = 30.0;
+                    rules.MinTemperatureCelsius = -5.0f;
+                    rules.MaxTemperatureCelsius = 55.0f;
+                    rules.MinPrecipitationMillimetres = 0.0f;
+                    rules.MaxElevationMetres = 3500.0f;
+                    rules.MaxSlopeDegrees = 30.0f;
                     break;
 
                 case EarthLandCoverClass.Mountain:
                     rules.Form = EarthPlantForm.Conifer;
                     rules.Density = 0.35f;
-                    rules.MinTemperatureCelsius = -10.0;
-                    rules.MaxTemperatureCelsius = 22.0;
-                    rules.MinPrecipitationMillimetres = 250.0;
-                    rules.MaxElevationMetres = 3800.0;
-                    rules.MaxSlopeDegrees = 42.0;
+                    rules.MinTemperatureCelsius = -10.0f;
+                    rules.MaxTemperatureCelsius = 22.0f;
+                    rules.MinPrecipitationMillimetres = 250.0f;
+                    rules.MaxElevationMetres = 3800.0f;
+                    rules.MaxSlopeDegrees = 42.0f;
                     break;
 
                 case EarthLandCoverClass.Tundra:
                     rules.Form = EarthPlantForm.TundraDwarf;
                     rules.Density = 0.12f;
-                    rules.MinTemperatureCelsius = -25.0;
-                    rules.MaxTemperatureCelsius = 6.0;
-                    rules.MinPrecipitationMillimetres = 120.0;
-                    rules.MaxElevationMetres = 2000.0;
+                    rules.MinTemperatureCelsius = -25.0f;
+                    rules.MaxTemperatureCelsius = 6.0f;
+                    rules.MinPrecipitationMillimetres = 120.0f;
+                    rules.MaxElevationMetres = 2000.0f;
                     break;
 
                 case EarthLandCoverClass.Plateau:
                 case EarthLandCoverClass.Foothills:
                     rules.Form = EarthPlantForm.Shrub;
                     rules.Density = 0.22f;
-                    rules.MinTemperatureCelsius = -8.0;
-                    rules.MaxTemperatureCelsius = 30.0;
-                    rules.MinPrecipitationMillimetres = 150.0;
-                    rules.MaxElevationMetres = 4200.0;
+                    rules.MinTemperatureCelsius = -8.0f;
+                    rules.MaxTemperatureCelsius = 30.0f;
+                    rules.MinPrecipitationMillimetres = 150.0f;
+                    rules.MaxElevationMetres = 4200.0f;
                     break;
 
                 case EarthLandCoverClass.Wetland:
                     rules.Form = EarthPlantForm.Grass;
                     rules.Density = 0.45f;
-                    rules.MinTemperatureCelsius = -5.0;
-                    rules.MaxTemperatureCelsius = 32.0;
-                    rules.MinPrecipitationMillimetres = 350.0;
-                    rules.MaxElevationMetres = 500.0;
-                    rules.MaxSlopeDegrees = 12.0;
+                    rules.MinTemperatureCelsius = -5.0f;
+                    rules.MaxTemperatureCelsius = 32.0f;
+                    rules.MinPrecipitationMillimetres = 350.0f;
+                    rules.MaxElevationMetres = 500.0f;
+                    rules.MaxSlopeDegrees = 12.0f;
                     break;
 
                 case EarthLandCoverClass.Plain:
@@ -189,9 +189,9 @@ namespace EARTH.Gameplay
                     bool boreal = latitude >= 50.0 || latitude <= -45.0;
                     rules.Form = boreal ? EarthPlantForm.Conifer : EarthPlantForm.Broadleaf;
                     rules.Density = 0.6f;
-                    rules.MinTemperatureCelsius = -8.0;
-                    rules.MaxTemperatureCelsius = 32.0;
-                    rules.MinPrecipitationMillimetres = 300.0;
+                    rules.MinTemperatureCelsius = -8.0f;
+                    rules.MaxTemperatureCelsius = 32.0f;
+                    rules.MinPrecipitationMillimetres = 300.0f;
                     rules.MaxElevationMetres = boreal ? 2600.0 : 3200.0;
                     break;
             }
@@ -201,7 +201,7 @@ namespace EARTH.Gameplay
             {
                 rules.Form = EarthPlantForm.TundraDwarf;
                 rules.Density *= 0.6f;
-                rules.MaxElevationMetres = 1400.0;
+                rules.MaxElevationMetres = 1400.0f;
             }
 
             // Dry conditions thin the vegetation out and push it to shrubs.

@@ -179,32 +179,33 @@ jobs:
         run: |
           set +e
           echo "::error::manual stage: start"
-          mkdir -p build/manual
-          echo "::error::manual stage: mkdir done"
-          docker --version > build/manual/images.txt 2>&1
-          docker images --format '{{.Repository}}:{{.Tag}}' >> build/manual/images.txt 2>&1
+          mkdir -p manual-repro
+          docker --version > manual-repro/images.txt 2>&1
+          docker images --format '{{.Repository}}:{{.Tag}}' >> manual-repro/images.txt 2>&1
           echo "::error::manual stage: docker images listed"
-          img=$(grep '6000.0.40f1' build/manual/images.txt | head -1)
-          echo "editor image: [$img]" >> build/manual/images.txt
+          { echo "--- docker images ---"; cat manual-repro/images.txt; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/images-msg.txt
+          echo "::error::$(cat /tmp/images-msg.txt)"
+          img=$(grep '6000.0.40f1' manual-repro/images.txt | head -1)
+          echo "editor image: [$img]" >> manual-repro/images.txt
           echo "::error::manual stage: image=$img"
           timeout 1200 docker run --rm --shm-size=1025m \
             -v /home/runner:/root \
             -v "$GITHUB_WORKSPACE":/github/workspace \
             -w /github/workspace \
             "$img" \
-            unity-editor -batchmode -logFile /github/workspace/build/manual/editor.log \
+            unity-editor -batchmode -logFile /github/workspace/manual-repro/editor.log \
               -projectPath . -runTests -testPlatform editmode \
-              -testResults /github/workspace/build/manual/results.xml \
-            > build/manual/stdout.log 2>&1
+              -testResults /github/workspace/manual-repro/results.xml \
+            > manual-repro/stdout.log 2>&1
           code=$?
-          echo "manual editor exit code: $code" >> build/manual/images.txt
+          echo "manual editor exit code: $code" >> manual-repro/images.txt
           echo "::error::manual stage: docker finished code=$code"
 
       - name: surface unity errors as annotations
         if: always()
         run: |
           set +e
-          find build -type f -printf '%p (%s bytes)\n' 2>/dev/null | sort > /tmp/build-files.txt
+          find build manual-repro -type f -printf '%p (%s bytes)\n' 2>/dev/null | sort > /tmp/build-files.txt
           sed -e 's/%/%25/g' -e 's/$/%0A/' /tmp/build-files.txt | tr -d '\n' > /tmp/build-files-msg.txt
           echo "::notice::Files under build/: $(cat /tmp/build-files-msg.txt)"
           find build -type f \( -name '*.log' -o -name '*.xml' -o -name '*.txt' \) 2>/dev/null | sort | head -8 | while IFS= read -r f; do

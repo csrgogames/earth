@@ -14,6 +14,10 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
+// QualitySettings.shadowResolution is the built-in engine enum; both it and
+// the URP enum are named ShadowResolution, so alias the engine one here.
+using ShadowResolution = UnityEngine.ShadowResolution;
+
 namespace EARTH.Geospatial
 {
     /// <summary>The available quality tiers.</summary>

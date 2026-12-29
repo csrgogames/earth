@@ -173,6 +173,29 @@ jobs:
           artifactsPath: build/playmode-results
           githubToken: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: surface unity errors as annotations
+        if: always()
+        run: |
+          set +e
+          echo "== files produced under build/ =="
+          find build -type f 2>/dev/null | head -100
+          echo "== compiler errors, exceptions and failed tests =="
+          {
+            grep -R -h -E 'error CS[0-9]+' build Library/Last* 2>/dev/null
+            grep -R -h -i -E 'scripts have compiler errors|compilation failed|compiler errors' build 2>/dev/null
+            grep -R -h -E '<test-case[^>]*result="Failed"' build 2>/dev/null
+            grep -R -h -E '<failure|<message' build --include='*.xml' 2>/dev/null
+            grep -R -h -E 'Exception:|AssertionException|NullReferenceException' build --include='*.log' 2>/dev/null
+          } | sort -u | head -80 | while IFS= read -r line; do
+            trimmed=$(printf '%s' "$line" | cut -c1-300)
+            echo "::error::$trimmed"
+          done
+          echo "== editor log tails =="
+          find build -name '*.log' -type f 2>/dev/null | head -5 | while IFS= read -r logfile; do
+            echo "--- $logfile (matching lines) ---"
+            grep -i -E 'error|exception|fail' "$logfile" 2>/dev/null | head -40
+          done
+
       - name: upload the unity test results
         if: always()
         uses: actions/upload-artifact@v4

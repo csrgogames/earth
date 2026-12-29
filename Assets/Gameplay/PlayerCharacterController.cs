@@ -26,7 +26,7 @@ namespace EARTH.Gameplay
 
     /// <summary>Third person character controller.</summary>
     [RequireComponent(typeof(CharacterController))]
-    public sealed class PlayerCharacterController : MonoBehaviour
+    public sealed class PlayerCharacterController : MonoBehaviour, IEarthRebaseHandler
     {
         [Header("Speeds (metres per second)")]
         [SerializeField] private float walkSpeed = 2.2f;
@@ -99,7 +99,35 @@ namespace EARTH.Gameplay
             if (_origin != null)
             {
                 GeodeticPosition = _origin.ToGeodetic(transform.position);
+                EarthOrigin.RegisterHandler(this);
             }
+        }
+
+        private void OnDestroy()
+        {
+            EarthOrigin.UnregisterHandler(this);
+        }
+
+        /// <summary>
+        /// Follow an origin rebase.  The geographic position is
+        /// authoritative and does not change, so the world position is
+        /// recomputed in the new frame instead of being translated.
+        /// </summary>
+        public void OnOriginRebased()
+        {
+            if (_origin == null)
+            {
+                return;
+            }
+
+            transform.position = _origin.ToWorld(GeodeticPosition);
+
+            // The character controller keeps its own copy of the position,
+            // so it is refreshed by toggling it.
+            _controller.enabled = false;
+            _controller.enabled = true;
+
+            _verticalVelocity = 0f;
         }
 
         /// <summary>Place the character at a geodetic position.</summary>

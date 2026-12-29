@@ -26,6 +26,11 @@ These claims are backed by output that was produced in this repository.
 | The dataset manifest is honest | `data/manifest.json` validates with 8 datasets: 2 ingested and **6 explicitly marked `not_ingested`** with the reason recorded |
 | The repository layout is valid | `python Tools/validate_repository.py` passes |
 | The C# is statically consistent | `python Tools/check_csharp.py` passes: the brackets balance, every project type and member is declared, and every namespace exists |
+| The C# parses | `python Tools/check_csharp_syntax.py` parses all 30 files with the real tree-sitter C# grammar |
+| The C# member accesses resolve | `python Tools/check_csharp_members.py` checks every member access against the declared members, including the `?.` form |
+| The C# imports and references resolve | `python Tools/check_csharp_usings.py` checks that every cross-namespace type is imported and that every cross-assembly type is referenced |
+| The floating origin is arithmetically correct | The rebase keeps the character's geographic position and moves its world position from 100 134.8 m to 101.7 m from the Unity origin, checked against the Python reference implementation |
+| The source fetcher works from a clean directory | `python Tools/fetch_sources.py --output /tmp/fetchtest` fetched the Natural Earth vectors and the shaded relief into an empty directory, and the relief raster matched its expected 131 328 472 bytes |
 | The packs are geographically correct | `Tests/Geospatial/test_orientation.py` asserts that the Pacific, the Arctic Ocean and the South Atlantic are below sea level and that the Sahara, the Amazon, Siberia and Antarctica are at or above it, straight out of the shipped tiles |
 | The data archive is reproducible | `python Tools/stage_unity_data.py --check` passes; the archive is written deterministically |
 
@@ -33,7 +38,7 @@ These claims are backed by output that was produced in this repository.
 
 | Item | What is missing |
 |---|---|
-| **Unity compilation** | The C# has never been compiled.  There is no Unity editor, no C# compiler, no Android SDK and no GPU in the build environment.  The C# is reviewed statically and checked by `Tools/check_csharp.py`, but the first CI run will surface the real errors. |
+| **Unity compilation** | The C# has never been compiled.  There is no Unity editor, no C# compiler, no Android SDK and no GPU in the build environment.  The C# is reviewed statically and checked by four tools in `Tools/`, but the first CI run will surface the real errors. |
 | **APK build** | No APK exists.  `Assets/Editor/EarthBuildScript.cs` implements the build, but it has never been executed. |
 | **Signed release** | No keystore exists yet.  The owner must generate one and store it as a GitHub secret. |
 | **Installation and launch** | Nothing has been installed on a device. |
@@ -60,8 +65,12 @@ In order.
    has already fixed the `EARTH.Geospatial` imports in the gameplay
    assembly, the URP camera-data namespace and assembly reference in the
    quality manager, the nested `EarthWeatherModel.WeatherSample` type
-   reference in the vegetation system, and the gzip handling in the
-   quantized-mesh decoder.
+   reference in the vegetation system, the gzip handling in the quantized-mesh
+   decoder, the missing namespace imports in the editor, gameplay and user
+   interface assemblies, the missing `EARTH.Update` assembly reference in the
+   user interface assembly, the broken floating-origin rebase, the broken
+   download-provider cursor reads and the broken intent construction in the
+   updater.
 2. **Wire the C# golden vectors.**  `Assets/Geospatial/Tests/EditMode/EarthGeodesyGoldenTests.cs`
    is written against the committed vectors; it has never run.
 3. **Build a signed APK.**  Generate the keystore, store it as a secret,

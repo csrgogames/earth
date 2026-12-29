@@ -4,7 +4,8 @@
     "references": [
         "EARTH.Geospatial",
         "EARTH.Gameplay",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "EARTH.Update"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

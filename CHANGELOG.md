@@ -63,10 +63,13 @@ run, so it is not published.
   and the spawn validator.
 - **Repository tooling**: a repository validator that checks the required
   files, the version, the Unity pin, the package manifest, the application
-  id and the workflows; a C# static checker that catches unbalanced
-  brackets, undeclared types, undeclared members and unknown namespaces
-  without a compiler; a deterministic data staging tool; and a source
-  fetcher that reproduces the Natural Earth downloads.
+  id and the workflows; four C# static checkers that work without a
+  compiler — a textual one that catches unbalanced brackets, undeclared
+  types, undeclared members and unknown namespaces, a tree-sitter one that
+  parses every file with the real C# grammar, an AST one that checks the
+  member accesses, and an assembly one that checks the namespace imports
+  and the assembly references; a deterministic data staging tool; and a
+  source fetcher that reproduces the Natural Earth downloads.
 - **CI, the Android build and the release workflow**: `ci.yml` runs the
   geospatial suite, the reference vectors, the lunar catalogue, the manifest
   validation, the seam verification, the repository validation, the C# static
@@ -92,6 +95,33 @@ run, so it is not published.
   command failed.  The CLI now has a `build-landcover` command, and
   `Tests/Geospatial/test_cli.py` checks every command's arguments against
   the function it calls.
+- **The floating origin.**  `EarthOrigin.Rebase` moved the origin object
+  instead of the world, so the geographic position of the player jumped by
+  the rebase distance every time the origin was rebased.  The frame origin
+  now stays at the Unity world origin, the frame is re-anchored at the
+  player's snapped position, and the player, the camera, the terrain and
+  the vegetation each recompute or rebuild their positions in the new
+  frame.  Two PlayMode tests pin the behaviour.
+- **The missing imports and assembly references.**  The scene builder, the
+  weather system and the user interface used types from other assemblies
+  without importing their namespaces or referencing their assemblies.
+- **The updater's download reads.**  The download cursor was read with
+  `getColumnInt` on a column *name*, and the download request and the
+  install intent were constructed as class objects rather than instances,
+  so neither the download nor the install would have worked.
+- **The release signing fallback.**  A release build without signing
+  material fell back to the debug keystore, which cannot upgrade an
+  installed release.  The build now fails unless the operator sets
+  `EARTH_ALLOW_DEBUG_SIGNING=1` explicitly, and the temporary keystore is
+  removed in a `finally` block whatever the outcome of the build.
+- **The archive extraction.**  The bootstrap wrote every archive entry to
+  the path named by the entry, so a tampered archive could write outside the
+  data directory.  Every entry path is now resolved and checked against the
+  data root before anything is written.
+- **The source fetcher.**  `git pull` only learned to pass the blob filter
+  through in git 2.41, so the fetch failed on the git versions that the
+  distributions ship.  It now fetches and checks out explicitly, and it
+  only downloads the layers that the pipeline reads.
 
 ### Known limitations
 

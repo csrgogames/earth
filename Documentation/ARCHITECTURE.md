@@ -31,10 +31,21 @@ player, so that Unity's single-precision world coordinates never lose
 precision, no matter how far the player walks.  The origin is snapped to a
 grid so that repeated rebases do not jitter.
 
-When the player moves far enough from the origin, `EarthOrigin.Rebase`
-recomputes the frame and shifts every world object by the same vector, so
-the visible world does not jump.  The terrain streamer listens for the
-`Rebased` event and rebuilds its tiles in the new frame.
+The frame origin sits at the Unity world origin, and a Unity world position
+is the ENU offset of a geographic point from that origin.  When the player
+moves far enough from the origin, `EarthOrigin.Rebase` re-anchors the frame
+at the player's snapped geographic position and announces the change:
+
+| Object | Reaction to a rebase |
+|---|---|
+| Player | Recomputes its world position from its authoritative geographic position, so the position is preserved exactly |
+| Camera | Snaps to the player instead of gliding across the world |
+| Terrain streamer | Rebuilds every resident mesh in the new frame |
+| Vegetation | Regenerates the population around the new anchor |
+
+The objects that hold a world position recompute it from their geographic
+position rather than translating it, so no residual error accumulates: the
+player's geographic coordinates are unchanged by a rebase.
 
 The Python pipeline in `DataPipeline/earthpy/geodesy.py` is the **reference
 implementation** of the same algorithms.  `Tools/generate_golden_vectors.py`

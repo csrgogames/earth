@@ -62,6 +62,12 @@ REQUIRED_FILES = (
     "Tools/generate_golden_vectors.py",
     "Tools/validate_lunar_phases.py",
     "Tools/stage_unity_data.py",
+    "Tools/check_csharp.py",
+    "Tools/check_csharp_syntax.py",
+    "Tools/check_csharp_members.py",
+    "Tools/fetch_sources.py",
+    "Tools/validate_repository.py",
+    "Tools/requirements.txt",
     "Tests/Geospatial/conftest.py",
 )
 

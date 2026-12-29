@@ -77,48 +77,57 @@ namespace EARTH.Editor
             ConfigurePlayerSettings(versionName, versionCode);
             ConfigureSigning();
 
-            var options = new BuildPlayerOptions
+            try
             {
-                scenes = new[] { MainScene },
-                locationPathName = apkPath,
-                target = BuildTarget.Android,
-                targetGroup = BuildTargetGroup.Android,
-                options = BuildOptions.None
-            };
+                var options = new BuildPlayerOptions
+                {
+                    scenes = new[] { MainScene },
+                    locationPathName = apkPath,
+                    target = BuildTarget.Android,
+                    targetGroup = BuildTargetGroup.Android,
+                    options = BuildOptions.None
+                };
 
-            BuildReport report = BuildPipeline.BuildPlayer(options);
-            BuildSummary summary = report.summary;
+                BuildReport report = BuildPipeline.BuildPlayer(options);
+                BuildSummary summary = report.summary;
 
-            Debug.Log($"EARTH build: result={summary.result}, " +
-                      $"size={summary.totalSize} bytes, " +
-                      $"time={summary.totalTime}, " +
-                      $"errors={summary.totalErrors}, warnings={summary.totalWarnings}");
+                Debug.Log($"EARTH build: result={summary.result}, " +
+                          $"size={summary.totalSize} bytes, " +
+                          $"time={summary.totalTime}, " +
+                          $"errors={summary.totalErrors}, warnings={summary.totalWarnings}");
 
-            if (summary.result != BuildResult.Succeeded)
-            {
-                throw new BuildFailedException(
-                    $"The Android build failed with {summary.totalErrors} errors.");
+                if (summary.result != BuildResult.Succeeded)
+                {
+                    throw new BuildFailedException(
+                        $"The Android build failed with {summary.totalErrors} errors.");
+                }
+
+                if (!File.Exists(apkPath))
+                {
+                    throw new BuildFailedException($"The build reported success but " +
+                                                   $"{apkPath} does not exist.");
+                }
+
+                VerifyApk(apkPath);
+
+                string sha256 = ComputeSha256(apkPath);
+                long size = new FileInfo(apkPath).Length;
+
+                File.WriteAllText(Path.Combine(output, "SHA256SUMS.txt"),
+                    $"{sha256}  {apkName}\n", new UTF8Encoding(false));
+
+                WriteReleaseManifest(output, apkPath, apkName, versionName, versionCode,
+                                     sha256, size);
+
+                Debug.Log($"EARTH build: APK written to {apkPath}");
+                Debug.Log($"EARTH build: SHA-256 {sha256}");
             }
-
-            if (!File.Exists(apkPath))
+            finally
             {
-                throw new BuildFailedException($"The build reported success but " +
-                                               $"{apkPath} does not exist.");
+                // The temporary keystore must not survive the build, whatever
+                // the outcome, because it holds the release signing secret.
+                CleanUpSigningMaterial();
             }
-
-            VerifyApk(apkPath);
-
-            string sha256 = ComputeSha256(apkPath);
-            long size = new FileInfo(apkPath).Length;
-
-            File.WriteAllText(Path.Combine(output, "SHA256SUMS.txt"),
-                $"{sha256}  {apkName}\n", new UTF8Encoding(false));
-
-            WriteReleaseManifest(output, apkPath, apkName, versionName, versionCode,
-                                 sha256, size);
-
-            Debug.Log($"EARTH build: APK written to {apkPath}");
-            Debug.Log($"EARTH build: SHA-256 {sha256}");
         }
 
         /// <summary>Apply the player settings used by every Android build.</summary>
@@ -175,19 +184,37 @@ namespace EARTH.Editor
             string keyAlias = Environment.GetEnvironmentVariable("ANDROID_KEY_ALIAS");
             string keyPassword = Environment.GetEnvironmentVariable("ANDROID_KEY_PASSWORD");
 
+            bool allowDebugSigning = string.Equals(
+                Environment.GetEnvironmentVariable("EARTH_ALLOW_DEBUG_SIGNING"),
+                "1", StringComparison.Ordinal);
+
             if (string.IsNullOrEmpty(keystoreBase64) || string.IsNullOrEmpty(keystorePassword) ||
                 string.IsNullOrEmpty(keyAlias) || string.IsNullOrEmpty(keyPassword))
             {
+                if (!allowDebugSigning)
+                {
+                    // A release build that falls back to the debug keystore
+                    // cannot upgrade an installed release build, and shipping
+                    // it would misrepresent the release.  The build fails
+                    // instead, unless the operator asks for a debug build
+                    // explicitly.
+                    throw new BuildFailedException(
+                        "EARTH: the release signing material is missing.  Set " +
+                        "ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, " +
+                        "ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD, or set " +
+                        "EARTH_ALLOW_DEBUG_SIGNING=1 to produce a debug-signed " +
+                        "build that cannot be published.");
+                }
+
                 Debug.LogWarning(
-                    "EARTH: no signing material was supplied; the APK will be built " +
-                    "with the debug keystore.  A debug-signed APK cannot upgrade an " +
-                    "installed release build.");
+                    "EARTH: EARTH_ALLOW_DEBUG_SIGNING is set; the APK will be " +
+                    "built with the debug keystore.  A debug-signed APK cannot " +
+                    "upgrade an installed release build.");
                 PlayerSettings.Android.useCustomKeystore = false;
                 return;
             }
 
-            string temporaryKeystore = Path.Combine(Path.GetTempPath(),
-                                                    "earth-release.keystore");
+            string temporaryKeystore = TemporaryKeystorePath();
 
             try
             {
@@ -198,19 +225,30 @@ namespace EARTH.Editor
                 PlayerSettings.Android.keystorePass = keystorePassword;
                 PlayerSettings.Android.keyaliasName = keyAlias;
                 PlayerSettings.Android.keyaliasPass = keyPassword;
+
+                // The keystore has to survive the build; it is removed by
+                // CleanUpSigningMaterial once the build has finished.
             }
-            finally
+            catch
             {
-                // Unity needs the keystore during the build, so it is removed
-                // by the caller after the build completes.
+                CleanUpSigningMaterial();
+                throw;
             }
+        }
+
+        /// <summary>The path of the temporary keystore used by the build.</summary>
+        public static string TemporaryKeystorePath()
+        {
+            // A per-process name keeps two concurrent builds on the same
+            // machine from overwriting each other's keystore.
+            string name = $"earth-release-{Environment.ProcessId}.keystore";
+            return Path.Combine(Path.GetTempPath(), name);
         }
 
         /// <summary>Delete the temporary keystore written by ConfigureSigning.</summary>
         public static void CleanUpSigningMaterial()
         {
-            string temporaryKeystore = Path.Combine(Path.GetTempPath(),
-                                                    "earth-release.keystore");
+            string temporaryKeystore = TemporaryKeystorePath();
             try
             {
                 if (File.Exists(temporaryKeystore))
@@ -222,6 +260,23 @@ namespace EARTH.Editor
             {
                 Debug.LogWarning($"EARTH: could not remove the temporary keystore: " +
                                  $"{exception.Message}");
+            }
+
+            // Any keystore left behind by an earlier build of this or of an
+            // older version of the script is removed as well, because it
+            // holds the release signing secret.
+            try
+            {
+                string directory = Path.GetTempPath();
+                foreach (string stale in Directory.GetFiles(directory, "earth-release*.keystore"))
+                {
+                    File.Delete(stale);
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"EARTH: could not sweep the stale temporary " +
+                                 $"keystores: {exception.Message}");
             }
         }
 

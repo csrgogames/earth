@@ -2,24 +2,38 @@
 //
 // The planet is never represented in Unity world coordinates.  Instead the
 // authoritative player position is a WGS84 geodetic position, and Unity world
-// coordinates are ENU offsets from a movable local origin that is rebased as
-// the player travels.
+// coordinates are ENU offsets from a local tangent frame that is anchored at
+// a movable geographic origin.
 //
-// Rebasing is a pure translation of every world object by the ENU offset
-// between the old and the new origin.  The residual error is the frame
-// rotation between the two origins times the scene radius:
+// The frame origin sits at the Unity world origin.  When the player travels
+// further than the rebase distance, the frame is re-anchored at the player's
+// snapped geographic position and every world object is moved so that it
+// keeps its geographic position.  The objects therefore stay close to the
+// Unity world origin, which keeps the single precision of the Unity world
+// coordinates well below the size of a footstep.
 //
-//     error ~ (rebase distance / Earth radius) * scene radius
-//
-// With a 500 m rebase and a 5 km scene radius that is 0.4 mm, which is far
-// below the precision of the visual and physics systems.  The player's
-// geographic coordinates are unaffected by a rebase.
+// The objects that hold a world position recompute it from their geographic
+// position when the rebase is announced, so the geographic position of the
+// player, of the camera and of the terrain is preserved exactly.
 
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace EARTH.Geospatial
 {
+    /// <summary>
+    /// Implemented by the objects whose world position has to follow an
+    /// origin rebase.  The handler is called after the new frame is in
+    /// place, so the world position can be recomputed exactly from the
+    /// geographic position.
+    /// </summary>
+    public interface IEarthRebaseHandler
+    {
+        /// <summary>Called after the origin has been rebased.</summary>
+        void OnOriginRebased();
+    }
+
     /// <summary>
     /// Maintains the mapping between authoritative geodetic coordinates and
     /// Unity world coordinates.
@@ -27,6 +41,9 @@ namespace EARTH.Geospatial
     [DisallowMultipleComponent]
     public sealed class EarthOrigin : MonoBehaviour
     {
+        private static readonly List<IEarthRebaseHandler> _handlers =
+            new List<IEarthRebaseHandler>();
+
         [Tooltip("Rebase when the player moves further than this many metres from the origin.")]
         [SerializeField] private float rebaseDistance = 250f;
 
@@ -50,6 +67,13 @@ namespace EARTH.Geospatial
 
         /// <summary>The ENU frame anchored at the current origin.</summary>
         public EarthGeodetic.LocalTangentFrame Frame => _frame;
+
+        /// <summary>
+        /// The translation that the last rebase applied to the world
+        /// objects.  It is the offset of the old frame origin in the new
+        /// frame, expressed in metres.
+        /// </summary>
+        public Vector3 LastShift { get; private set; }
 
         /// <summary>Distance in metres from the origin to a world position.</summary>
         public float DistanceFromOrigin(Vector3 worldPosition)
@@ -166,19 +190,67 @@ namespace EARTH.Geospatial
             Vector3Double newOriginEcef =
                 EarthGeodetic.GeodeticToEcef(newLat, newLon, 0.0);
 
-            // The shift applied to every world object, expressed in the old
-            // frame's axes.
+            // The offset of the new origin in the old frame's axes.  Every
+            // world object moves by the negative of it, so that it keeps its
+            // geographic position while it approaches the Unity world origin.
             Vector3Double delta = _frame.EcefToLocal(newOriginEcef.X, newOriginEcef.Y,
                                                       newOriginEcef.Z);
-            Vector3 shift = new Vector3((float)-delta.X, (float)-delta.Y, (float)-delta.Z);
+            LastShift = new Vector3((float)-delta.X, (float)-delta.Y, (float)-delta.Z);
 
-            transform.position += shift;
+            // The frame origin stays at the Unity world origin; the objects
+            // move instead of the origin, so the world coordinates of the
+            // scene never grow without bound.
+            transform.position = Vector3.zero;
 
             _origin = new GeodeticPosition(newLat, newLon, 0.0);
             _frame = new EarthGeodetic.LocalTangentFrame(newLat, newLon, 0.0);
             _originEcef = newOriginEcef;
 
+            NotifyRebased();
             Rebased?.Invoke();
+        }
+
+        /// <summary>Register a handler that has to follow the rebases.</summary>
+        public static void RegisterHandler(IEarthRebaseHandler handler)
+        {
+            if (handler == null || _handlers.Contains(handler))
+            {
+                return;
+            }
+
+            _handlers.Add(handler);
+        }
+
+        /// <summary>Remove a registered handler.</summary>
+        public static void UnregisterHandler(IEarthRebaseHandler handler)
+        {
+            if (handler == null)
+            {
+                return;
+            }
+
+            _handlers.Remove(handler);
+        }
+
+        private static void NotifyRebased()
+        {
+            // The list is copied, because a handler may unregister itself
+            // while it is being notified.
+            IEarthRebaseHandler[] snapshot = _handlers.ToArray();
+
+            foreach (IEarthRebaseHandler handler in snapshot)
+            {
+                try
+                {
+                    handler.OnOriginRebased();
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogError($"EARTH: the rebase handler " +
+                                   $"'{handler.GetType().Name}' failed: " +
+                                   $"{exception.Message}");
+                }
+            }
         }
 
         private void Update()

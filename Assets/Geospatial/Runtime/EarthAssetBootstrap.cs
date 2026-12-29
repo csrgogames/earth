@@ -223,7 +223,17 @@ namespace EARTH.Geospatial
                     continue;
                 }
 
-                string target = Path.Combine(DataRoot, entry.FullName);
+                // An entry that escapes the data root would let a tampered
+                // archive write anywhere on the device, so the path is
+                // checked before anything is written.
+                if (!TryResolveTargetPath(entry.FullName, out string target))
+                {
+                    ErrorMessage = $"the archive contains an unsafe path " +
+                                   $"('{entry.FullName}')";
+                    Complete(false);
+                    yield break;
+                }
+
                 Directory.CreateDirectory(Path.GetDirectoryName(target));
 
                 try
@@ -231,6 +241,12 @@ namespace EARTH.Geospatial
                     entry.ExtractToFile(target, true);
                 }
                 catch (IOException exception)
+                {
+                    ErrorMessage = $"{exception.Message} ({entry.FullName})";
+                    Complete(false);
+                    yield break;
+                }
+                catch (UnauthorizedAccessException exception)
                 {
                     ErrorMessage = $"{exception.Message} ({entry.FullName})";
                     Complete(false);
@@ -257,6 +273,51 @@ namespace EARTH.Geospatial
             }
 
             Complete(true);
+        }
+
+        /// <summary>
+        /// Resolve the destination of an archive entry.
+        /// The entry must stay inside the data root; a path that is absolute,
+        /// that climbs out of the root with "..", or that names a different
+        /// volume is rejected.
+        /// </summary>
+        public static bool TryResolveTargetPath(string entryName, out string target)
+        {
+            target = null;
+
+            if (string.IsNullOrEmpty(entryName))
+            {
+                return false;
+            }
+
+            // An absolute path, a drive letter or a UNC path is never valid.
+            if (entryName.StartsWith("/", StringComparison.Ordinal) ||
+                entryName.StartsWith("\\", StringComparison.Ordinal) ||
+                (entryName.Length > 1 && entryName[1] == ':'))
+            {
+                return false;
+            }
+
+            string root = Path.GetFullPath(DataRoot);
+
+            // The separators are normalised so that a Windows-style path in
+            // the archive cannot slip past the check.
+            string normalised = entryName.Replace('\\', '/');
+
+            string combined = Path.GetFullPath(Path.Combine(root, normalised));
+
+            string rootWithSeparator = root.EndsWith(Path.DirectorySeparatorChar.ToString(),
+                                                       StringComparison.Ordinal)
+                ? root
+                : root + Path.DirectorySeparatorChar;
+
+            if (!combined.StartsWith(rootWithSeparator, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            target = combined;
+            return true;
         }
 
         private static bool AllFoldersPresent()

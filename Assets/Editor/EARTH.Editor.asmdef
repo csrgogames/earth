@@ -16,12 +16,6 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [
-        {
-            "name": "com.cesium.unity",
-            "expression": "1.0.0",
-            "define": "EARTH_CESIUM"
-        }
-    ],
+    "versionDefines": [],
     "noEngineReferences": false
 }

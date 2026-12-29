@@ -18,7 +18,7 @@ Sun.  You walk on it.
 | `Assets/` | The Unity 6 project: runtime, gameplay, UI, updater, editor tooling and tests |
 | `DataPipeline/` | The offline Python geospatial pipeline that produces the shipped data packs |
 | `data/` | The dataset manifest, the global base layers and the built data packs |
-| `Tools/` | Repository tooling: golden vectors, lunar validation, data staging, repository validation |
+| `Tools/` | Repository tooling: golden vectors, lunar validation, data staging, repository validation, C# static checks |
 | `Tests/Geospatial/` | The Python test suite for the pipeline |
 | `Documentation/` | Architecture, pipeline, QA and release documentation |
 | `.github/workflows/` | Continuous integration, the Android build and the release workflow |
@@ -46,6 +46,16 @@ python -m pytest Tests/Geospatial -q        # the test suite
 python Tools/generate_golden_vectors.py --check   # cross-language reference vectors
 python Tools/validate_lunar_phases.py             # the lunar phase catalogue
 python Tools/stage_unity_data.py                  # stage the packs for the Unity build
+```
+
+The C# is checked without a Unity editor:
+
+```
+python -m pip install -r Tools/requirements.txt
+python Tools/check_csharp.py             # brackets, types, members, namespaces
+python Tools/check_csharp_syntax.py      # the real C# grammar
+python Tools/check_csharp_members.py     # the member accesses
+python Tools/check_csharp_usings.py      # the imports and the assembly references
 ```
 
 The full command reference is in

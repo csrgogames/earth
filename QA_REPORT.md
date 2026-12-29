@@ -9,7 +9,7 @@ been run on a device.  This report records the results that exist and
 states plainly which results do not.
 
 Report date: 2026-12-29
-Commit: `5fdd5abcd15a19b2016a26ab7383a8acc3f1371c` plus the working tree
+Commit: `badd7a3` plus the working tree
 Version: 0.1.0 (unreleased)
 Build type: none — no APK exists
 
@@ -114,15 +114,64 @@ $ python Tools/validate_repository.py
 the repository validation passed
 
 $ python Tools/check_csharp.py
-the C# static check passed (30 files, 70 types, 8 namespaces)
+the C# static check passed (30 files, 71 types, 8 namespaces)
+
+$ python Tools/check_csharp_syntax.py
+the C# syntax check passed (30 files)
+
+$ python Tools/check_csharp_members.py
+the C# member check passed (30 files, 71 types)
+
+$ python Tools/check_csharp_usings.py
+the C# using and assembly check passed (30 files)
 ```
 
-The C# check is not a compiler.  It catches the unbalanced brackets, the
-undeclared types, the undeclared members and the unknown namespaces that a
+None of these checks is a compiler.  Together they catch the errors that a
 compiler would catch first, which is worth having in an environment with no
-editor.  It found and fixed a real error: the vegetation system referenced
-`EarthWeatherModel.WeatherSample`, which is not a nested type and would not
-have compiled.
+editor:
+
+| Check | What it parses | What it found |
+|---|---|---|
+| `check_csharp.py` | The source as text | Unbalanced brackets, undeclared project types, undeclared members, unknown namespaces |
+| `check_csharp_syntax.py` | The source with the real tree-sitter C# grammar | Syntax errors, with the line of the offending node |
+| `check_csharp_members.py` | The tree-sitter syntax tree | Member accesses on a project type that does not declare them, including the `?.` form |
+| `check_csharp_usings.py` | The tree-sitter syntax tree and the assembly definitions | A type used by its simple name without the namespace that declares it, and an assembly that uses a type from an assembly it does not reference |
+
+They found and fixed real errors that would have stopped the first Unity
+compilation:
+
+* the vegetation system referenced `EarthWeatherModel.WeatherSample`, which
+  is not a nested type;
+* the scene builder used `EarthUpdateManager`, `EarthWeatherSystem`,
+  `PlayerCharacterController` and `ThirdPersonCameraRig` without importing
+  the namespaces that declare them;
+* the weather system used `EarthSkySystem` without importing `EARTH.Weather`;
+* the UI assembly used `EarthUpdateManager` and `EarthUpdateState` without
+  referencing the `EARTH.Update` assembly.
+
+Each check was verified against a deliberately broken copy of the source
+before the copy was reverted.
+
+### 2.7 The floating origin
+
+The rebase of the floating origin was wrong: `EarthOrigin.Rebase` moved the
+origin object instead of the world, so the geographic position of the player
+jumped by the rebase distance every time it happened.  The frame origin now
+stays at the Unity world origin, the frame is re-anchored at the player's
+snapped geographic position, and the objects that hold a world position
+recompute it from their authoritative geographic position.
+
+The behaviour is pinned by two PlayMode tests and was checked numerically
+against the Python reference implementation before the tests were written:
+
+| Quantity | Value |
+|---|---|
+| The world position of the character before the rebase | 100 134.8 m from the Unity origin |
+| The world position of the character after the rebase | 101.7 m from the Unity origin |
+| The geographic position after the round trip | 0.5°, 0.75°, 100.0 m — unchanged |
+
+The PlayMode tests have still never run; the numbers above come from the
+Python reference implementation of the same formulae.
 
 ## 3. The data
 
@@ -161,7 +210,7 @@ There are none.  No image of EARTH has ever been rendered.
 
 | # | Issue | Severity | Notes |
 |---|---|---|---|
-| 1 | The C# has never been compiled | **Blocker** | The first CI run will surface real errors.  The static review has already fixed the missing `EARTH.Geospatial` imports in the gameplay assembly, the URP camera-data namespace and assembly reference in the quality manager, the nested `EarthWeatherModel.WeatherSample` type reference in the vegetation system, and the gzip handling in the quantized-mesh decoder. |
+| 1 | The C# has never been compiled | **Blocker** | The first CI run will surface real errors.  The static review has already fixed the missing `EARTH.Geospatial` imports in the gameplay assembly, the URP camera-data namespace and assembly reference in the quality manager, the nested `EarthWeatherModel.WeatherSample` type reference in the vegetation system, the gzip handling in the quantized-mesh decoder, the missing namespace imports and the missing assembly reference in the editor, gameplay and UI assemblies, the broken floating-origin rebase, the broken download-provider cursor reads and the broken `Intent` construction in the updater. |
 | 2 | There is no measured global DEM | **Blocker for visual quality** | The land is flat at 0 m.  Six authoritative sources are recorded as not ingested. |
 | 3 | The land cover is a 0.25° region classification | Major | ESA WorldCover is the intended 10 m source. |
 | 4 | The weather is climatology, not a forecast | Major | The interface says so. |

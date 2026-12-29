@@ -37,12 +37,12 @@ import urllib.request
 NATURAL_EARTH_VECTOR = "https://github.com/nvkelso/natural-earth-vector.git"
 NATURAL_EARTH_RASTER = "https://github.com/nvkelso/natural-earth-raster.git"
 
-# The sparse-checkout paths the pipeline needs.
+# The sparse-checkout paths the pipeline needs.  Only the layers that the
+# pipeline actually reads are listed; the cultural layers alone are several
+# gigabytes and are never opened.
 VECTOR_PATHS = [
     "10m_physical",
     "10m_geography_regions_polys",
-    "10m_geography_marine_polys",
-    "10m_cultural",
 ]
 
 RASTER_PATHS = [
@@ -66,7 +66,13 @@ def run(command: list[str], cwd: pathlib.Path | None = None) -> None:
 
 
 def sparse_clone(url: str, destination: pathlib.Path, paths: list[str]) -> None:
-    """Clone a repository with a blob filter and a sparse checkout."""
+    """Clone a repository with a blob filter and a sparse checkout.
+
+    The clone is done with ``git fetch`` rather than ``git pull`` because
+    ``git pull`` only learned to pass the blob filter through in git 2.41,
+    and the pipeline has to run on the git versions that the distribution
+    packages ship.
+    """
     destination.mkdir(parents=True, exist_ok=True)
 
     if not (destination / ".git").is_dir():
@@ -80,8 +86,9 @@ def sparse_clone(url: str, destination: pathlib.Path, paths: list[str]) -> None:
     sparse_file.parent.mkdir(parents=True, exist_ok=True)
     sparse_file.write_text("\n".join(paths) + "\n", encoding="utf-8")
 
-    run(["git", "pull", "--depth", "1", "--filter=blob:none", "origin", "master"],
+    run(["git", "fetch", "--depth", "1", "--filter=blob:none", "origin", "master"],
         cwd=destination)
+    run(["git", "checkout", "--force", "FETCH_HEAD"], cwd=destination)
 
 
 def download(url: str, destination: pathlib.Path, expected_bytes: int) -> None:

@@ -16,6 +16,7 @@
 using System;
 using UnityEngine;
 using EARTH.Geospatial;
+using EARTH.Weather;
 
 namespace EARTH.Weather
 {

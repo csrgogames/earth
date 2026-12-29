@@ -116,11 +116,10 @@ namespace EARTH.Update
                         "com.unity3d.player.UnityPlayer");
                     using var activity = unityPlayer.GetStatic<AndroidJavaObject>(
                         "currentActivity");
-                    using var packageInfo = activity.Call<AndroidJavaObject>(
-                        "getPackageManager")
-                        .Call<AndroidJavaObject>(
-                            "getPackageInfo",
-                            activity.Call<string>("getPackageName"), 0);
+                    using var packageManager = activity.Call<AndroidJavaObject>(
+                        "getPackageManager");
+                    using var packageInfo = packageManager.Call<AndroidJavaObject>(
+                        "getPackageInfo", activity.Call<string>("getPackageName"), 0);
                     return packageInfo.Get<int>("versionCode");
                 }
                 catch (Exception)
@@ -252,11 +251,13 @@ namespace EARTH.Update
                 using var activity = unityPlayer.GetStatic<AndroidJavaObject>(
                     "currentActivity");
 
-                using var requestClass = new AndroidJavaClass(
-                    "android.app.DownloadManager$Request");
-                using var request = requestClass.Call<AndroidJavaObject>(
-                    "<init>", new AndroidJavaClass("android.net.Uri")
-                        .CallStatic<AndroidJavaObject>("parse", AvailableUpdate.apk_url));
+                using var uri = new AndroidJavaClass("android.net.Uri")
+                    .CallStatic<AndroidJavaObject>("parse", AvailableUpdate.apk_url);
+
+                // The request is constructed through the Java bridge so
+                // that the instance methods can be called on it.
+                using var request = new AndroidJavaObject(
+                    "android.app.DownloadManager$Request", uri);
 
                 request.Call<AndroidJavaObject>("setMimeType", ApkMimeType);
                 request.Call<AndroidJavaObject>("setTitle",
@@ -314,10 +315,12 @@ namespace EARTH.Update
 
                 if (result != null && result.Call<bool>("moveToFirst"))
                 {
-                    // The download provider exposes its columns by name.
-                    int status = result.Get<int>("getColumnInt", "status");
-                    int bytes = result.Get<int>("getColumnInt", "bytes_so_far");
-                    int total = result.Get<int>("getColumnInt", "total_size");
+                    // The download provider exposes its columns by name, but
+                    // the cursor is read by index, so the name is resolved
+                    // first.
+                    int status = ReadIntColumn(result, "status");
+                    int bytes = ReadIntColumn(result, "bytes_so_far");
+                    int total = ReadIntColumn(result, "total_size");
 
                     if (total > 0)
                     {
@@ -352,6 +355,18 @@ namespace EARTH.Update
 
                 yield return new WaitForSecondsRealtime(0.5f);
             }
+        }
+
+        /// <summary>Read an integer column of the download cursor by name.</summary>
+        private static int ReadIntColumn(AndroidJavaObject cursor, string column)
+        {
+            int index = cursor.Call<int>("getColumnIndex", column);
+            if (index < 0)
+            {
+                return -1;
+            }
+
+            return cursor.Call<int>("getColumnInt", index);
         }
 
         private System.Collections.IEnumerator VerifyDownload(
@@ -464,13 +479,15 @@ namespace EARTH.Update
                 using var activity = unityPlayer.GetStatic<AndroidJavaObject>(
                     "currentActivity");
 
-                using var intent = new AndroidJavaClass("android.content.Intent");
-                intent.Call<AndroidJavaObject>("setAction", "android.intent.action.VIEW");
-                intent.Call<AndroidJavaObject>(
-                    "setDataAndType",
-                    new AndroidJavaClass("android.net.Uri")
-                        .CallStatic<AndroidJavaObject>("parse", _downloadUri),
-                    ApkMimeType);
+                using var apkUri = new AndroidJavaClass("android.net.Uri")
+                    .CallStatic<AndroidJavaObject>("parse", _downloadUri);
+
+                // The intent is constructed through the Java bridge so that
+                // its instance methods can be called on it.
+                using var intent = new AndroidJavaObject(
+                    "android.content.Intent", "android.intent.action.VIEW");
+
+                intent.Call<AndroidJavaObject>("setDataAndType", apkUri, ApkMimeType);
 
                 // The package installer reads the file through the content
                 // URI, so the read permission has to be granted explicitly.
@@ -479,7 +496,7 @@ namespace EARTH.Update
                 using var packageManager = activity.Call<AndroidJavaObject>(
                     "getPackageManager");
                 using var resolved = packageManager.Call<AndroidJavaObject>(
-                    "resolveActivity", intent.Call<AndroidJavaObject>("getIntent"), 0);
+                    "resolveActivity", intent, 0);
 
                 if (resolved == null)
                 {
@@ -488,8 +505,7 @@ namespace EARTH.Update
                     return;
                 }
 
-                activity.Call<AndroidJavaObject>("startActivity",
-                    intent.Call<AndroidJavaObject>("getIntent"));
+                activity.Call<AndroidJavaObject>("startActivity", intent);
 
                 SetState(EarthUpdateState.Installing,
                          "Handing the update to Android's installer.");

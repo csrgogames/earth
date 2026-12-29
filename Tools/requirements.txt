@@ -1,0 +1,7 @@
+# The optional tools that strengthen the static checks.
+#
+# The Unity compiler is the real check, but the build environment has no
+# editor, so the tools below parse the C# with a real grammar and catch
+# the syntax errors and the missing members before the first CI run.
+tree-sitter>=0.21
+tree-sitter-c-sharp>=0.21

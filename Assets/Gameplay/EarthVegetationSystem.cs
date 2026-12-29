@@ -46,7 +46,7 @@ namespace EARTH.Gameplay
 
     /// <summary>Deterministic, data-driven vegetation placement.</summary>
     [DisallowMultipleComponent]
-    public sealed class EarthVegetationSystem : MonoBehaviour
+    public sealed class EarthVegetationSystem : MonoBehaviour, IEarthRebaseHandler
     {
         [Header("Rules")]
         [Tooltip("Multiplier applied to every vegetation density.")]
@@ -77,6 +77,7 @@ namespace EARTH.Gameplay
         private readonly Stack<GameObject> _pool = new Stack<GameObject>();
         private WeatherSample _weather;
         private uint _lastSeed;
+        private bool _weatherReady;
 
         /// <summary>Number of plants currently alive.</summary>
         public int InstanceCount => _spawned.Count;
@@ -221,6 +222,32 @@ namespace EARTH.Gameplay
             return rules;
         }
 
+        private void OnEnable()
+        {
+            EarthOrigin.RegisterHandler(this);
+        }
+
+        private void OnDisable()
+        {
+            EarthOrigin.UnregisterHandler(this);
+        }
+
+        /// <summary>
+        /// Follow an origin rebase.  The plants are placed around the frame
+        /// origin, so the population is regenerated for the new anchor.
+        /// </summary>
+        public void OnOriginRebased()
+        {
+            if (!_weatherReady)
+            {
+                // The weather model has not run yet; there is nothing to
+                // regenerate with.
+                return;
+            }
+
+            Regenerate(_weather);
+        }
+
         /// <summary>
         /// Generate the vegetation population around the player.
         /// The population is fully determined by the tile seed, so it is
@@ -246,6 +273,7 @@ namespace EARTH.Gameplay
             }
 
             _weather = weather;
+            _weatherReady = true;
 
             GeodeticPosition centre = origin.ToGeodetic(origin.transform.position);
             EarthTileId tile = EarthTilingScheme.TileForPoint(

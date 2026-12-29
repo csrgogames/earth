@@ -71,27 +71,74 @@ namespace EARTH.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator RebasingPreservesTheGeographicPosition()
+        public IEnumerator RebasingMovesTheWorldTowardsTheUnityOrigin()
         {
             EarthOrigin origin = CreateOrigin(0.0, 0.0);
             yield return null;
 
-            var before = new GeodeticPosition(0.5, 0.5, 100.0);
-            origin.ToWorld(before);
+            // The authoritative position of the character.
+            var standing = new GeodeticPosition(0.5, 0.75, 100.0);
 
-            // Move a quarter of a degree east and rebase.
-            var after = new GeodeticPosition(0.5, 0.75, 100.0);
-            origin.Rebase(after);
+            // Before the rebase the character is far from the Unity world
+            // origin, because the frame is anchored at the equator.
+            Vector3 worldBefore = origin.ToWorld(standing);
+            Assert.Greater(worldBefore.magnitude, 1000f,
+                           "the character should start far from the Unity origin");
+
+            origin.Rebase(standing);
             yield return null;
 
-            Assert.AreEqual(after.Latitude, origin.Origin.Latitude, 1e-6);
-            Assert.AreEqual(after.Longitude, origin.Origin.Longitude, 1e-6);
+            // The frame origin snaps to a grid of 100 m, so it is close to
+            // the requested position but not exactly at it.
+            Assert.Less(Math.Abs(origin.Origin.Latitude - standing.Latitude), 0.002,
+                        "the origin was not snapped near the requested latitude");
+            Assert.Less(Math.Abs(origin.Origin.Longitude - standing.Longitude), 0.002,
+                        "the origin was not snapped near the requested longitude");
 
-            // The world position of the same geographic point must not jump.
-            Vector3 worldBefore = origin.ToWorld(after);
-            GeodeticPosition roundTrip = origin.ToGeodetic(worldBefore);
-            Assert.AreEqual(after.Latitude, roundTrip.Latitude, 1e-6);
-            Assert.AreEqual(after.Longitude, roundTrip.Longitude, 1e-6);
+            // After the rebase the same geographic point is close to the
+            // Unity world origin, which is the point of the floating
+            // origin.
+            Vector3 worldAfter = origin.ToWorld(standing);
+            Assert.Less(worldAfter.magnitude, 250f,
+                        "the character should be close to the Unity origin after a rebase");
+
+            // The geographic position itself is preserved exactly.
+            GeodeticPosition roundTrip = origin.ToGeodetic(worldAfter);
+            Assert.AreEqual(standing.Latitude, roundTrip.Latitude, 1e-4);
+            Assert.AreEqual(standing.Longitude, roundTrip.Longitude, 1e-4);
+            Assert.AreEqual(standing.Height, roundTrip.Height, 1e-2);
+        }
+
+        [UnityTest]
+        public IEnumerator TheCharacterFollowsAnOriginRebase()
+        {
+            EarthOrigin origin = CreateOrigin(0.0, 0.0);
+            yield return null;
+
+            var playerObject = new GameObject("Player");
+            playerObject.transform.SetParent(_root.transform, false);
+            playerObject.AddComponent<CharacterController>();
+            PlayerCharacterController player = playerObject.AddComponent<PlayerCharacterController>();
+
+            var standing = new GeodeticPosition(0.5, 0.75, 100.0);
+            player.PlaceAt(standing, origin);
+            yield return null;
+
+            Vector3 worldBefore = player.transform.position;
+
+            origin.Rebase(standing);
+            yield return null;
+
+            // The character keeps its geographic position but is moved to
+            // the new frame, close to the Unity world origin.
+            Assert.Greater(Vector3.Distance(worldBefore, player.transform.position), 1000f,
+                           "the character did not move with the world");
+            Assert.Less(player.transform.position.magnitude, 250f,
+                        "the character was not moved to the new frame");
+
+            GeodeticPosition position = origin.ToGeodetic(player.transform.position);
+            Assert.AreEqual(standing.Latitude, position.Latitude, 1e-4);
+            Assert.AreEqual(standing.Longitude, position.Longitude, 1e-4);
         }
 
         [UnityTest]

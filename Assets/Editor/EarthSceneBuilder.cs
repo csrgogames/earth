@@ -18,6 +18,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using EARTH.Geospatial;
+using EARTH.Gameplay;
 using EARTH.Weather;
 
 namespace EARTH.Editor

@@ -6,6 +6,7 @@
 // altitude free camera and third person.
 
 using UnityEngine;
+using EARTH.Geospatial;
 
 namespace EARTH.Gameplay
 {
@@ -24,7 +25,7 @@ namespace EARTH.Gameplay
 
     /// <summary>Third person orbit camera with terrain-aware collision.</summary>
     [RequireComponent(typeof(Camera))]
-    public sealed class ThirdPersonCameraRig : MonoBehaviour
+    public sealed class ThirdPersonCameraRig : MonoBehaviour, IEarthRebaseHandler
     {
         [Header("Target")]
         [SerializeField] private Transform target;
@@ -51,6 +52,7 @@ namespace EARTH.Gameplay
         [SerializeField] private float pinchSensitivity = 0.02f;
 
         private Camera _camera;
+        private EarthOrigin _origin;
         private Vector3 _velocity;
         private float _targetDistance;
         private EarthCameraMode _mode = EarthCameraMode.ThirdPerson;
@@ -82,6 +84,27 @@ namespace EARTH.Gameplay
                 }
             }
 
+            _origin = FindFirstObjectByType<EarthOrigin>();
+            if (_origin != null)
+            {
+                EarthOrigin.RegisterHandler(this);
+            }
+
+            SnapToTarget();
+        }
+
+        private void OnDestroy()
+        {
+            EarthOrigin.UnregisterHandler(this);
+        }
+
+        /// <summary>
+        /// Follow an origin rebase.  The target has already moved into the
+        /// new frame, so the camera is snapped to it instead of gliding
+        /// across the world.
+        /// </summary>
+        public void OnOriginRebased()
+        {
             SnapToTarget();
         }
 

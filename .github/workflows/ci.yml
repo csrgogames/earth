@@ -177,40 +177,19 @@ jobs:
         if: always()
         run: |
           set +e
-          echo "== candidate log and result files =="
-          {
-            find build -type f 2>/dev/null
-            find . -maxdepth 4 -name '*.log' -not -path './.git/*' -not -path './Library/*' -not -path './Temp/*' 2>/dev/null
-            find /home/runner/work/_temp -name '*.log' -o -name 'Editor.log' 2>/dev/null | head -50
-            find "$HOME" -maxdepth 6 -name '*.log' -o -name 'Editor.log' 2>/dev/null | head -50
-          } | sort -u | head -100 | while IFS= read -r f; do
+          echo "== files produced under build/ =="
+          find build -type f 2>/dev/null | sort | head -100 | while IFS= read -r f; do
             size=$(stat -c %s "$f" 2>/dev/null || echo '?')
             echo "::notice::$f ($size bytes)"
-            echo "FILE $f ($size bytes)"
           done
-          echo "== compiler errors, exceptions and failed tests =="
-          {
-            grep -R -h -E 'error CS[0-9]+' build 2>/dev/null
-            grep -R -h -i -E 'scripts have compiler errors|compilation failed|compiler errors' build 2>/dev/null
-            grep -R -h -E '<test-case[^>]*result="Failed"' build 2>/dev/null
-            grep -R -h -E '<failure|<message' build --include='*.xml' 2>/dev/null
-            grep -R -h -E 'Exception:|AssertionException|NullReferenceException' build --include='*.log' 2>/dev/null
-            find /home/runner/work/_temp "$HOME" -name '*.log' -type f 2>/dev/null | head -20 | while IFS= read -r lf; do
-              grep -h -E 'error CS[0-9]+|Scripts have compiler errors|Compilation failed|Exception:' "$lf" 2>/dev/null
-            done
-            find . -maxdepth 4 -name '*.log' -not -path './.git/*' -not -path './Library/*' -not -path './Temp/*' -type f 2>/dev/null | while IFS= read -r lf; do
-              grep -h -E 'error CS[0-9]+|Scripts have compiler errors|Compilation failed|Exception:' "$lf" 2>/dev/null
-            done
-          } | sort -u | head -100 | while IFS= read -r line; do
-            trimmed=$(printf '%s' "$line" | cut -c1-300)
-            echo "::error::$trimmed"
-          done
-          echo "== editor log excerpts =="
-          find /home/runner/work/_temp "$HOME" build . -name 'Editor.log' -type f 2>/dev/null | sort -u | head -5 | while IFS= read -r lf; do
-            echo "--- $lf ---"
-            grep -i -E 'error|exception|fail' "$lf" 2>/dev/null | head -60 | while IFS= read -r line; do
-              trimmed=$(printf '%s' "$line" | cut -c1-300)
-              echo "::error::$trimmed"
+          echo "== contents of result logs and xml =="
+          find build -type f \( -name '*.log' -o -name '*.xml' -o -name '*.txt' \) 2>/dev/null | sort | head -10 | while IFS= read -r f; do
+            echo "::notice::--- $f ---"
+            head -120 "$f" 2>/dev/null | while IFS= read -r line; do
+              trimmed=$(printf '%s' "$line" | tr -d '\r' | cut -c1-250)
+              if [ -n "$trimmed" ]; then
+                echo "::error::$trimmed"
+              fi
             done
           done
 

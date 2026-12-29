@@ -60,6 +60,7 @@ namespace EARTH.Gameplay
         private bool _isCrouching;
         private bool _wasGrounded;
         private bool _controlsEnabled = true;
+        private bool _teleported;
         private PlayerMovementState _state = PlayerMovementState.Idle;
 
         /// <summary>Current movement state, used by the animator and the HUD.</summary>
@@ -122,10 +123,16 @@ namespace EARTH.Gameplay
 
             transform.position = _origin.ToWorld(GeodeticPosition);
 
-            // The character controller keeps its own copy of the position,
-            // so it is refreshed by toggling it.
+            // A CharacterController caches its capsule position during
+            // the physics step, so simply moving the transform (even
+            // with an enabled toggle) leaves the controller holding the
+            // pre-rebase position: the next Move in Update would snap
+            // the transform straight back.  Flag the teleport so the
+            // next Update skips its Move while physics resyncs the
+            // capsule to the new transform.
             _controller.enabled = false;
             _controller.enabled = true;
+            _teleported = true;
 
             _verticalVelocity = 0f;
         }
@@ -138,6 +145,7 @@ namespace EARTH.Gameplay
             transform.position = origin.ToWorld(position);
             _controller.enabled = false;
             _controller.enabled = true;
+            _teleported = true;
 
             // Register here as well as in Start(): a caller that places
             // the character before Start has run (as the PlayMode tests
@@ -250,7 +258,16 @@ namespace EARTH.Gameplay
                 motion.z *= jumpHorizontalBoost;
             }
 
-            _controller.Move(motion * Time.deltaTime);
+            if (_teleported)
+            {
+                // The capsule has not resynced to the teleported
+                // transform yet; moving now would undo the teleport.
+                _teleported = false;
+            }
+            else
+            {
+                _controller.Move(motion * Time.deltaTime);
+            }
 
             if (!_wasGrounded && grounded)
             {

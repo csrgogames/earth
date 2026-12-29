@@ -7,6 +7,7 @@
 // runtime actually knows, including when the answer is "no measured
 // elevation installed".
 
+using System;
 using System.Text;
 using UnityEngine;
 
@@ -157,7 +158,7 @@ namespace EARTH.Geospatial
                                   _frameMilliseconds);
             _builder.AppendFormat("memory     {0:F1} MB managed, {1} MB total\n",
                                   System.GC.GetTotalMemory(false) / (1024f * 1024f),
-                                  SystemInfo.totalMemory / (1024 * 1024));
+                                  SystemInfo.systemMemorySize);
             _builder.AppendFormat("gpu        {0}\n", SystemInfo.graphicsDeviceName);
             _builder.AppendFormat("api        {0}\n", SystemInfo.graphicsDeviceType);
             _builder.AppendFormat("v.exag     {0:F2}\n", verticalExaggeration);

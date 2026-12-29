@@ -186,7 +186,6 @@ namespace EARTH.Geospatial
         {
             texture.filterMode = FilterMode.Point;
             texture.wrapMode = TextureWrapMode.Clamp;
-            texture.mipmapCount = 1;
             texture.anisoLevel = 0;
         }
 

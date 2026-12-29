@@ -181,14 +181,13 @@ namespace EARTH.Geospatial
             QualitySettings.shadowCascades = profile.shadowCascades;
             QualitySettings.shadowResolution = profile.shadowResolution;
 
-            foreach (Camera camera in Camera.allCameras)
+            // URP 17 removed the per-camera render scale; the scale now
+            // lives on the pipeline asset and applies to every camera.
+            UniversalRenderPipelineAsset pipelineAsset =
+                GraphicsSettings.renderPipelineAsset as UniversalRenderPipelineAsset;
+            if (pipelineAsset != null)
             {
-                UniversalAdditionalCameraData data =
-                    camera.GetUniversalAdditionalCameraData();
-                if (data != null)
-                {
-                    data.renderScale = profile.renderScale;
-                }
+                pipelineAsset.renderScale = profile.renderScale;
             }
 
             if (_streamer != null)

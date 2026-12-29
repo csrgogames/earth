@@ -81,9 +81,10 @@ namespace EARTH.Geospatial
             if (IsUsable(candidate, landCover, streamer))
             {
                 attempts++;
+                string description = landCover.Describe(candidate.Latitude,
+                                                        candidate.Longitude);
                 return new EarthSpawnResult(true, candidate,
-                                            $"Spawn point accepted ({landCover.Describe(
-                                                candidate.Latitude, candidate.Longitude)}).",
+                                            $"Spawn point accepted ({description}).",
                                             attempts);
             }
 
@@ -103,11 +104,12 @@ namespace EARTH.Geospatial
                     GeodeticPosition candidatePoint = Offset(candidate, radius, angle);
                     if (IsUsable(candidatePoint, landCover, streamer))
                     {
+                        string movedDescription = landCover.Describe(
+                            candidatePoint.Latitude, candidatePoint.Longitude);
                         return new EarthSpawnResult(true, candidatePoint,
                                                     $"The requested point was not usable; " +
                                                     $"moved {radius:F0} m to " +
-                                                    $"{landCover.Describe(candidatePoint.Latitude,
-                                                                         candidatePoint.Longitude)}.",
+                                                    $"{movedDescription}.",
                                                     attempts);
                     }
                 }

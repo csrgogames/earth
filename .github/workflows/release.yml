@@ -86,9 +86,9 @@ jobs:
 
       - name: download the game-ci cli
         run: |
-          mkdir -p .game-ci-cli
-          curl -fsSL "https://github.com/game-ci/cli/releases/download/v0.1.86/game-ci-linux-x64.tar.gz" -o .game-ci-cli/cli.tar.gz
-          tar -xzf .game-ci-cli/cli.tar.gz -C .game-ci-cli
+          mkdir -p "$RUNNER_TEMP/game-ci-cli"
+          curl -fsSL "https://github.com/game-ci/cli/releases/download/v0.1.86/game-ci-linux-x64.tar.gz" -o "$RUNNER_TEMP/game-ci-cli/cli.tar.gz"
+          tar -xzf "$RUNNER_TEMP/game-ci-cli/cli.tar.gz" -C "$RUNNER_TEMP/game-ci-cli"
 
       - name: build the application
         id: build
@@ -103,7 +103,8 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set +e
-          .game-ci-cli/game-ci build --engine=unity . \
+          "$RUNNER_TEMP/game-ci-cli/game-ci" build --engine=unity . \
+            --versioning=None \
             --engineVersion=6000.0.40f1 \
             --targetPlatform=Android \
             --buildMethod=EARTH.Editor.EarthBuildScript.BuildReleaseAndroid \

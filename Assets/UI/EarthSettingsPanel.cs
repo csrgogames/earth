@@ -123,7 +123,9 @@ namespace EARTH.UI
                 return;
             }
 
-            qualityDropdown.Clear();
+            // Dropdown has ClearOptions(), not Clear().
+            qualityDropdown.ClearOptions();
+            qualityDropdown.SetValueWithoutNotify(0);
 
             if (_quality == null)
             {

@@ -99,7 +99,7 @@ namespace EARTH.UI
             targetLongitude -= delta.x * rotationSensitivity;
             targetLatitude += delta.y * rotationSensitivity;
 
-            targetLatitude = Mathf.Clamp(targetLatitude, -89.5f, 89.5f);
+            targetLatitude = EarthGeodetic.Clamp(targetLatitude, -89.5, 89.5);
             targetLongitude = EarthGeodetic.WrapLongitude(targetLongitude);
 
             ApplyCamera();

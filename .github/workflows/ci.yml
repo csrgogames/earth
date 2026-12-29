@@ -155,6 +155,8 @@ jobs:
           projectPath: .
           unityVersion: "6000.0.40f1"
           testMode: EditMode
+          coverageEnabled: false
+          customParameters: -nographics
           artifactsPath: build/editmode-results
           githubToken: ${{ secrets.GITHUB_TOKEN }}
 
@@ -170,36 +172,10 @@ jobs:
           projectPath: .
           unityVersion: "6000.0.40f1"
           testMode: PlayMode
+          coverageEnabled: false
+          customParameters: -nographics
           artifactsPath: build/playmode-results
           githubToken: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: reproduce the editor run manually
-        if: always()
-        continue-on-error: true
-        run: |
-          set +e
-          echo "::error::manual stage: start"
-          mkdir -p manual-repro
-          docker --version > manual-repro/images.txt 2>&1
-          docker images --format '{{.Repository}}:{{.Tag}}' >> manual-repro/images.txt 2>&1
-          echo "::error::manual stage: docker images listed"
-          { echo "--- docker images ---"; cat manual-repro/images.txt; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/images-msg.txt
-          echo "::error::$(cat /tmp/images-msg.txt)"
-          img=$(grep '6000.0.40f1' manual-repro/images.txt | head -1)
-          echo "editor image: [$img]" >> manual-repro/images.txt
-          echo "::error::manual stage: image=$img"
-          timeout 1200 docker run --rm --shm-size=1025m \
-            -v /home/runner:/root \
-            -v "$GITHUB_WORKSPACE":/github/workspace \
-            -w /github/workspace \
-            "$img" \
-            unity-editor -batchmode -logFile /github/workspace/manual-repro/editor.log \
-              -projectPath . -runTests -testPlatform editmode \
-              -testResults /github/workspace/manual-repro/results.xml \
-            > manual-repro/stdout.log 2>&1
-          code=$?
-          echo "manual editor exit code: $code" >> manual-repro/images.txt
-          echo "::error::manual stage: docker finished code=$code"
 
       - name: surface unity errors as annotations
         if: always()

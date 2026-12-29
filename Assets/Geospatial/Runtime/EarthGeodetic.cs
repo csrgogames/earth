@@ -326,8 +326,15 @@ namespace EARTH.Geospatial
                 Math.Sin(terms.ApparentLongitude * DegToRad)) * RadToDeg;
 
             double minutesUtc = (julian + 0.5 - Math.Floor(julian + 0.5)) * 1440.0;
+            // Positive modulo: C#'s % keeps the dividend's sign, so for
+            // western longitudes the raw sum is negative and a plain %
+            // would give a negative true solar time.  The hour angle
+            // would then be near -266 degrees instead of +94: cos() and
+            // therefore the altitude are unchanged, but the azimuth
+            // branch below flips.  The Python reference uses Python's %
+            // (sign of the divisor), which Mod reproduces.
             double trueSolarTime =
-                (minutesUtc + terms.EquationOfTime + 4.0 * lonDeg) % 1440.0;
+                Mod(minutesUtc + terms.EquationOfTime + 4.0 * lonDeg, 1440.0);
             double hourAngle = trueSolarTime / 4.0 - 180.0;
 
             double lat = latDeg * DegToRad;

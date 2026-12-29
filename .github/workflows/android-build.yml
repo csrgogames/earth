@@ -110,7 +110,6 @@ jobs:
         run: |
           set +e
           "$RUNNER_TEMP/game-ci-cli/game-ci" build --engine=unity . \
-            --versioning=None \
             --engineVersion=6000.0.40f1 \
             --targetPlatform=Android \
             --buildMethod=EARTH.Editor.EarthBuildScript.BuildReleaseAndroid \

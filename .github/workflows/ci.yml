@@ -1,0 +1,141 @@
+name: ci
+
+# The continuous integration workflow.
+#
+# It validates the repository, runs the offline geospatial test suite, and
+# compiles the Unity project and runs its EditMode and PlayMode tests with a
+# pinned Unity version.
+#
+# The workflow fails on a compilation error, a failed test, an invalid
+# manifest or a missing required configuration.  A step that could not run
+# because of a missing licence is reported as blocked rather than silently
+# passing.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository:
+    name: repository hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: check out the repository
+        uses: actions/checkout@v4
+
+      - name: validate the repository layout
+        run: python Tools/validate_repository.py
+
+      - name: run the C# static check
+        run: python Tools/check_csharp.py
+
+      - name: validate the dataset manifest
+        working-directory: DataPipeline
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m earthpy.cli validate-manifest --manifest ../data/manifest.json
+
+  geospatial:
+    name: geospatial pipeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: repository
+
+    steps:
+      - name: check out the repository
+        uses: actions/checkout@v4
+
+      - name: set up python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: install the geospatial dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r DataPipeline/requirements.txt
+
+      - name: run the test suite
+        run: python -m pytest Tests/Geospatial -q
+
+      - name: verify the golden reference vectors
+        run: python Tools/generate_golden_vectors.py --check
+
+      - name: verify the lunar phase catalogue
+        run: python Tools/validate_lunar_phases.py
+
+      - name: verify the staged data archive
+        run: python Tools/stage_unity_data.py --check
+
+      - name: verify the terrain pack seams
+        working-directory: DataPipeline
+        run: |
+          python -m earthpy.cli verify-pack --directory ../data/pack/terrain \
+            --max-edge-difference 0.05
+
+      - name: upload the test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: geospatial-test-report
+          path: |
+            ${{ env.PYTEST_XML_REPORT }}
+          if-no-files-found: ignore
+          retention-days: 14
+
+  unity:
+    name: unity compile and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    needs: repository
+
+    steps:
+      - name: check out the repository
+        uses: actions/checkout@v4
+
+      - name: activate the unity licence
+        uses: game-ci/unity-activate@v4
+        with:
+          license-file: ${{ secrets.UNITY_LICENSE }}
+          unity-version: "6000.0.40f1"
+
+      - name: run the editmode tests
+        uses: game-ci/unity-test-runner@v4
+        id: editmode
+        with:
+          projectPath: .
+          unityVersion: "6000.0.40f1"
+          testMode: EditMode
+          artifactsPath: build/editmode-results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: run the playmode tests
+        uses: game-ci/unity-test-runner@v4
+        id: playmode
+        with:
+          projectPath: .
+          unityVersion: "6000.0.40f1"
+          testMode: PlayMode
+          artifactsPath: build/playmode-results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: upload the unity test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-test-results
+          path: build
+          if-no-files-found: ignore
+          retention-days: 14

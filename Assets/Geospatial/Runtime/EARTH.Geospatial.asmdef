@@ -1,0 +1,23 @@
+{
+    "name": "EARTH.Geospatial",
+    "rootNamespace": "EARTH.Geospatial",
+    "references": [
+        "UnityEngine.UI",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.cesium.unity",
+            "expression": "1.0.0",
+            "define": "EARTH_CESIUM"
+        }
+    ],
+    "noEngineReferences": false
+}

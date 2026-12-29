@@ -1,0 +1,28 @@
+# Normalise line endings for the text sources so that the repository does
+# not change when it is checked out on a different platform.
+* text=auto eol=lf
+
+*.cs        text diff=csharp
+*.py        text diff=python
+*.json      text
+*.md        text
+*.txt       text
+*.yml       text
+*.yaml      text
+*.cfg       text
+*.toml      text
+*.sh        text eol=lf
+
+# The data pipeline reads these as binary.
+*.tif       binary
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.zip       binary
+*.terrain   binary
+*.hgt       binary
+
+# The packs are binary but compress well and are diffed by content, not by
+# line.
+data/pack/** binary
+Assets/StreamingAssets/** binary

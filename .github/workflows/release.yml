@@ -1,0 +1,119 @@
+name: release
+
+# Publishes a signed Android release.
+#
+# The release assets are the APK, its checksum and the release manifest that
+# the in-app updater reads.  The manifest carries the SHA-256 of the APK and
+# the release tag, so the client can verify what it downloads before it
+# hands it to Android's installer.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The release tag, for example v1.0.1"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: build and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: check out the repository
+        uses: actions/checkout@v4
+
+      - name: set up python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: run the geospatial test suite
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r DataPipeline/requirements.txt
+          python -m pytest Tests/Geospatial -q
+
+      - name: stage the offline data packs
+        run: python Tools/stage_unity_data.py
+
+      - name: activate the unity licence
+        uses: game-ci/unity-activate@v4
+        with:
+          license-file: ${{ secrets.UNITY_LICENSE }}
+          unity-version: "6000.0.40f1"
+
+      - name: resolve the release metadata
+        id: meta
+        run: |
+          TAG="${{ github.event.inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          fi
+          VERSION="${TAG#v}"
+          CODE="$(git rev-list --count HEAD)"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+
+      - name: build the application
+        uses: game-ci/unity-builder@v4
+        id: build
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          EARTH_REPOSITORY: ${{ github.repository }}
+        with:
+          unityVersion: "6000.0.40f1"
+          targetPlatform: Android
+          buildMethod: EARTH.Editor.EarthBuildScript.BuildReleaseAndroid
+          customParameters: >-
+            -buildOutput Build/Android
+            -buildVersion ${{ steps.meta.outputs.version }}
+            -buildVersionCode ${{ steps.meta.outputs.code }}
+          androidBuildType: Release
+          androidExportType: APK
+          buildPath: Build/Android
+          includes: |
+            Assets
+            Packages
+            ProjectSettings
+
+      - name: publish the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: EARTH ${{ steps.meta.outputs.version }}
+          body_path: CHANGELOG.md
+          draft: false
+          prerelease: ${{ contains(steps.meta.outputs.version, '-') }}
+          files: |
+            Build/Android/*.apk
+            Build/Android/release-manifest.json
+            Build/Android/SHA256SUMS.txt
+
+      - name: verify the published assets
+        run: |
+          set -eu
+          gh release download "${{ steps.meta.outputs.tag }}" \
+            --dir release-check --pattern '*.apk' --pattern 'release-manifest.json'
+          sha256sum release-check/*.apk
+          python - <<'PY'
+          import json, pathlib, sys
+          manifest = json.loads(pathlib.Path("release-check/release-manifest.json").read_text())
+          for key in ("schema", "app_id", "version_name", "version_code",
+                      "release_tag", "apk_url", "sha256", "apk_size_bytes"):
+              assert key in manifest, f"the manifest is missing {key}"
+          print("the published manifest is complete")
+          PY

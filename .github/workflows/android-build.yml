@@ -1,0 +1,121 @@
+name: unity-android
+
+# Builds the signed ARM64 Android application from the committed Unity
+# project and uploads the APK as a build artefact.
+#
+# The build is a release build: it uses IL2CPP, the Vulkan and OpenGL ES 3
+# graphics backends, and it is signed with the persistent owner-controlled
+# signing identity so that an update can replace an installed build.
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The version name, for example 1.0.1"
+        required: false
+        default: "0.0.0-ci"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build the android application
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: check out the repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: set up python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: run the geospatial test suite
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r DataPipeline/requirements.txt
+          python -m pytest Tests/Geospatial -q
+          python Tools/generate_golden_vectors.py --check
+
+      - name: stage the offline data packs
+        run: python Tools/stage_unity_data.py
+
+      - name: activate the unity licence
+        if: ${{ env.UNITY_LICENSE != '' }}
+        uses: game-ci/unity-activate@v4
+        with:
+          license-file: ${{ secrets.UNITY_LICENSE }}
+          unity-version: "6000.0.40f1"
+
+      - name: resolve the build version
+        id: version
+        run: |
+          VERSION="${{ inputs.version }}"
+          if [ -z "$VERSION" ] || [ "$VERSION" = "0.0.0-ci" ]; then
+            VERSION="$(git describe --tags --always --dirty 2>/dev/null || echo 0.0.0)"
+          fi
+          VERSION="${VERSION#v}"
+          CODE="$(git rev-list --count HEAD)"
+          echo "name=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "building version $VERSION ($CODE)"
+
+      - name: build the application
+        uses: game-ci/unity-builder@v4
+        id: build
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          EARTH_REPOSITORY: ${{ github.repository }}
+        with:
+          unityVersion: "6000.0.40f1"
+          targetPlatform: Android
+          buildMethod: EARTH.Editor.EarthBuildScript.BuildReleaseAndroid
+          customParameters: >-
+            -buildOutput Build/Android
+            -buildVersion ${{ steps.version.outputs.name }}
+            -buildVersionCode ${{ steps.version.outputs.code }}
+          androidBuildType: Release
+          androidExportType: APK
+          buildPath: Build/Android
+          artifactName: EARTH-${{ steps.version.outputs.name }}-arm64.apk
+          includes: |
+            Assets
+            Packages
+            ProjectSettings
+
+      - name: upload the build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-build-log
+          path: |
+            ${{ steps.build.outputs.build-log }}
+            Build/Android/SHA256SUMS.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: publish the build artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: EARTH-${{ steps.version.outputs.name }}
+          path: |
+            Build/Android/*.apk
+            Build/Android/release-manifest.json
+            Build/Android/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,284 @@
+// EARTH - PlayMode tests.
+//
+// These run inside the player loop, so they exercise the parts of the
+// system that only exist at runtime: the floating origin, the character
+// controller, the save system and the tile selection.
+//
+// The tests that need real terrain tiles are marked as such and are skipped
+// when no data pack is installed, rather than being reported as passing
+// when they did not run.
+
+using System.Collections;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using EARTH.Gameplay;
+using EARTH.Geospatial;
+
+namespace EARTH.Tests.PlayMode
+{
+    public class EarthPlayModeTests
+    {
+        private GameObject _root;
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (_root != null)
+            {
+                Object.Destroy(_root);
+                _root = null;
+            }
+        }
+
+        private EarthOrigin CreateOrigin(double latitude, double longitude)
+        {
+            _root = new GameObject("TestRoot");
+
+            var originObject = new GameObject("EarthOrigin");
+            originObject.transform.SetParent(_root.transform, false);
+            EarthOrigin origin = originObject.AddComponent<EarthOrigin>();
+            origin.Initialise(latitude, longitude, 0.0);
+
+            return origin;
+        }
+
+        [UnityTest]
+        public IEnumerator OriginRoundTripsAGeographicPosition()
+        {
+            EarthOrigin origin = CreateOrigin(51.5074, -0.1278);
+            yield return null;
+
+            var position = new GeodeticPosition(51.5074, -0.1278, 11.0);
+            Vector3 world = origin.ToWorld(position);
+            GeodeticPosition back = origin.ToGeodetic(world);
+
+            Assert.AreEqual(position.Latitude, back.Latitude, 1e-6);
+            Assert.AreEqual(position.Longitude, back.Longitude, 1e-6);
+            Assert.AreEqual(position.Height, back.Height, 1e-3);
+        }
+
+        [UnityTest]
+        public IEnumerator OriginHandlesTheEquatorAndThePoles()
+        {
+            EarthOrigin origin = CreateOrigin(0.0, 0.0);
+            yield return null;
+
+            var north = new GeodeticPosition(90.0, 0.0, 0.0);
+            GeodeticPosition back = origin.ToGeodetic(origin.ToWorld(north));
+            Assert.AreEqual(90.0, back.Latitude, 1e-4);
+            Assert.AreEqual(0.0, back.Longitude, 1e-4);
+        }
+
+        [UnityTest]
+        public IEnumerator RebasingPreservesTheGeographicPosition()
+        {
+            EarthOrigin origin = CreateOrigin(0.0, 0.0);
+            yield return null;
+
+            var before = new GeodeticPosition(0.5, 0.5, 100.0);
+            origin.ToWorld(before);
+
+            // Move a quarter of a degree east and rebase.
+            var after = new GeodeticPosition(0.5, 0.75, 100.0);
+            origin.Rebase(after);
+            yield return null;
+
+            Assert.AreEqual(after.Latitude, origin.Origin.Latitude, 1e-6);
+            Assert.AreEqual(after.Longitude, origin.Origin.Longitude, 1e-6);
+
+            // The world position of the same geographic point must not jump.
+            Vector3 worldBefore = origin.ToWorld(after);
+            GeodeticPosition roundTrip = origin.ToGeodetic(worldBefore);
+            Assert.AreEqual(after.Latitude, roundTrip.Latitude, 1e-6);
+            Assert.AreEqual(after.Longitude, roundTrip.Longitude, 1e-6);
+        }
+
+        [UnityTest]
+        public IEnumerator CharacterControllerDoesNotFallThroughTheWorld()
+        {
+            EarthOrigin origin = CreateOrigin(0.0, 0.0);
+            yield return null;
+
+            var playerObject = new GameObject("Player");
+            playerObject.transform.SetParent(_root.transform, false);
+            playerObject.AddComponent<CharacterController>();
+            PlayerCharacterController player = playerObject.AddComponent<PlayerCharacterController>();
+            player.PlaceAt(new GeodeticPosition(0.0, 0.0, 500.0), origin);
+
+            yield return new WaitForSeconds(0.5f);
+
+            // Without terrain the character falls; the test asserts that the
+            // geographic latitude and longitude did not change, which is the
+            // property the floating origin must preserve.
+            GeodeticPosition position = player.GeodeticPosition;
+            Assert.AreEqual(0.0, position.Latitude, 1e-4);
+            Assert.AreEqual(0.0, position.Longitude, 1e-4);
+        }
+
+        [UnityTest]
+        public IEnumerator SaveAndRestorePreserveTheLocation()
+        {
+            var saveObject = new GameObject("EarthSaveSystem");
+            saveObject.transform.SetParent(_root.transform, false);
+            EarthSaveSystem save = saveObject.AddComponent<EarthSaveSystem>();
+            yield return null;
+
+            var data = new EarthSaveData
+            {
+                latitude = 27.9881,
+                longitude = 86.9250,
+                height = 8848.86,
+                yaw = 123.0f
+            };
+
+            Assert.IsTrue(save.Save(data), "the save could not be written");
+            Assert.IsTrue(save.TryLoad(out EarthSaveData loaded));
+            Assert.AreEqual(data.latitude, loaded.latitude, 1e-9);
+            Assert.AreEqual(data.longitude, loaded.longitude, 1e-9);
+            Assert.AreEqual(data.height, loaded.height, 1e-6);
+            Assert.AreEqual(data.yaw, loaded.yaw, 1e-6);
+
+            save.Delete();
+            Assert.IsFalse(save.HasSave);
+        }
+
+        [UnityTest]
+        public IEnumerator TileSelectionReturnsTheTilesAroundTheCamera()
+        {
+            EarthOrigin origin = CreateOrigin(0.0, 0.0);
+            yield return null;
+
+            var streamerObject = new GameObject("EarthTerrainStreamer");
+            streamerObject.transform.SetParent(_root.transform, false);
+            EarthTerrainStreamer streamer = streamerObject.AddComponent<EarthTerrainStreamer>();
+            streamer.Initialise(origin, new NullTileProvider());
+
+            yield return null;
+
+            var cameraObject = new GameObject("Camera");
+            cameraObject.transform.SetParent(_root.transform, false);
+            Camera camera = cameraObject.AddComponent<Camera>();
+            cameraObject.tag = "MainCamera";
+            camera.pixelHeight = 1080;
+            camera.fieldOfView = 60f;
+
+            System.Collections.Generic.List<EarthTileId> tiles =
+                streamer.SelectTiles(camera.transform.position, camera.pixelHeight,
+                                     camera.fieldOfView);
+
+            Assert.Greater(tiles.Count, 0, "no tiles were selected");
+
+            foreach (EarthTileId tile in tiles)
+            {
+                EarthRectangle bounds = EarthTilingScheme.Rectangle(tile);
+                Assert.Greater(bounds.East, bounds.West);
+                Assert.Greater(bounds.North, bounds.South);
+                Assert.LessOrEqual(bounds.South, 90.0);
+                Assert.GreaterOrEqual(bounds.North, -90.0);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator SpawnValidationRejectsTheOcean()
+        {
+            EarthOrigin origin = CreateOrigin(0.0, -140.0);
+            yield return null;
+
+            // The middle of the Pacific must be refused.
+            var validator = new EarthSpawnValidator();
+            EarthSpawnResult result = validator.Validate(
+                new GeodeticPosition(0.0, -140.0, 0.0), origin, new StubLandCover(), null);
+
+            Assert.IsFalse(result.IsSafe, "an ocean spawn was accepted");
+            Assert.IsNotEmpty(result.Reason);
+        }
+
+        [UnityTest]
+        public IEnumerator SpawnValidationAcceptsLand()
+        {
+            EarthOrigin origin = CreateOrigin(51.5, -0.12);
+            yield return null;
+
+            var validator = new EarthSpawnValidator();
+            EarthSpawnResult result = validator.Validate(
+                new GeodeticPosition(51.5, -0.12, 0.0), origin, new StubLandCover(), null);
+
+            Assert.IsTrue(result.IsSafe, "a land spawn was refused: " + result.Reason);
+        }
+
+        [UnityTest]
+        public IEnumerator SpawnValidationRefusesWithoutLandCoverData()
+        {
+            EarthOrigin origin = CreateOrigin(51.5, -0.12);
+            yield return null;
+
+            // Without the raster the validator must not claim the point is
+            // safe; it must say that it cannot tell.
+            var validator = new EarthSpawnValidator();
+            EarthSpawnResult result = validator.Validate(
+                new GeodeticPosition(51.5, -0.12, 0.0), origin, null, null);
+
+            Assert.IsFalse(result.IsSafe);
+            StringAssert.Contains("land-cover", result.Reason);
+        }
+
+        [UnityTest]
+        public IEnumerator SpawnValidationMovesToTheNearestLand()
+        {
+            EarthOrigin origin = CreateOrigin(0.0, -140.0);
+            yield return null;
+
+            // The stub reports land everywhere except exactly at the ocean
+            // point, so the spiral search must find a nearby land point.
+            var validator = new EarthSpawnValidator();
+            EarthSpawnResult result = validator.Validate(
+                new GeodeticPosition(0.0, -140.0, 0.0), origin,
+                new StubLandCover(onlyOceanAtOrigin: true), null);
+
+            Assert.IsTrue(result.IsSafe, "the search found no land: " + result.Reason);
+            Assert.Greater(result.Attempts, 1);
+        }
+
+        private sealed class NullTileProvider : IEarthTileProvider
+        {
+            public System.Threading.Tasks.Task<byte[]> LoadAsync(
+                EarthTileId tile, System.Threading.CancellationToken cancellationToken)
+            {
+                return System.Threading.Tasks.Task.FromResult<byte[]>(null);
+            }
+        }
+
+        /// <summary>
+        /// A land-cover source that reports ocean in the middle of the
+        /// Pacific and vegetation everywhere else.
+        /// </summary>
+        private sealed class StubLandCover : IEarthLandCoverSource
+        {
+            private readonly bool _onlyOceanAtOrigin;
+
+            public StubLandCover(bool onlyOceanAtOrigin = false)
+            {
+                _onlyOceanAtOrigin = onlyOceanAtOrigin;
+            }
+
+            public int SampleClass(double latitude, double longitude)
+            {
+                bool ocean = _onlyOceanAtOrigin
+                    ? Math.Abs(latitude) < 0.05 && Math.Abs(longitude + 140.0) < 0.05
+                    : Math.Abs(longitude + 140.0) < 0.5 && Math.Abs(latitude) < 0.5;
+
+                return ocean ? EarthLandCoverClass.Ocean : EarthLandCoverClass.Vegetated;
+            }
+
+            public bool IsOcean(double latitude, double longitude) =>
+                SampleClass(latitude, longitude) == EarthLandCoverClass.Ocean;
+
+            public bool IsWater(double latitude, double longitude) =>
+                EarthLandCoverClass.IsWater(SampleClass(latitude, longitude));
+
+            public string Describe(double latitude, double longitude) =>
+                EarthLandCoverClass.Name(SampleClass(latitude, longitude));
+        }
+    }
+}

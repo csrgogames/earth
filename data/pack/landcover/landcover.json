@@ -1,0 +1,119 @@
+{
+  "bounds": [
+    -180.0,
+    -90.0,
+    180.0,
+    90.0
+  ],
+  "class_counts": {
+    "desert": 28600,
+    "foothills": 224,
+    "ice and glacier": 19057,
+    "inland water": 2273,
+    "lowland": 27836,
+    "mountain range": 52430,
+    "ocean": 687307,
+    "plain and grassland": 25199,
+    "plateau": 93836,
+    "tundra": 12473,
+    "valley": 657,
+    "vegetated region": 86129,
+    "wetland": 779
+  },
+  "class_names": {
+    "0": "unknown",
+    "1": "ocean",
+    "10": "wetland",
+    "11": "valley",
+    "12": "foothills",
+    "13": "vegetated region",
+    "2": "inland water",
+    "3": "ice and glacier",
+    "4": "desert",
+    "5": "mountain range",
+    "6": "tundra",
+    "7": "plain and grassland",
+    "8": "plateau",
+    "9": "lowland"
+  },
+  "crs": "EPSG:4326",
+  "format": "earth-landcover-pack/1",
+  "height": 720,
+  "limitations": [
+    "This is a 0.25 degree region classification, not a 10 m land-cover map. ESA WorldCover is the intended 10 m source and is recorded in data/manifest.json as not_ingested.",
+    "Natural Earth provides no global forest-extent layer at 1:10m, so tree cover is derived from the region class, latitude, elevation and climatology rather than from a measured forest mask."
+  ],
+  "raster": "landcover.tif",
+  "resolution_degrees": 0.25,
+  "runtime_raster": "landcover.png",
+  "sources": [
+    {
+      "classes": [
+        "ocean"
+      ],
+      "layer": "ne_10m_ocean",
+      "licence": "Public domain (Natural Earth terms of use)",
+      "provider": "Natural Earth",
+      "scale": "1:10m",
+      "version": "5.1.1"
+    },
+    {
+      "classes": [
+        "inland water"
+      ],
+      "layer": "ne_10m_lakes",
+      "licence": "Public domain (Natural Earth terms of use)",
+      "provider": "Natural Earth",
+      "scale": "1:10m",
+      "version": "5.1.1"
+    },
+    {
+      "classes": [
+        "ice and glacier"
+      ],
+      "layer": "ne_10m_glaciated_areas",
+      "licence": "Public domain (Natural Earth terms of use)",
+      "provider": "Natural Earth",
+      "scale": "1:10m",
+      "version": "5.1.1"
+    },
+    {
+      "classes": [
+        "ice and glacier"
+      ],
+      "layer": "ne_10m_antarctic_ice_shelves_polys",
+      "licence": "Public domain (Natural Earth terms of use)",
+      "provider": "Natural Earth",
+      "scale": "1:10m",
+      "version": "5.1.1"
+    },
+    {
+      "classes": [
+        "desert",
+        "foothills",
+        "foothills",
+        "lowland",
+        "lowland",
+        "lowland",
+        "lowland",
+        "lowland",
+        "mountain range",
+        "plain and grassland",
+        "plateau",
+        "tundra",
+        "valley",
+        "valley",
+        "valley",
+        "vegetated region",
+        "wetland",
+        "wetland"
+      ],
+      "layer": "ne_10m_geography_regions_polys",
+      "licence": "Public domain (Natural Earth terms of use)",
+      "provider": "Natural Earth",
+      "scale": "1:10m",
+      "version": "5.1.1"
+    }
+  ],
+  "width": 1440
+}

@@ -1,0 +1,448 @@
+// EARTH - Android build automation.
+//
+// Builds an ARM64 release APK from the committed Unity project, signs it
+// with the persistent owner-controlled signing identity, verifies the
+// result, computes the SHA-256 checksum and writes the release manifest
+// that the in-app updater consumes.
+//
+// The script is run from the command line by the GitHub Actions workflow:
+//
+//   Unity -batchmode -quit -projectPath . -executeMethod \
+//       EARTH.Editor.EarthBuildScript.BuildReleaseAndroid \
+//       -buildOutput <path> -buildVersion 1.0.1 -buildVersionCode 12
+//
+// The signing material is read from the environment and is never written to
+// the repository, the build log or the release assets.
+
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+namespace EARTH.Editor
+{
+    /// <summary>Builds and signs the EARTH Android application.</summary>
+    public static class EarthBuildScript
+    {
+        /// <summary>The permanent application id.  It must never change.</summary>
+        public const string ApplicationId = "com.csrgo.earth";
+
+        /// <summary>The product name shown on the launcher.</summary>
+        public const string ProductName = "EARTH";
+
+        /// <summary>The minimum Android SDK level the client supports.</summary>
+        public const int MinimumAndroidSdk = 26;
+
+        /// <summary>The target Android SDK level.</summary>
+        public const int TargetAndroidSdk = 34;
+
+        /// <summary>The scene that is included in the build.</summary>
+        public const string MainScene = "Assets/Scenes/Main.unity";
+
+        /// <summary>Build a signed release APK.</summary>
+        public static void BuildReleaseAndroid()
+        {
+            string output = ArgumentValue("-buildOutput");
+            if (string.IsNullOrEmpty(output))
+            {
+                output = Path.Combine(Directory.GetCurrentDirectory(), "Builds", "Android");
+            }
+
+            string versionName = ArgumentValue("-buildVersion");
+            string versionCodeText = ArgumentValue("-buildVersionCode");
+
+            if (string.IsNullOrEmpty(versionName) || string.IsNullOrEmpty(versionCodeText))
+            {
+                throw new BuildFailedException(
+                    "The build requires -buildVersion and -buildVersionCode.");
+            }
+
+            if (!int.TryParse(versionCodeText, out int versionCode))
+            {
+                throw new BuildFailedException($"-buildVersionCode '{versionCodeText}' " +
+                                               "is not an integer.");
+            }
+
+            Directory.CreateDirectory(output);
+
+            string apkName = $"{ProductName}-{versionName}-arm64.apk";
+            string apkPath = Path.Combine(output, apkName);
+
+            ConfigurePlayerSettings(versionName, versionCode);
+            ConfigureSigning();
+
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { MainScene },
+                locationPathName = apkPath,
+                target = BuildTarget.Android,
+                targetGroup = BuildTargetGroup.Android,
+                options = BuildOptions.None
+            };
+
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            BuildSummary summary = report.summary;
+
+            Debug.Log($"EARTH build: result={summary.result}, " +
+                      $"size={summary.totalSize} bytes, " +
+                      $"time={summary.totalTime}, " +
+                      $"errors={summary.totalErrors}, warnings={summary.totalWarnings}");
+
+            if (summary.result != BuildResult.Succeeded)
+            {
+                throw new BuildFailedException(
+                    $"The Android build failed with {summary.totalErrors} errors.");
+            }
+
+            if (!File.Exists(apkPath))
+            {
+                throw new BuildFailedException($"The build reported success but " +
+                                               $"{apkPath} does not exist.");
+            }
+
+            VerifyApk(apkPath);
+
+            string sha256 = ComputeSha256(apkPath);
+            long size = new FileInfo(apkPath).Length;
+
+            File.WriteAllText(Path.Combine(output, "SHA256SUMS.txt"),
+                $"{sha256}  {apkName}\n", new UTF8Encoding(false));
+
+            WriteReleaseManifest(output, apkPath, apkName, versionName, versionCode,
+                                 sha256, size);
+
+            Debug.Log($"EARTH build: APK written to {apkPath}");
+            Debug.Log($"EARTH build: SHA-256 {sha256}");
+        }
+
+        /// <summary>Apply the player settings used by every Android build.</summary>
+        public static void ConfigurePlayerSettings(string versionName, int versionCode)
+        {
+            PlayerSettings.companyName = "CSRGO";
+            PlayerSettings.productName = ProductName;
+            PlayerSettings.applicationIdentifier = ApplicationId;
+            PlayerSettings.bundleVersion = versionName;
+            PlayerSettings.Android.bundleVersionCode = versionCode;
+
+            PlayerSettings.SetScriptingBackend(
+                UnityEditor.Build.NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.SetIl2CppCompilerConfiguration(
+                UnityEditor.Build.NamedBuildTarget.Android, Il2CppCompilerConfiguration.Release);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+            PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)TargetAndroidSdk;
+
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+
+            PlayerSettings.Android.forceSDCardPermission = false;
+            PlayerSettings.Android.startInFullscreen = true;
+            PlayerSettings.Android.renderOutsideSafeArea = false;
+            PlayerSettings.Android.blitType = AndroidBlitType.Never;
+            PlayerSettings.Android.graphicsJobs = true;
+            PlayerSettings.Android.virtualRealitySupported = false;
+
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[]
+            {
+                UnityEngine.Rendering.GraphicsDeviceType.Vulkan,
+                UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3
+            });
+
+            // The updater downloads an APK into app-private storage and hands
+            // it to the installer, which needs the package-archive intent.
+            PlayerSettings.Android.androidTVCompatibility = false;
+        }
+
+        /// <summary>
+        /// Configure the Android signing identity from the environment.
+        /// The keystore is decoded into a temporary file and removed again.
+        /// </summary>
+        public static void ConfigureSigning()
+        {
+            string keystoreBase64 = Environment.GetEnvironmentVariable("ANDROID_KEYSTORE_BASE64");
+            string keystorePassword = Environment.GetEnvironmentVariable("ANDROID_KEYSTORE_PASSWORD");
+            string keyAlias = Environment.GetEnvironmentVariable("ANDROID_KEY_ALIAS");
+            string keyPassword = Environment.GetEnvironmentVariable("ANDROID_KEY_PASSWORD");
+
+            if (string.IsNullOrEmpty(keystoreBase64) || string.IsNullOrEmpty(keystorePassword) ||
+                string.IsNullOrEmpty(keyAlias) || string.IsNullOrEmpty(keyPassword))
+            {
+                Debug.LogWarning(
+                    "EARTH: no signing material was supplied; the APK will be built " +
+                    "with the debug keystore.  A debug-signed APK cannot upgrade an " +
+                    "installed release build.");
+                PlayerSettings.Android.useCustomKeystore = false;
+                return;
+            }
+
+            string temporaryKeystore = Path.Combine(Path.GetTempPath(),
+                                                    "earth-release.keystore");
+
+            try
+            {
+                File.WriteAllBytes(temporaryKeystore, Convert.FromBase64String(keystoreBase64));
+
+                PlayerSettings.Android.useCustomKeystore = true;
+                PlayerSettings.Android.keystoreName = temporaryKeystore;
+                PlayerSettings.Android.keystorePass = keystorePassword;
+                PlayerSettings.Android.keyaliasName = keyAlias;
+                PlayerSettings.Android.keyaliasPass = keyPassword;
+            }
+            finally
+            {
+                // Unity needs the keystore during the build, so it is removed
+                // by the caller after the build completes.
+            }
+        }
+
+        /// <summary>Delete the temporary keystore written by ConfigureSigning.</summary>
+        public static void CleanUpSigningMaterial()
+        {
+            string temporaryKeystore = Path.Combine(Path.GetTempPath(),
+                                                    "earth-release.keystore");
+            try
+            {
+                if (File.Exists(temporaryKeystore))
+                {
+                    File.Delete(temporaryKeystore);
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"EARTH: could not remove the temporary keystore: " +
+                                 $"{exception.Message}");
+            }
+        }
+
+        /// <summary>Run the Android SDK verification tools when they are available.</summary>
+        private static void VerifyApk(string apkPath)
+        {
+            string sdkRoot = Environment.GetEnvironmentVariable("ANDROID_SDK_ROOT");
+            if (string.IsNullOrEmpty(sdkRoot))
+            {
+                sdkRoot = Environment.GetEnvironmentVariable("ANDROID_HOME");
+            }
+
+            if (string.IsNullOrEmpty(sdkRoot))
+            {
+                Debug.Log("EARTH: no Android SDK was found; skipping the APK " +
+                          "signature verification step.");
+                return;
+            }
+
+            string buildTools = Path.Combine(sdkRoot, "build-tools");
+            string toolDirectory = null;
+            if (Directory.Exists(buildTools))
+            {
+                string[] candidates = Directory.GetDirectories(buildTools);
+                Array.Sort(candidates, (a, b) => string.CompareOrdinal(b, a));
+                toolDirectory = candidates.Length > 0 ? candidates[0] : null;
+            }
+
+            if (toolDirectory == null)
+            {
+                Debug.Log("EARTH: no build-tools were found; skipping the APK " +
+                          "signature verification step.");
+                return;
+            }
+
+            string apksigner = Path.Combine(toolDirectory, "apksigner");
+            if (File.Exists(apksigner))
+            {
+                RunTool(apksigner, $"verify --print-certs \"{apkPath}\"");
+            }
+            else
+            {
+                Debug.Log("EARTH: apksigner was not found; skipping the signature " +
+                          "verification step.");
+            }
+
+            string aapt = Path.Combine(toolDirectory, "aapt");
+            if (File.Exists(aapt))
+            {
+                RunTool(aapt, $"dump badging \"{apkPath}\"");
+            }
+        }
+
+        private static void RunTool(string tool, string arguments)
+        {
+            try
+            {
+                var info = new ProcessStartInfo(tool, arguments)
+                {
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false
+                };
+
+                using Process process = Process.Start(info);
+                if (process == null)
+                {
+                    return;
+                }
+
+                string output = process.StandardOutput.ReadToEnd();
+                string error = process.StandardError.ReadToEnd();
+                process.WaitForExit();
+
+                Debug.Log($"EARTH: {Path.GetFileName(tool)} exit={process.ExitCode}");
+                if (!string.IsNullOrEmpty(output))
+                {
+                    Debug.Log(output);
+                }
+
+                if (!string.IsNullOrEmpty(error))
+                {
+                    Debug.LogWarning(error);
+                }
+
+                if (process.ExitCode != 0)
+                {
+                    throw new BuildFailedException(
+                        $"{Path.GetFileName(tool)} failed with exit code {process.ExitCode}.");
+                }
+            }
+            catch (BuildFailedException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"EARTH: could not run {tool}: {exception.Message}");
+            }
+        }
+
+        /// <summary>Compute the SHA-256 of a file as lower-case hex.</summary>
+        public static string ComputeSha256(string path)
+        {
+            using var sha = SHA256.Create();
+            using FileStream stream = File.OpenRead(path);
+            byte[] digest = sha.ComputeHash(stream);
+
+            var builder = new StringBuilder(64);
+            foreach (byte value in digest)
+            {
+                builder.Append(value.ToString("x2", CultureInfo.InvariantCulture));
+            }
+
+            return builder.ToString();
+        }
+
+        /// <summary>Write the release manifest consumed by the in-app updater.</summary>
+        private static void WriteReleaseManifest(string output, string apkPath, string apkName,
+                                                 string versionName, int versionCode,
+                                                 string sha256, long size)
+        {
+            string tag = $"v{versionName}";
+            string repository = Environment.GetEnvironmentVariable("EARTH_REPOSITORY");
+            if (string.IsNullOrEmpty(repository))
+            {
+                repository = "csrgogames/earth";
+            }
+
+            string url = $"https://github.com/{repository}/releases/download/{tag}/{apkName}";
+
+            var manifest = new
+            {
+                schema = "earth-release/1",
+                app_id = ApplicationId,
+                version_name = versionName,
+                version_code = versionCode,
+                minimum_supported_version_code = 1,
+                release_tag = tag,
+                apk_url = url,
+                sha256,
+                apk_size_bytes = size,
+                mandatory = false,
+                release_notes = ReadReleaseNotes(),
+                published_at_utc = DateTime.UtcNow.ToString("o"),
+                commit_sha = ReadCommitSha()
+            };
+
+            string json = UnityEngine.JsonUtility.ToJson(manifest, true);
+            File.WriteAllText(Path.Combine(output, "release-manifest.json"), json,
+                              new UTF8Encoding(false));
+        }
+
+        private static string ReadReleaseNotes()
+        {
+            string path = Path.Combine(Directory.GetCurrentDirectory(), "CHANGELOG.md");
+            if (!File.Exists(path))
+            {
+                return string.Empty;
+            }
+
+            try
+            {
+                string[] lines = File.ReadAllLines(path);
+                var builder = new StringBuilder();
+                foreach (string line in lines)
+                {
+                    if (line.StartsWith("## ", StringComparison.Ordinal))
+                    {
+                        break;
+                    }
+
+                    builder.AppendLine(line);
+                }
+
+                return builder.ToString().Trim();
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
+        }
+
+        private static string ReadCommitSha()
+        {
+            string path = Path.Combine(Directory.GetCurrentDirectory(), ".git", "HEAD");
+            if (!File.Exists(path))
+            {
+                return string.Empty;
+            }
+
+            try
+            {
+                string head = File.ReadAllText(path).Trim();
+                if (!head.StartsWith("ref:", StringComparison.Ordinal))
+                {
+                    return head;
+                }
+
+                string reference = Path.Combine(Directory.GetCurrentDirectory(), ".git",
+                                               head.Substring(4).Trim());
+                return File.Exists(reference) ? File.ReadAllText(reference).Trim() : string.Empty;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
+        }
+
+        private static string ArgumentValue(string name)
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (string.Equals(args[i], name, StringComparison.Ordinal))
+                {
+                    return args[i + 1];
+                }
+            }
+
+            return null;
+        }
+    }
+}

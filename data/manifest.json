@@ -1,0 +1,223 @@
+{
+ "datasets": [
+  {
+   "attribution": "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.",
+   "commercial_use_permitted": true,
+   "coverage": "global land, coastline, lakes, rivers/lake centrelines, bathymetry depth zones, antarctic ice shelves",
+   "crs": "EPSG:4326 (WGS84)",
+   "derived_products": [
+    "data/base/land_mask.tif",
+    "data/base/bathymetry_depth.tif",
+    "data/base/base_surface.tif"
+   ],
+   "download_date": "2026-12-29",
+   "ingestion_status": "ingested",
+   "licence": "Public domain (Natural Earth terms of use: no permission needed; crediting optional but requested)",
+   "name": "Natural Earth 1:10m Physical Vectors",
+   "notes": "The only globally complete, openly licensed geography reachable from the build environment. Provides the real coastlines, islands, lakes, rivers and bathymetric depth classes used by the global base layer.",
+   "processing_steps": [
+    "Cloned with a blob-filtered sparse checkout of 10m_physical, 10m_cultural, 10m_geography_regions_polys and 10m_geography_marine_polys",
+    "Land polygons rasterised with GDAL polygon rasteriser (all_touched=True) onto a 0.25 deg global grid",
+    "Bathymetry depth-zone polygons rasterised per zone using their published 'depth' attribute",
+    "Rivers and lake centrelines retained as vector geometry for the runtime hydrology layer",
+    "Land mask and bathymetry grids written as north-up GeoTIFF (EPSG:4326, deflate compression)"
+   ],
+   "provider": "Natural Earth (NV5 / Tom Patterson, Nathaniel Vaughn Kelso)",
+   "redistribution_permitted": true,
+   "resolution": "1:10,000,000 (1:10m); coastline vertices at ~1:50,000,000 generalisation",
+   "restrictions": "Natural Earth data is public domain; the repository's own README must be retained when redistributing the shapefiles.",
+   "sha256": "",
+   "source_url": "https://github.com/nvkelso/natural-earth-vector",
+   "version": "5.1.1 (per-dataset VERSION.txt files; coastline 5.0.0-pre9)",
+   "vertical_datum": "not applicable (vector); coastline geometry is on the WGS84 ellipsoid"
+  },
+  {
+   "attribution": "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.",
+   "commercial_use_permitted": true,
+   "coverage": "global land shaded relief and global ocean bathymetry shading",
+   "crs": "EPSG:4326 (WGS84)",
+   "derived_products": [
+    "data/pack/imagery/"
+   ],
+   "download_date": "2026-12-29",
+   "ingestion_status": "ingested",
+   "licence": "Public domain (Natural Earth terms of use)",
+   "name": "Natural Earth Global Relief Raster (GRAY_LR_SR_OB)",
+   "notes": "Appearance layer only. This is a shaded-relief rendering, NOT a digital elevation model, and the pipeline never converts it into heights. The committed derivative is the imagery tile pack; the source raster is fetched by Tools/fetch_sources.py and is not stored in the repository.",
+   "processing_steps": [
+    "Cloned with a blob-filtered sparse checkout of 10m_rasters/GRAY_LR_SR_OB",
+    "Used only as an appearance/imagery layer; never as a height source",
+    "Cut into 256 x 256 JPEG tiles over quadtree levels 0-4 in data/pack/imagery/",
+    "The 131 MB source raster is not committed; Tools/fetch_sources.py downloads it"
+   ],
+   "provider": "Natural Earth (NV5 / Tom Patterson, Nathaniel Vaughn Kelso)",
+   "redistribution_permitted": true,
+   "resolution": "1:50,000,000 (LR); 10800 x 5400 pixels",
+   "restrictions": "Public domain. Must not be presented as a measured elevation model.",
+   "sha256": "",
+   "source_url": "https://github.com/nvkelso/natural-earth-raster",
+   "version": "2.0.0",
+   "vertical_datum": "not applicable (shaded relief; encodes slope aspect, not height)"
+  },
+  {
+   "attribution": "NOAA National Centers for Environmental Information, ETOPO 2022 Global Relief Model",
+   "commercial_use_permitted": true,
+   "coverage": "global, land and ocean (topography and bathymetry)",
+   "crs": "EPSG:4326 (WGS84)",
+   "derived_products": [
+    "data/pack/imagery/"
+   ],
+   "download_date": "",
+   "ingestion_status": "not_ingested",
+   "licence": "U.S. Government public domain (NOAA data are not subject to copyright in the United States)",
+   "name": "ETOPO 2022 Global Relief Model",
+   "notes": "Appearance layer only. This is a shaded-relief rendering, NOT a digital elevation model, and the pipeline never converts it into heights. The committed derivative is the imagery tile pack; the source raster is fetched by Tools/fetch_sources.py and is not stored in the repository.",
+   "processing_steps": [
+    "Cloned with a blob-filtered sparse checkout of 10m_rasters/GRAY_LR_SR_OB",
+    "Used only as an appearance/imagery layer; never as a height source",
+    "Cut into 256 x 256 JPEG tiles over quadtree levels 0-4 in data/pack/imagery/",
+    "The 131 MB source raster is not committed; Tools/fetch_sources.py downloads it"
+   ],
+   "provider": "NOAA National Centers for Environmental Information (NCEI)",
+   "redistribution_permitted": true,
+   "resolution": "15 arc-second (~463 m at the equator); 60 arc-second and 1 arc-minute also published",
+   "restrictions": "Attribution to NOAA/NCEI is requested by NOAA policy although the data are in the public domain.",
+   "sha256": "",
+   "source_url": "https://www.ncei.noaa.gov/products/etopo-global-relief-model",
+   "version": "2022 (gridded 15 arc-second, plus 60 arc-second and 1 arc-minute variants)",
+   "vertical_datum": "WGS84 ellipsoid (ETOPO netCDF files are published on the WGS84 ellipsoid)"
+  },
+  {
+   "attribution": "produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+   "commercial_use_permitted": true,
+   "coverage": "global land (60 deg N - 60 deg S at 30 m; 85 deg N - 85 deg S for the 90 m product)",
+   "crs": "EPSG:4326 (WGS84)",
+   "derived_products": [],
+   "download_date": "",
+   "ingestion_status": "not_ingested",
+   "licence": "Licence for the use of the Copernicus WorldDEM-30 (free, full and open). Adaptation, reproduction and distribution are permitted.",
+   "name": "Copernicus DEM GLO-30",
+   "notes": "DESIGNATED primary high-resolution land elevation source. NOT YET INGESTED: requires a CCM-registered CDSE account, and the CDSE endpoints are outside this build environment's egress allowlist. Copernicus DEM GLO-30 is a digital SURFACE model: forest canopy and buildings are included in the heights and must not be presented as bare-earth truth.",
+   "processing_steps": [
+    "Authenticate against CDSE and request the COP-DEM_GLO-30-DGED/2024_1 collection",
+    "Convert DGED GeoTIFF tiles to north-up EPSG:4326 GeoTIFFs",
+    "Apply the EGM2008 geoid undulation grid to convert EGM2008 orthometric heights to WGS84 ellipsoidal heights",
+    "Merge into seamless mosaics, cut into the geodetic quadtree and quantise to quantized-mesh-1.0"
+   ],
+   "provider": "Copernicus Programme (DLR e.V. and Airbus Defence and Space GmbH), distributed via the Copernicus Data Space Ecosystem",
+   "redistribution_permitted": true,
+   "resolution": "30 m (1 arc-second) for land between 85 deg N and 85 deg S; GLO-90 (90 m) elsewhere and over ocean",
+   "restrictions": "Attribution text above must accompany any redistribution. Access to the 30 m product requires a Copernicus Contributing Missions (CCM) registered CDSE account.",
+   "sha256": "",
+   "source_url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+   "version": "2024_1 (DGED; the AWS Open Data mirror is the 2021 release)",
+   "vertical_datum": "EGM2008 geoid (Copernicus DEM GLO-30 DGED is a digital surface model referenced to EGM2008)"
+  },
+  {
+   "attribution": "NASA/JPL-Caltech, SRTM (Shuttle Radar Topography Mission), and USGS EROS",
+   "commercial_use_permitted": true,
+   "coverage": "60 deg N to 60 deg S (the v3 void-filled product extends to ~60 deg N/S)",
+   "crs": "EPSG:4326 (WGS84)",
+   "derived_products": [],
+   "download_date": "",
+   "ingestion_status": "not_ingested",
+   "licence": "Public domain (NASA-produced data; USGS SRTM v3 is freely distributable with attribution)",
+   "name": "NASA SRTM 1 Arc-Second Global (SRTMGL1 v003)",
+   "notes": "Fallback land elevation source when Copernicus DEM access is unavailable.",
+   "processing_steps": [
+    "Download the per-tile HGT or GeoTIFF products",
+    "Apply the EGM96/EGM2008 geoid undulation grid to convert to WGS84 ellipsoidal height",
+    "Cut into the geodetic quadtree and quantise to quantized-mesh-1.0"
+   ],
+   "provider": "NASA Jet Propulsion Laboratory / USGS EROS, via the NASA LP DAAC",
+   "redistribution_permitted": true,
+   "resolution": "1 arc-second (~30 m)",
+   "restrictions": "Attribution requested.",
+   "sha256": "",
+   "source_url": "https://lpdaac.usgs.gov/products/srtmgl1v003/",
+   "version": "SRTMGL1 v003",
+   "vertical_datum": "EGM96 geoid (SRTM v3 heights are orthometric)"
+  },
+  {
+   "attribution": "ESA WorldCover project 2021 / ESA and its partners",
+   "commercial_use_permitted": true,
+   "coverage": "global land",
+   "crs": "EPSG:4326 (WGS84)",
+   "derived_products": [],
+   "download_date": "",
+   "ingestion_status": "not_ingested",
+   "licence": "CC BY 4.0 (ESA WorldCover 10 m v100/v200 data)",
+   "name": "ESA WorldCover 10 m Land Cover",
+   "notes": "DESIGNATED land-cover/biome source. NOT YET INGESTED: the ESA S3 endpoint is outside this build environment's egress allowlist.",
+   "processing_steps": [
+    "Download the 3x3 degree COG tiles",
+    "Merge and cut to the geodetic quadtree, one class index per pixel",
+    "Map ESA classes onto the render classes: tree cover, shrubland, grassland, wetland, mangrove, bare/sparse vegetation, snow/ice, water",
+    "Mask out the built-up and cropland classes so that the Phase 1 world contains no human-made features"
+   ],
+   "provider": "European Space Agency (ESA) / ESA WorldCover project",
+   "redistribution_permitted": true,
+   "resolution": "10 m",
+   "restrictions": "CC BY 4.0 requires the attribution text and a link to the licence whenever the data are redistributed.",
+   "sha256": "",
+   "source_url": "https://esa-worldcover.org/en/data-access",
+   "version": "2021 v200",
+   "vertical_datum": "not applicable (categorical land cover)"
+  },
+  {
+   "attribution": "HydroSHEDS (www.hydrosheds.org) and the HydroSHEDS technical team",
+   "commercial_use_permitted": true,
+   "coverage": "global river network, flow direction and flow accumulation; global lake polygons",
+   "crs": "EPSG:4326 (WGS84)",
+   "derived_products": [],
+   "download_date": "",
+   "ingestion_status": "not_ingested",
+   "licence": "Creative Commons Attribution 4.0 International (CC BY 4.0) for the HydroSHEDS products",
+   "name": "HydroSHEDS (HydroRIVERS and HydroLAKES)",
+   "notes": "DESIGNATED hydrology source. NOT YET INGESTED: the hydrosheds.org endpoints are outside this build environment's egress allowlist. The Natural Earth river and lake datasets already integrated provide the Phase 1 hydrology layer at 1:10m generalisation.",
+   "processing_steps": [
+    "Download the HydroRIVERS shapefile and the HydroLAKES shapefile",
+    "Select natural (non-reservoir) river features and permanent lakes",
+    "Project river width classes into channel geometry scaled from the published width attribute",
+    "Snap river and lake geometry to the DEM surface and cut into the geodetic quadtree"
+   ],
+   "provider": "World Wildlife Fund (WWF), Hydrosheds.org, with the HydroSHEDS technical team",
+   "redistribution_permitted": true,
+   "resolution": "15 arc-second hydrography (HydroRIVERS) and lake polygons (HydroLAKES)",
+   "restrictions": "CC BY 4.0 attribution must accompany redistribution.",
+   "sha256": "",
+   "source_url": "https://www.hydrosheds.org/products/hydrorivers",
+   "version": "HydroSHEDS v1",
+   "vertical_datum": "not applicable (vector); river geometry is on the WGS84 ellipsoid"
+  },
+  {
+   "attribution": "NGA, EGM2008 geoid undulation model",
+   "commercial_use_permitted": true,
+   "coverage": "global",
+   "crs": "EPSG:4326 (WGS84)",
+   "derived_products": [],
+   "download_date": "",
+   "ingestion_status": "not_ingested",
+   "licence": "U.S. Government public domain",
+   "name": "EGM2008 Geoid Undulation Grid",
+   "notes": "REQUIRED for mixing orthometric (SRTM, Copernicus DEM) and ellipsoidal (ETOPO) heights. The runtime never mixes the two without an explicit conversion.",
+   "processing_steps": [
+    "Bilinear sample the undulation grid N at every source DEM sample",
+    "Convert orthometric height H to ellipsoidal height h = H + N",
+    "Record the conversion in the dataset manifest and in the runtime data-quality overlay"
+   ],
+   "provider": "U.S. National Geospatial-Intelligence Agency (NGA)",
+   "redistribution_permitted": true,
+   "resolution": "1 arc-minute (EGM2008), 15 arc-minute (EGM96)",
+   "restrictions": "Public domain.",
+   "sha256": "",
+   "source_url": "https://earth-info.nga.mil/index.php?dir=wgs84&action=egm2008",
+   "version": "EGM2008 (and the EGM96 grid for SRTM v3)",
+   "vertical_datum": "defines the conversion between the WGS84 ellipsoid and mean sea level"
+  }
+ ],
+ "generated": "2026-12-29",
+ "notes": "Provenance for every dataset that contributes to the EARTH world. The 'DESIGNATED ... NOT YET INGESTED' notes state exactly which datasets are blocked by this build environment's network egress policy; see Documentation/DATA_QUALITY.md and BUILD_STATUS.md.",
+ "project": "EARTH",
+ "schema": "earth-data-manifest/1.0"
+}

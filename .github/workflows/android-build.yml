@@ -131,6 +131,15 @@ jobs:
           tail -60 cli-build.log
           exit $code
 
+      - name: surface build errors as annotations
+        if: failure()
+        run: |
+          set +e
+          if [ -f cli-build.log ]; then
+            { echo "=== cli-build.log (verdict lines) ==="; grep -Ei 'error|fail|unexpected|exit code|unknown argument|missing|required|exception' cli-build.log | head -40; echo "--- tail ---"; tail -45 cli-build.log; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/build-msg.txt
+            echo "::error::$(cat /tmp/build-msg.txt)"
+          fi
+
       - name: upload the build log
         if: always()
         uses: actions/upload-artifact@v4

@@ -192,7 +192,7 @@ jobs:
           sed -e 's/%/%25/g' -e 's/$/%0A/' /tmp/build-files.txt | tr -d '\n' > /tmp/build-files-msg.txt
           echo "::notice::Files under build/: $(cat /tmp/build-files-msg.txt)"
           { find build manual-repro -type f \( -name '*.log' -o -name '*.xml' -o -name '*.txt' \) 2>/dev/null; find . -maxdepth 1 -name 'cli-*.log' 2>/dev/null; } | sort | head -8 | while IFS= read -r f; do
-            { echo "=== $f ==="; head -30 "$f" 2>/dev/null; echo "--- tail ---"; tail -220 "$f" 2>/dev/null; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/log-msg.txt
+            { echo "=== $f ==="; tail -110 "$f" 2>/dev/null; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/log-msg.txt
             echo "::error::$(cat /tmp/log-msg.txt)"
           done
 

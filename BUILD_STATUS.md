@@ -35,12 +35,13 @@ These claims are backed by output that was produced in this repository.
 | The source fetcher works from a clean directory | `python Tools/fetch_sources.py --output /tmp/fetchtest-clean` fetched the Natural Earth vectors and the shaded relief into an empty directory, and the relief raster matched its expected 131 328 472 bytes |
 | The packs are geographically correct | `Tests/Geospatial/test_orientation.py` asserts that the Pacific, the Arctic Ocean and the South Atlantic are below sea level and that the Sahara, the Amazon, Siberia and Antarctica are at or above it, straight out of the shipped tiles |
 | The data archive is reproducible | `python Tools/stage_unity_data.py --check` passes; the archive is written deterministically |
+| GitHub CI runs the non-Unity gates | Run `52586452267`: the repository-hygiene and geospatial-pipeline jobs pass, including staging and verifying the data archive |
 
 ## Incomplete
 
 | Item | What is missing |
 |---|---|
-| **Unity compilation** | The C# has never been compiled.  There is no Unity editor, no C# compiler, no Android SDK and no GPU in the build environment.  The C# is reviewed statically and checked by four tools in `Tools/`, but the first CI run will surface the real errors. |
+| **Unity compilation** | The C# has never been compiled.  There is no Unity editor, no C# compiler, no Android SDK and no GPU in the build environment.  GitHub CI now reaches the Unity licence preflight and stops there because no usable licence strategy secret is configured; the first run with a valid licence will surface the real compiler errors. |
 | **APK build** | No APK exists.  `Assets/Editor/EarthBuildScript.cs` implements the build, but it has never been executed. |
 | **Signed release** | No keystore exists yet.  The owner must generate one and store it as a GitHub secret. |
 | **Installation and launch** | Nothing has been installed on a device. |
@@ -54,7 +55,7 @@ These claims are backed by output that was produced in this repository.
 | Blocker | Why it is blocked | What would unblock it |
 |---|---|---|
 | **No measured global DEM** | The six authoritative elevation and land-cover sources (ETOPO 2022, Copernicus DEM GLO-30, NASA SRTM 1 arc-second, ESA WorldCover, HydroSHEDS, EGM2008) are all behind hosts that the build environment could not reach, or that require a CDSE account.  The `pinpacho/geodypy` ETOPO candidates turned out to be HTML or notebook files, and the rasterio `N10W110.hgt` fixture is synthetic.  A synthetic or mislabelled DEM is worse than an honest coarse one, so none was used. | Network access to the provider hosts, or CDSE credentials, or a maintained public mirror.  The pipeline already supports the ingestion; see `Documentation/DATA_PIPELINE.md`. |
-| **No Unity editor** | The environment has no Unity, no licence and no Android SDK/NDK. | A machine with Unity 6000.0.40f1 and the Android Build Support module, or the CI workflow plus a Unity licence secret. |
+| **No Unity licence configured for CI** | The local environment has no Unity, Android SDK/NDK or GPU.  In GitHub, run `52586452267` passes the repository and geospatial jobs, then the Unity job fails at its credential preflight: no Personal (`UNITY_EMAIL`/`UNITY_PASSWORD`), Professional (`UNITY_SERIAL` plus account secrets) or Enterprise/Industry (`UNITY_LICENSE`) strategy is configured. | Add one licence strategy as repository secrets in GitHub Settings → Secrets and variables → Actions.  Never paste secret values into chat, issues or commits.  Then re-run the `ci` workflow. |
 | **No physical Android device** | No device is attached and no device farm is configured. | A physical device with Android 8.0 or later. |
 | **No Drive connector write access confirmed** | The Google Drive connector is connected for this session, but no upload has been attempted yet because there is no verified release to back up. | A successful release.  The backup is a secondary archive, never the source of truth. |
 

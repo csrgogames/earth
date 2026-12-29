@@ -9,7 +9,7 @@ been run on a device.  This report records the results that exist and
 states plainly which results do not.
 
 Report date: 2026-12-29
-Commit: `badd7a3` plus the working tree
+Commit: the current `arena/814d19e8-earth` head containing this report
 Version: 0.1.0 (unreleased)
 Build type: none — no APK exists
 
@@ -24,7 +24,7 @@ Build type: none — no APK exists
 | The lunar phase catalogue | **Pass** — 30 of 30 phase instants within 0.80 minutes |
 | The terrain pack seams | **Pass** — 0.0 m on every sampled neighbour pair |
 | The data orientation | **Pass** — the ocean and the land are where they belong |
-| The Unity compilation | **Not run** — no editor in this environment |
+| The Unity compilation | **Not run** — GitHub CI stops at the licence credential preflight because no usable Unity licence strategy secret is configured (run `52586452267`) |
 | The EditMode and PlayMode tests | **Not run** — they need the editor |
 | The APK build | **Not run** |
 | The install and the launch | **Not run** |
@@ -173,6 +173,16 @@ against the Python reference implementation before the tests were written:
 
 The PlayMode tests have still never run; the numbers above come from the
 Python reference implementation of the same formulae.
+
+### 2.8 The GitHub CI evidence
+
+Run `52586452267` on this branch produced:
+
+| Job | Result |
+|---|---|
+| Repository hygiene | **Pass** — repository validation, all C# static checks and manifest validation |
+| Geospatial pipeline | **Pass** — 178 tests, golden vectors, lunar catalogue, staged archive, terrain seams |
+| Unity compile and tests | **Blocked before compilation** — the credential preflight found no usable Unity licence strategy secret |
 
 ## 3. The data
 

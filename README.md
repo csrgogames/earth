@@ -67,7 +67,12 @@ The application is built in CI with a pinned Unity 6 editor.
 
 1. Add the repository secrets described in
    [`Documentation/RELEASE_PROCESS.md`](Documentation/RELEASE_PROCESS.md):
-   `UNITY_LICENSE`, `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+   the Unity licence strategy in
+   [`Documentation/RELEASE_PROCESS.md`](Documentation/RELEASE_PROCESS.md)
+   (`UNITY_EMAIL`/`UNITY_PASSWORD` for a Personal licence, plus
+   `UNITY_SERIAL` for a Professional licence, or a valid
+   Enterprise/Industry `UNITY_LICENSE`), and
+   `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
    `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
 2. Push a branch: the `android-build` workflow produces an APK artefact.
 3. Tag the commit `v<version>`: the `release` workflow publishes a signed

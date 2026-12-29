@@ -53,9 +53,17 @@ workflow log, the release assets or the Drive backup.
 
 ### 1.2 The Unity licence
 
-| Secret | Value |
+| Strategy | Secrets |
 |---|---|
-| `UNITY_LICENSE` | A Unity 6 personal or professional licence file, or the licence serial and activation credentials |
+| Personal (free) licence — recommended for Unity 6 | `UNITY_EMAIL`, `UNITY_PASSWORD` |
+| Professional serial licence | `UNITY_SERIAL`, `UNITY_EMAIL`, `UNITY_PASSWORD` |
+| Enterprise/Industry licence file | `UNITY_LICENSE` set to the contents of a valid `.ulf` file |
+
+Unity no longer offers manual offline activation for Personal seats, and a
+`.ulf` created on one machine is bound to that machine, so a personal
+licence file copied into a CI secret does not activate an ephemeral runner.
+The workflows pass all four values to GameCI, which picks serial, then
+licence file, then a Personal account activation.
 
 The editor version is pinned to `6000.0.40f1` in
 `ProjectSettings/ProjectVersion.txt` and in every workflow.
@@ -207,7 +215,7 @@ invalidate a successfully published GitHub release.
 
 | Secret | How to rotate it |
 |---|---|
-| The Unity licence | Activate a new licence and update `UNITY_LICENSE`.  The editor version can be changed in `ProjectSettings/ProjectVersion.txt` and in the workflows at the same time. |
+| The Unity licence | Update the account or serial secrets for the strategy in use.  The editor version can be changed in `ProjectSettings/ProjectVersion.txt` and in the workflows at the same time. |
 | The Android keystore | **Do not rotate it.**  A new key means a new application.  The same key must sign every release. |
 | The Drive connector | Reconnect it in Arena.  It only affects the backup. |
 
@@ -215,8 +223,8 @@ invalidate a successfully published GitHub release.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| The workflow fails at the licence step | `UNITY_LICENSE` is missing or expired | Update the secret |
-| The APK is unsigned | The signing secrets are missing | Check that all four `ANDROID_*` secrets are set.  The build log warns and falls back to the debug key. |
+| The workflow fails at the licence step | No licence strategy is configured, or the configured licence file is bound to another machine | Set `UNITY_EMAIL`/`UNITY_PASSWORD` (Personal), add `UNITY_SERIAL` (Professional), or use a valid Enterprise/Industry `.ulf` in `UNITY_LICENSE` |
+| The release build stops before compiling | The signing secrets are missing | Check that all four `ANDROID_*` secrets are set.  A release build fails closed instead of silently using the debug key; `EARTH_ALLOW_DEBUG_SIGNING=1` is an explicit local opt-in only. |
 | The updater does not find the release | The release is not published, or the manifest is missing | Check that the tag exists and that `release-manifest.json` is among the assets |
 | The checksum does not match | The APK was modified after the build | Never re-sign a published APK; rebuild and re-release with a new version code |
 | The install is refused | "Install unknown apps" is not granted for the source | The user grants it in the Android settings |

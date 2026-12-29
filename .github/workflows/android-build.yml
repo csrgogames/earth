@@ -109,7 +109,7 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set +e
-          .game-ci-cli/game-ci build --docker --engine=unity . \
+          .game-ci-cli/game-ci build --engine=unity . \
             --engineVersion=6000.0.40f1 \
             --targetPlatform=Android \
             --buildMethod=EARTH.Editor.EarthBuildScript.BuildReleaseAndroid \

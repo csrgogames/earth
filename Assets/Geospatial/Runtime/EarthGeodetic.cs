@@ -668,7 +668,7 @@ namespace EARTH.Geospatial
         }
 
 
-        internal static double Clamp(double value, double min, double max)
+        public static double Clamp(double value, double min, double max)
         {
             if (value < min)
             {

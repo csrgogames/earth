@@ -426,8 +426,10 @@ namespace EARTH.Geospatial.Tests
         [Test]
         public void LongitudeWrappingIsCorrect()
         {
-            Assert.AreEqual(179.0, EarthGeodetic.WrapLongitude(181.0), 1e-9);
-            Assert.AreEqual(-179.0, EarthGeodetic.WrapLongitude(-181.0), 1e-9);
+            // Wrapping targets the half-open interval [-180, 180), as in
+            // the Python reference: 181 degrees is -179, and -181 is +179.
+            Assert.AreEqual(-179.0, EarthGeodetic.WrapLongitude(181.0), 1e-9);
+            Assert.AreEqual(179.0, EarthGeodetic.WrapLongitude(-181.0), 1e-9);
             Assert.AreEqual(0.0, EarthGeodetic.WrapLongitude(360.0), 1e-9);
             Assert.AreEqual(-90.0, EarthGeodetic.WrapLongitude(270.0), 1e-9);
         }

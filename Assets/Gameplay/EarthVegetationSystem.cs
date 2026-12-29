@@ -192,7 +192,7 @@ namespace EARTH.Gameplay
                     rules.MinTemperatureCelsius = -8.0f;
                     rules.MaxTemperatureCelsius = 32.0f;
                     rules.MinPrecipitationMillimetres = 300.0f;
-                    rules.MaxElevationMetres = boreal ? 2600.0 : 3200.0;
+                    rules.MaxElevationMetres = boreal ? 2600.0f : 3200.0f;
                     break;
             }
 

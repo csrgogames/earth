@@ -71,8 +71,8 @@ namespace EARTH.Weather
             // Insolation proxy: latitude-dependent annual amplitude plus a
             // diurnal term tied to the sun altitude.
             double latitudeRad = latitude * Mathf.Deg2Rad;
-            double annualAmplitude = 30.0 * Mathf.Cos(latitudeRad);
-            double meanTemperature = 27.0 - 0.45 * Mathf.Abs(latitude);
+            double annualAmplitude = 30.0 * Math.Cos(latitudeRad);
+            double meanTemperature = 27.0 - 0.45 * Math.Abs(latitude);
             double seasonal = -annualAmplitude * Math.Cos(2.0 * Math.PI *
                 (DayOfYearFraction(utc)) / 365.25);
             double diurnal = 8.0 * Math.Max(0.0, Math.Sin(solar.AltitudeDegrees * Mathf.Deg2Rad));
@@ -279,7 +279,7 @@ namespace EARTH.Gameplay
                 if (raining)
                 {
                     ParticleSystem.EmissionModule emission = rainParticles.emission;
-                    emission.rateOverTime = Mathf.Lerp(0f, 900f, _sample.CloudCover);
+                    emission.rateOverTime = Mathf.Lerp(0f, 900f, (float)_sample.CloudCover);
                 }
             }
 
@@ -293,7 +293,7 @@ namespace EARTH.Gameplay
                 if (snowing)
                 {
                     ParticleSystem.EmissionModule emission = snowParticles.emission;
-                    emission.rateOverTime = Mathf.Lerp(0f, 400f, _sample.CloudCover);
+                    emission.rateOverTime = Mathf.Lerp(0f, 400f, (float)_sample.CloudCover);
                 }
             }
         }
@@ -305,7 +305,7 @@ namespace EARTH.Gameplay
             if (_sample.RelativeHumidity > 0.85f && _sample.CloudCover > 0.7f)
             {
                 target = Mathf.Lerp(0f, maximumFogDensity,
-                                    (_sample.RelativeHumidity - 0.85f) / 0.15f);
+                                    (float)((_sample.RelativeHumidity - 0.85) / 0.15));
             }
 
             // Transitions are interpolated rather than switched.
@@ -315,7 +315,7 @@ namespace EARTH.Gameplay
             RenderSettings.fogDensity = fogDensity;
             RenderSettings.fogColor = Color.Lerp(new Color(0.62f, 0.68f, 0.74f),
                                                  new Color(0.48f, 0.52f, 0.58f),
-                                                 _sample.CloudCover);
+                                                 (float)_sample.CloudCover);
         }
     }
 }

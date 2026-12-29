@@ -155,7 +155,6 @@ jobs:
           projectPath: .
           unityVersion: "6000.0.40f1"
           testMode: EditMode
-          coverageEnabled: false
           customParameters: -nographics
           artifactsPath: build/editmode-results
           githubToken: ${{ secrets.GITHUB_TOKEN }}
@@ -172,7 +171,6 @@ jobs:
           projectPath: .
           unityVersion: "6000.0.40f1"
           testMode: PlayMode
-          coverageEnabled: false
           customParameters: -nographics
           artifactsPath: build/playmode-results
           githubToken: ${{ secrets.GITHUB_TOKEN }}

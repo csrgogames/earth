@@ -138,6 +138,12 @@ namespace EARTH.Gameplay
             transform.position = origin.ToWorld(position);
             _controller.enabled = false;
             _controller.enabled = true;
+
+            // Register here as well as in Start(): a caller that places
+            // the character before Start has run (as the PlayMode tests
+            // do) still needs the rebase notifications.  Registration is
+            // idempotent, so the double call is harmless.
+            EarthOrigin.RegisterHandler(this);
         }
 
         /// <summary>Set the movement input from the touch controls.</summary>

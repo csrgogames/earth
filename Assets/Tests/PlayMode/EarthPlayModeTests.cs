@@ -135,21 +135,33 @@ namespace EARTH.Tests.PlayMode
             player.PlaceAt(standing, origin);
             yield return null;
 
+            // Note: the player's own Update may already have rebased the
+            // origin to the placed position (it is ~100 km from the
+            // equator frame, past the rebase threshold).  That is correct
+            // behaviour, so capture whatever frame is current now and
+            // rebase to a *different* point 10 km east: the handler must
+            // move the character by that shift while preserving its
+            // geographic position exactly.
             Vector3 worldBefore = player.transform.position;
+            GeodeticPosition geodeticBefore = origin.ToGeodetic(worldBefore);
 
-            origin.Rebase(standing);
+            GeodeticPosition target = EarthGeodetic.DestinationPoint(
+                standing.Latitude, standing.Longitude, 90.0, 10000.0);
+            origin.Rebase(target);
             yield return null;
 
-            // The character keeps its geographic position but is moved to
-            // the new frame, close to the Unity world origin.
             Assert.Greater(Vector3.Distance(worldBefore, player.transform.position), 1000f,
                            "the character did not move with the world");
-            Assert.Less(player.transform.position.magnitude, 250f,
+
+            // The invariant that matters: the same geographic point, in
+            // the new frame's coordinates.
+            Vector3 expectedWorld = origin.ToWorld(geodeticBefore);
+            Assert.Less(Vector3.Distance(expectedWorld, player.transform.position), 1f,
                         "the character was not moved to the new frame");
 
             GeodeticPosition position = origin.ToGeodetic(player.transform.position);
-            Assert.AreEqual(standing.Latitude, position.Latitude, 1e-4);
-            Assert.AreEqual(standing.Longitude, position.Longitude, 1e-4);
+            Assert.AreEqual(geodeticBefore.Latitude, position.Latitude, 1e-4);
+            Assert.AreEqual(geodeticBefore.Longitude, position.Longitude, 1e-4);
         }
 
         [UnityTest]

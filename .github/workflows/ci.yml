@@ -177,20 +177,12 @@ jobs:
         if: always()
         run: |
           set +e
-          echo "== files produced under build/ =="
-          find build -type f 2>/dev/null | sort | head -100 | while IFS= read -r f; do
-            size=$(stat -c %s "$f" 2>/dev/null || echo '?')
-            echo "::notice::$f ($size bytes)"
-          done
-          echo "== contents of result logs and xml =="
-          find build -type f \( -name '*.log' -o -name '*.xml' -o -name '*.txt' \) 2>/dev/null | sort | head -10 | while IFS= read -r f; do
-            echo "::notice::--- $f ---"
-            head -120 "$f" 2>/dev/null | while IFS= read -r line; do
-              trimmed=$(printf '%s' "$line" | tr -d '\r' | cut -c1-250)
-              if [ -n "$trimmed" ]; then
-                echo "::error::$trimmed"
-              fi
-            done
+          find build -type f -printf '%p (%s bytes)\n' 2>/dev/null | sort > /tmp/build-files.txt
+          sed -e 's/%/%25/g' -e 's/$/%0A/' /tmp/build-files.txt | tr -d '\n' > /tmp/build-files-msg.txt
+          echo "::notice::Files under build/: $(cat /tmp/build-files-msg.txt)"
+          find build -type f \( -name '*.log' -o -name '*.xml' -o -name '*.txt' \) 2>/dev/null | sort | head -8 | while IFS= read -r f; do
+            { echo "=== $f ==="; head -250 "$f" 2>/dev/null; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/log-msg.txt
+            echo "::error::$(cat /tmp/log-msg.txt)"
           done
 
       - name: upload the unity test results

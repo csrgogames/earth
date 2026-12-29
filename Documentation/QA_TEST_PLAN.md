@@ -16,7 +16,7 @@ These run in CI and must be green before a device test is meaningful.
 
 | Gate | Command | Result |
 |---|---|---|
-| The geospatial suite | `python -m pytest Tests/Geospatial -q` | 166 passed |
+| The geospatial suite | `python -m pytest Tests/Geospatial -q` | 178 passed |
 | The reference vectors | `python Tools/generate_golden_vectors.py --check` | matches |
 | The lunar phase catalogue | `python Tools/validate_lunar_phases.py` | worst error 0.80 min |
 | The staged archive | `python Tools/stage_unity_data.py --check` | up to date |

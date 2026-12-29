@@ -74,6 +74,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r DataPipeline/requirements.txt
+          python -m pip install -r Tools/requirements.txt
 
       - name: run the test suite
         run: python -m pytest Tests/Geospatial -q
@@ -84,8 +85,10 @@ jobs:
       - name: verify the lunar phase catalogue
         run: python Tools/validate_lunar_phases.py
 
-      - name: verify the staged data archive
-        run: python Tools/stage_unity_data.py --check
+      - name: stage and verify the data archive
+        run: |
+          python Tools/stage_unity_data.py
+          python Tools/stage_unity_data.py --check
 
       - name: verify the terrain pack seams
         working-directory: DataPipeline
@@ -114,14 +117,23 @@ jobs:
         uses: actions/checkout@v4
 
       - name: activate the unity licence
-        uses: game-ci/unity-activate@v4
+        uses: game-ci/unity-activate@v2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
         with:
-          license-file: ${{ secrets.UNITY_LICENSE }}
-          unity-version: "6000.0.40f1"
+          unityVersion: "6000.0.40f1"
 
       - name: run the editmode tests
         uses: game-ci/unity-test-runner@v4
         id: editmode
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
         with:
           projectPath: .
           unityVersion: "6000.0.40f1"
@@ -132,6 +144,11 @@ jobs:
       - name: run the playmode tests
         uses: game-ci/unity-test-runner@v4
         id: playmode
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
         with:
           projectPath: .
           unityVersion: "6000.0.40f1"

@@ -43,6 +43,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r DataPipeline/requirements.txt
+          python -m pip install -r Tools/requirements.txt
           python -m pytest Tests/Geospatial -q
           python Tools/generate_golden_vectors.py --check
 
@@ -50,11 +51,14 @@ jobs:
         run: python Tools/stage_unity_data.py
 
       - name: activate the unity licence
-        if: ${{ env.UNITY_LICENSE != '' }}
-        uses: game-ci/unity-activate@v4
+        uses: game-ci/unity-activate@v2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
         with:
-          license-file: ${{ secrets.UNITY_LICENSE }}
-          unity-version: "6000.0.40f1"
+          unityVersion: "6000.0.40f1"
 
       - name: resolve the build version
         id: version
@@ -76,6 +80,7 @@ jobs:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -89,14 +94,10 @@ jobs:
             -buildOutput Build/Android
             -buildVersion ${{ steps.version.outputs.name }}
             -buildVersionCode ${{ steps.version.outputs.code }}
-          androidBuildType: Release
-          androidExportType: APK
-          buildPath: Build/Android
-          artifactName: EARTH-${{ steps.version.outputs.name }}-arm64.apk
-          includes: |
-            Assets
-            Packages
-            ProjectSettings
+          buildName: EARTH-${{ steps.version.outputs.name }}-arm64
+          buildsPath: Build/Android
+          androidExportType: androidPackage
+          androidVersionCode: ${{ steps.version.outputs.code }}
 
       - name: upload the build log
         if: always()
@@ -104,7 +105,6 @@ jobs:
         with:
           name: unity-build-log
           path: |
-            ${{ steps.build.outputs.build-log }}
             Build/Android/SHA256SUMS.txt
           if-no-files-found: ignore
           retention-days: 14

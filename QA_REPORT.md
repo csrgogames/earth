@@ -19,7 +19,7 @@ Build type: none — no APK exists
 
 | Area | Result |
 |---|---|
-| The offline geospatial pipeline | **Pass** — 166 tests passed |
+| The offline geospatial pipeline | **Pass** — 178 tests passed |
 | The reference vectors | **Pass** — the C# and the Python agree on the committed vectors |
 | The lunar phase catalogue | **Pass** — 30 of 30 phase instants within 0.80 minutes |
 | The terrain pack seams | **Pass** — 0.0 m on every sampled neighbour pair |
@@ -39,7 +39,7 @@ Build type: none — no APK exists
 
 ```
 $ python -m pytest Tests/Geospatial -q
-166 passed, 18 warnings in 1.01s
+178 passed, 18 warnings in 1.07s
 ```
 
 The 18 warnings are rasterio's `PendingDeprecationWarning` about the
@@ -114,16 +114,16 @@ $ python Tools/validate_repository.py
 the repository validation passed
 
 $ python Tools/check_csharp.py
-the C# static check passed (30 files, 71 types, 8 namespaces)
+the C# static check passed (31 files, 72 types, 8 namespaces)
 
 $ python Tools/check_csharp_syntax.py
-the C# syntax check passed (30 files)
+the C# syntax check passed (31 files)
 
 $ python Tools/check_csharp_members.py
-the C# member check passed (30 files, 71 types)
+the C# member check passed (31 files, 72 types)
 
 $ python Tools/check_csharp_usings.py
-the C# using and assembly check passed (30 files)
+the C# using and assembly check passed (31 files)
 ```
 
 None of these checks is a compiler.  Together they catch the errors that a
@@ -150,7 +150,8 @@ compilation:
   referencing the `EARTH.Update` assembly.
 
 Each check was verified against a deliberately broken copy of the source
-before the copy was reverted.
+before the copy was reverted, and `Tests/Geospatial/test_csharp_checkers.py`
+now keeps those known-good and known-bad cases in the suite.
 
 ### 2.7 The floating origin
 

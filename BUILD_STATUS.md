@@ -16,7 +16,7 @@ These claims are backed by output that was produced in this repository.
 
 | Item | Evidence |
 |---|---|
-| The Python geospatial suite passes | `python -m pytest Tests/Geospatial -q` → **166 passed, 18 warnings** |
+| The Python geospatial suite passes | `python -m pytest Tests/Geospatial -q` → **178 passed, 18 warnings** |
 | The lunar position matches Meeus exactly | `Tools/validate_lunar_phases.py` reproduces all 30 canonical 2023–2024 phase instants within **0.80 minutes**; the worked example 47.a reproduces λ = 133.162655°, β = −3.229126°, Δ = 368409.7 km exactly |
 | The C# and Python geodesy agree | `Tools/generate_golden_vectors.py --check` passes against the committed `Assets/Geospatial/Tests/EditMode/GeospatialGoldenVectors.json` |
 | The terrain pack is seamless | 682 tiles over levels 0–4; the sampled neighbour seams differ by **0.0 m** |
@@ -26,11 +26,13 @@ These claims are backed by output that was produced in this repository.
 | The dataset manifest is honest | `data/manifest.json` validates with 8 datasets: 2 ingested and **6 explicitly marked `not_ingested`** with the reason recorded |
 | The repository layout is valid | `python Tools/validate_repository.py` passes |
 | The C# is statically consistent | `python Tools/check_csharp.py` passes: the brackets balance, every project type and member is declared, and every namespace exists |
-| The C# parses | `python Tools/check_csharp_syntax.py` parses all 30 files with the real tree-sitter C# grammar |
+| The C# parses | `python Tools/check_csharp_syntax.py` parses all 31 files with the real tree-sitter C# grammar |
 | The C# member accesses resolve | `python Tools/check_csharp_members.py` checks every member access against the declared members, including the `?.` form |
 | The C# imports and references resolve | `python Tools/check_csharp_usings.py` checks that every cross-namespace type is imported and that every cross-assembly type is referenced |
+| The checkers are tested against known-bad input | `Tests/Geospatial/test_csharp_checkers.py` covers valid and invalid syntax, declared and undeclared static, instance and conditional members, missing imports and missing assembly references, and unbalanced code |
+| The archive path check is pinned | `Assets/Geospatial/Tests/EditMode/EarthAssetBootstrapTests.cs` accepts entries inside the data root and rejects absolute, drive-qualified, UNC and root-escaping entries; like every Unity test it has not run yet |
 | The floating origin is arithmetically correct | The rebase keeps the character's geographic position and moves its world position from 100 134.8 m to 101.7 m from the Unity origin, checked against the Python reference implementation |
-| The source fetcher works from a clean directory | `python Tools/fetch_sources.py --output /tmp/fetchtest` fetched the Natural Earth vectors and the shaded relief into an empty directory, and the relief raster matched its expected 131 328 472 bytes |
+| The source fetcher works from a clean directory | `python Tools/fetch_sources.py --output /tmp/fetchtest-clean` fetched the Natural Earth vectors and the shaded relief into an empty directory, and the relief raster matched its expected 131 328 472 bytes |
 | The packs are geographically correct | `Tests/Geospatial/test_orientation.py` asserts that the Pacific, the Arctic Ocean and the South Atlantic are below sea level and that the Sahara, the Amazon, Siberia and Antarctica are at or above it, straight out of the shipped tiles |
 | The data archive is reproducible | `python Tools/stage_unity_data.py --check` passes; the archive is written deterministically |
 

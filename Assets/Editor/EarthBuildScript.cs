@@ -45,6 +45,14 @@ namespace EARTH.Editor
         /// <summary>The scene that is included in the build.</summary>
         public const string MainScene = "Assets/Scenes/Main.unity";
 
+        // One GUID-named temporary keystore for this editor process.  The
+        // path is created once, so ConfigureSigning and the cleanup in the
+        // finally block refer to the same file, and concurrent builds never
+        // overwrite or delete each other's signing material.
+        private static readonly string TemporaryKeystore = Path.Combine(
+            Path.GetTempPath(),
+            $"earth-release-{Guid.NewGuid():N}.keystore");
+
         /// <summary>Build a signed release APK.</summary>
         public static void BuildReleaseAndroid()
         {
@@ -237,46 +245,22 @@ namespace EARTH.Editor
         }
 
         /// <summary>The path of the temporary keystore used by the build.</summary>
-        public static string TemporaryKeystorePath()
-        {
-            // A per-process name keeps two concurrent builds on the same
-            // machine from overwriting each other's keystore.
-            string name = $"earth-release-{Environment.ProcessId}.keystore";
-            return Path.Combine(Path.GetTempPath(), name);
-        }
+        public static string TemporaryKeystorePath() => TemporaryKeystore;
 
-        /// <summary>Delete the temporary keystore written by ConfigureSigning.</summary>
+        /// <summary>Delete only the temporary keystore owned by this process.</summary>
         public static void CleanUpSigningMaterial()
         {
-            string temporaryKeystore = TemporaryKeystorePath();
             try
             {
-                if (File.Exists(temporaryKeystore))
+                if (File.Exists(TemporaryKeystore))
                 {
-                    File.Delete(temporaryKeystore);
+                    File.Delete(TemporaryKeystore);
                 }
             }
             catch (Exception exception)
             {
                 Debug.LogWarning($"EARTH: could not remove the temporary keystore: " +
                                  $"{exception.Message}");
-            }
-
-            // Any keystore left behind by an earlier build of this or of an
-            // older version of the script is removed as well, because it
-            // holds the release signing secret.
-            try
-            {
-                string directory = Path.GetTempPath();
-                foreach (string stale in Directory.GetFiles(directory, "earth-release*.keystore"))
-                {
-                    File.Delete(stale);
-                }
-            }
-            catch (Exception exception)
-            {
-                Debug.LogWarning($"EARTH: could not sweep the stale temporary " +
-                                 $"keystores: {exception.Message}");
             }
         }
 

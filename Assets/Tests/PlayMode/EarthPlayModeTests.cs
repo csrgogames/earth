@@ -31,9 +31,19 @@ namespace EARTH.Tests.PlayMode
             }
         }
 
+        private GameObject EnsureRoot()
+        {
+            if (_root == null)
+            {
+                _root = new GameObject("TestRoot");
+            }
+
+            return _root;
+        }
+
         private EarthOrigin CreateOrigin(double latitude, double longitude)
         {
-            _root = new GameObject("TestRoot");
+            EnsureRoot();
 
             var originObject = new GameObject("EarthOrigin");
             originObject.transform.SetParent(_root.transform, false);
@@ -166,6 +176,7 @@ namespace EARTH.Tests.PlayMode
         [UnityTest]
         public IEnumerator SaveAndRestorePreserveTheLocation()
         {
+            EnsureRoot();
             var saveObject = new GameObject("EarthSaveSystem");
             saveObject.transform.SetParent(_root.transform, false);
             EarthSaveSystem save = saveObject.AddComponent<EarthSaveSystem>();

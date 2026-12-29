@@ -57,7 +57,7 @@ run, so it is not published.
   scene builder so the playable scene lives in source control; the
   `ci`, `android-build` and `release` GitHub workflows; a repository
   validation tool; a deterministic data staging tool.
-- **Tests**: 166 Python geospatial tests, an EditMode golden-vector suite
+- **Tests**: 178 Python tests, including known-good and known-bad sources for the C# static checkers, an EditMode golden-vector suite
   that pins the C# geodesy to the Python reference, and a PlayMode suite for
   the origin, the character controller, the save system, the tile selection
   and the spawn validator.
@@ -112,8 +112,15 @@ run, so it is not published.
 - **The release signing fallback.**  A release build without signing
   material fell back to the debug keystore, which cannot upgrade an
   installed release.  The build now fails unless the operator sets
-  `EARTH_ALLOW_DEBUG_SIGNING=1` explicitly, and the temporary keystore is
-  removed in a `finally` block whatever the outcome of the build.
+  `EARTH_ALLOW_DEBUG_SIGNING=1` explicitly, the temporary keystore has a
+  GUID name owned by the build process, and it is removed in a `finally`
+  block whatever the outcome of the build.
+- **The CI workflows.**  The geospatial job asked for the staged archive
+  before creating it, and the Unity jobs referenced a `unity-activate`
+  major version that does not exist, so both failed before doing any work.
+  The archive is now staged and then verified, and the activation and
+  builder steps use the inputs and environment variables the current
+  GameCI actions define.
 - **The archive extraction.**  The bootstrap wrote every archive entry to
   the path named by the entry, so a tampered archive could write outside the
   data directory.  Every entry path is now resolved and checked against the

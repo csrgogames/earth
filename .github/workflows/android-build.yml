@@ -136,7 +136,10 @@ jobs:
         run: |
           set +e
           if [ -f cli-build.log ]; then
-            { echo "=== cli-build.log (verdict lines) ==="; grep -Ei 'error|fail|unexpected|exit code|unknown argument|missing|required|exception' cli-build.log | head -40; echo "--- tail ---"; tail -45 cli-build.log; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/build-msg.txt
+            # Unity's progress output uses carriage returns and very long
+            # lines, which mangle annotations; normalise first.
+            tr -d '\r' < cli-build.log | cut -c1-300 > /tmp/cli-build-clean.log
+            { echo "=== cli-build.log (verdict lines) ==="; grep -Ei 'error CS|Build succeeded|Build failed|Aborting batchmode|Exception|FAILURE|unexpected|exit code|unknown argument|licen[cs]e|signing|keystore|Gradle|BuildPlayer' /tmp/cli-build-clean.log | head -45; echo "--- tail ---"; tail -35 /tmp/cli-build-clean.log; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/build-msg.txt
             echo "::error::$(cat /tmp/build-msg.txt)"
           fi
 

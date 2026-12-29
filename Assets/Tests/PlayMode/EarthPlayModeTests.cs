@@ -8,6 +8,7 @@
 // when no data pack is installed, rather than being reported as passing
 // when they did not run.
 
+using System;
 using System.Collections;
 using NUnit.Framework;
 using UnityEngine;

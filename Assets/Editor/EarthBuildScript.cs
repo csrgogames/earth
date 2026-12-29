@@ -16,13 +16,15 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
+using Process = System.Diagnostics.Process;
+using ProcessStartInfo = System.Diagnostics.ProcessStartInfo;
 using System.Globalization;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
+using UnityEditor.Build;
 using UnityEngine;
 
 namespace EARTH.Editor
@@ -165,8 +167,9 @@ namespace EARTH.Editor
             PlayerSettings.Android.startInFullscreen = true;
             PlayerSettings.Android.renderOutsideSafeArea = false;
             PlayerSettings.Android.blitType = AndroidBlitType.Never;
-            PlayerSettings.Android.graphicsJobs = true;
-            PlayerSettings.Android.virtualRealitySupported = false;
+            // graphicsJobs and virtualRealitySupported were removed from
+            // PlayerSettings.Android in Unity 6; the project defaults
+            // (graphics jobs on for Android, no VR) are what we want.
 
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);

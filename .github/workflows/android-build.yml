@@ -90,8 +90,13 @@ jobs:
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           echo "building version $VERSION ($CODE)"
 
+      - name: download the game-ci cli
+        run: |
+          mkdir -p .game-ci-cli
+          curl -fsSL "https://github.com/game-ci/cli/releases/download/v0.1.86/game-ci-linux-x64.tar.gz" -o .game-ci-cli/cli.tar.gz
+          tar -xzf .game-ci-cli/cli.tar.gz -C .game-ci-cli
+
       - name: build the application
-        uses: game-ci/unity-builder@v4
         id: build
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -102,19 +107,29 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          EARTH_REPOSITORY: ${{ github.repository }}
-        with:
-          unityVersion: "6000.0.40f1"
-          targetPlatform: Android
-          buildMethod: EARTH.Editor.EarthBuildScript.BuildReleaseAndroid
-          customParameters: >-
-            -buildOutput Build/Android
-            -buildVersion ${{ steps.version.outputs.name }}
-            -buildVersionCode ${{ steps.version.outputs.code }}
-          buildName: EARTH-${{ steps.version.outputs.name }}-arm64
-          buildsPath: Build/Android
-          androidExportType: androidPackage
-          androidVersionCode: ${{ steps.version.outputs.code }}
+        run: |
+          set +e
+          .game-ci-cli/game-ci build --docker --engine=unity . \
+            --engineVersion=6000.0.40f1 \
+            --targetPlatform=Android \
+            --buildMethod=EARTH.Editor.EarthBuildScript.BuildReleaseAndroid \
+            --buildsPath=Build \
+            --buildName=EARTH-${{ steps.version.outputs.name }}-arm64 \
+            --customParameters="-buildOutput Build/Android -buildVersion ${{ steps.version.outputs.name }} -buildVersionCode ${{ steps.version.outputs.code }}" \
+            --androidExportType=androidPackage \
+            --androidVersionCode=${{ steps.version.outputs.code }} \
+            --androidKeystoreBase64="$ANDROID_KEYSTORE_BASE64" \
+            --androidKeystorePassword="$ANDROID_KEYSTORE_PASSWORD" \
+            --androidKeyAlias="$ANDROID_KEY_ALIAS" \
+            --androidKeyAliasPassword="$ANDROID_KEY_PASSWORD" \
+            --dockerShmSize=1025m \
+            --dockerEnv EARTH_ALLOW_DEBUG_SIGNING=1 \
+            --dockerEnv "EARTH_REPOSITORY=${{ github.repository }}" \
+            > cli-build.log 2>&1
+          code=$?
+          echo "game-ci cli exit code: $code" >> cli-build.log
+          tail -60 cli-build.log
+          exit $code
 
       - name: upload the build log
         if: always()
@@ -123,6 +138,7 @@ jobs:
           name: unity-build-log
           path: |
             Build/Android/SHA256SUMS.txt
+            cli-build.log
           if-no-files-found: ignore
           retention-days: 14
 

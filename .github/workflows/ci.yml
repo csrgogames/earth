@@ -146,7 +146,7 @@ jobs:
       - name: download the game-ci cli
         run: |
           mkdir -p .game-ci-cli
-          curl -fsSL "https://github.com/game-ci/cli/releases/latest/download/game-ci-linux-x64.tar.gz" -o .game-ci-cli/cli.tar.gz
+          curl -fsSL "https://github.com/game-ci/cli/releases/download/v0.1.86/game-ci-linux-x64.tar.gz" -o .game-ci-cli/cli.tar.gz
           tar -xzf .game-ci-cli/cli.tar.gz -C .game-ci-cli
           ls -la .game-ci-cli
           .game-ci-cli/game-ci --version || true
@@ -186,7 +186,7 @@ jobs:
           exit $code
 
       - name: surface unity errors as annotations
-        if: always()
+        if: failure()
         run: |
           set +e
           find build manual-repro -type f -printf '%p (%s bytes)\n' 2>/dev/null | sort > /tmp/build-files.txt
@@ -207,6 +207,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: unity-test-results
-          path: build
+          path: |
+            build
+            cli-*.log
           if-no-files-found: ignore
           retention-days: 14

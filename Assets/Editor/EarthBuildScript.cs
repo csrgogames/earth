@@ -190,10 +190,17 @@ namespace EARTH.Editor
         /// </summary>
         public static void ConfigureSigning()
         {
-            string keystoreBase64 = Environment.GetEnvironmentVariable("ANDROID_KEYSTORE_BASE64");
-            string keystorePassword = Environment.GetEnvironmentVariable("ANDROID_KEYSTORE_PASSWORD");
-            string keyAlias = Environment.GetEnvironmentVariable("ANDROID_KEY_ALIAS");
-            string keyPassword = Environment.GetEnvironmentVariable("ANDROID_KEY_PASSWORD");
+            // The GameCI CLI forwards the signing credentials into the
+            // build container as ANDROID_KEYSTORE_PASS,
+            // ANDROID_KEYALIAS_NAME and ANDROID_KEYALIAS_PASS; accept
+            // both spellings so local and CI builds behave the same.
+            string keystoreBase64 = FirstEnvironmentVariable("ANDROID_KEYSTORE_BASE64");
+            string keystorePassword = FirstEnvironmentVariable(
+                "ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEYSTORE_PASS");
+            string keyAlias = FirstEnvironmentVariable(
+                "ANDROID_KEY_ALIAS", "ANDROID_KEYALIAS_NAME");
+            string keyPassword = FirstEnvironmentVariable(
+                "ANDROID_KEY_PASSWORD", "ANDROID_KEYALIAS_PASS");
 
             bool allowDebugSigning = string.Equals(
                 Environment.GetEnvironmentVariable("EARTH_ALLOW_DEBUG_SIGNING"),
@@ -475,12 +482,31 @@ namespace EARTH.Editor
 
         private static string ArgumentValue(string name)
         {
+            // Last non-empty match wins: the GameCI CLI puts its own
+            // arguments (for example -buildVersion, which may even be
+            // empty) before the workflow's custom parameters, and the
+            // workflow's values are the authoritative ones.
             string[] args = Environment.GetCommandLineArgs();
-            for (int i = 0; i < args.Length - 1; i++)
+            for (int i = args.Length - 2; i >= 0; i--)
             {
-                if (string.Equals(args[i], name, StringComparison.Ordinal))
+                if (string.Equals(args[i], name, StringComparison.Ordinal) &&
+                    !string.IsNullOrEmpty(args[i + 1]))
                 {
                     return args[i + 1];
+                }
+            }
+
+            return null;
+        }
+
+        private static string FirstEnvironmentVariable(params string[] names)
+        {
+            foreach (string name in names)
+            {
+                string value = Environment.GetEnvironmentVariable(name);
+                if (!string.IsNullOrEmpty(value))
+                {
+                    return value;
                 }
             }
 

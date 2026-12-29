@@ -84,8 +84,13 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
 
+      - name: download the game-ci cli
+        run: |
+          mkdir -p .game-ci-cli
+          curl -fsSL "https://github.com/game-ci/cli/releases/download/v0.1.86/game-ci-linux-x64.tar.gz" -o .game-ci-cli/cli.tar.gz
+          tar -xzf .game-ci-cli/cli.tar.gz -C .game-ci-cli
+
       - name: build the application
-        uses: game-ci/unity-builder@v4
         id: build
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -96,18 +101,28 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          EARTH_REPOSITORY: ${{ github.repository }}
-        with:
-          unityVersion: "6000.0.40f1"
-          targetPlatform: Android
-          buildMethod: EARTH.Editor.EarthBuildScript.BuildReleaseAndroid
-          customParameters: >-
-            -buildOutput Build/Android
-            -buildVersion ${{ steps.meta.outputs.version }}
-            -buildVersionCode ${{ steps.meta.outputs.code }}
-          buildsPath: Build/Android
-          androidExportType: androidPackage
-          androidVersionCode: ${{ steps.meta.outputs.code }}
+        run: |
+          set +e
+          .game-ci-cli/game-ci build --docker --engine=unity . \
+            --engineVersion=6000.0.40f1 \
+            --targetPlatform=Android \
+            --buildMethod=EARTH.Editor.EarthBuildScript.BuildReleaseAndroid \
+            --buildsPath=Build \
+            --buildName=EARTH-${{ steps.meta.outputs.version }}-arm64 \
+            --customParameters="-buildOutput Build/Android -buildVersion ${{ steps.meta.outputs.version }} -buildVersionCode ${{ steps.meta.outputs.code }}" \
+            --androidExportType=androidPackage \
+            --androidVersionCode=${{ steps.meta.outputs.code }} \
+            --androidKeystoreBase64="$ANDROID_KEYSTORE_BASE64" \
+            --androidKeystorePassword="$ANDROID_KEYSTORE_PASSWORD" \
+            --androidKeyAlias="$ANDROID_KEY_ALIAS" \
+            --androidKeyAliasPassword="$ANDROID_KEY_PASSWORD" \
+            --dockerShmSize=1025m \
+            --dockerEnv "EARTH_REPOSITORY=${{ github.repository }}" \
+            > cli-build.log 2>&1
+          code=$?
+          echo "game-ci cli exit code: $code" >> cli-build.log
+          tail -60 cli-build.log
+          exit $code
 
       - name: publish the release
         uses: softprops/action-gh-release@v2

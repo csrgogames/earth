@@ -20,6 +20,7 @@ using UnityEngine.SceneManagement;
 using EARTH.Geospatial;
 using EARTH.Gameplay;
 using EARTH.Weather;
+using EARTH.Update;
 
 namespace EARTH.Editor
 {
@@ -90,7 +91,7 @@ namespace EARTH.Editor
 
             var updates = new GameObject("EarthUpdateManager");
             updates.transform.SetParent(root.transform, false);
-            updates.AddComponent<Earth.Update.EarthUpdateManager>();
+            updates.AddComponent<EARTH.Update.EarthUpdateManager>();
 
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
             EditorSceneManager.SaveScene(scene, ScenePath);

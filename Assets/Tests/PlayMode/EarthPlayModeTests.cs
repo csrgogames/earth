@@ -27,7 +27,7 @@ namespace EARTH.Tests.PlayMode
         {
             if (_root != null)
             {
-                Object.Destroy(_root);
+                UnityEngine.Object.Destroy(_root);
                 _root = null;
             }
         }
@@ -219,11 +219,12 @@ namespace EARTH.Tests.PlayMode
             cameraObject.transform.SetParent(_root.transform, false);
             Camera camera = cameraObject.AddComponent<Camera>();
             cameraObject.tag = "MainCamera";
-            camera.pixelHeight = 1080;
+            // Camera.pixelHeight is read-only; the headless test runner
+            // reports 0, so pass an explicit height to SelectTiles below.
             camera.fieldOfView = 60f;
 
             System.Collections.Generic.List<EarthTileId> tiles =
-                streamer.SelectTiles(camera.transform.position, camera.pixelHeight,
+                streamer.SelectTiles(camera.transform.position, 1080,
                                      camera.fieldOfView);
 
             Assert.Greater(tiles.Count, 0, "no tiles were selected");

@@ -142,7 +142,7 @@ jobs:
           set +e
           if [ -f cli-build.log ]; then
             tr -d '\r' < cli-build.log | cut -c1-300 > /tmp/cli-build-clean2.log
-            { grep -E "EARTH manifest:|EARTH component:|EARTH badging:|EARTH splash:|EARTH: aapt|launchable-activity|Android SDK build-tools|merged manifest launcher|use16KBPageSize" /tmp/cli-build-clean2.log | head -140; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/diag-msg.txt
+            { grep -E "EARTH manifest:|EARTH component:|EARTH badging:|EARTH splash:|EARTH elf:|EARTH apk:|EARTH page16:|EARTH: aapt|launchable-activity|Android SDK build-tools|merged manifest launcher|use16KBPageSize" /tmp/cli-build-clean2.log | head -140; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/diag-msg.txt
             if [ -s /tmp/diag-msg.txt ]; then echo "::warning::APK launcher diagnostics: $(cat /tmp/diag-msg.txt)"; fi
           fi
 

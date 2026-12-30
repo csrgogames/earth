@@ -842,11 +842,40 @@ class EarthApp {
     const desired = this.smoothTarget.add(
       new Vector3(off.x, off.y, off.z).scale(this.controls.distance),
     );
+    // Segment-aware terrain collision (M6): sample the target->camera
+    // segment and truncate it before the first point that would sink
+    // into the terrain. Endpoint-only clamps let the camera clip
+    // through rises standing between player and camera on steep
+    // ground (and when orbiting at low elevation). Truncation pulls
+    // the camera closer instead of lifting it, preserving framing.
+    const segX = desired.x - this.smoothTarget.x;
+    const segY = desired.y - this.smoothTarget.y;
+    const segZ = desired.z - this.smoothTarget.z;
+    let tLimit = 1;
+    for (let i = 1; i <= 8; i++) {
+      const t = i / 8;
+      const px = this.smoothTarget.x + segX * t;
+      const py = this.smoothTarget.y + segY * t;
+      const pz = this.smoothTarget.z + segZ * t;
+      if (py < this.groundHeightAtENU(px, pz) + 0.4) {
+        tLimit = Math.max(0.12, (i - 1) / 8);
+        break;
+      }
+    }
+    if (tLimit < 1) {
+      desired.copyFromFloats(
+        this.smoothTarget.x + segX * tLimit,
+        this.smoothTarget.y + segY * tLimit,
+        this.smoothTarget.z + segZ * tLimit,
+      );
+    }
     const minY = this.groundHeightAtENU(desired.x, desired.z) + 0.45;
     if (desired.y < minY) {
       desired.y = minY;
     }
-    const kc = 1 - Math.exp(-18 * dt);
+    // Snap faster when collision truncated the segment so the camera
+    // never lags into the hillside while pulling in.
+    const kc = 1 - Math.exp(-(tLimit < 1 ? 30 : 18) * dt);
     this.smoothCamPos.copyFrom(Vector3.Lerp(this.smoothCamPos, desired, kc));
     const floorY = this.groundHeightAtENU(this.smoothCamPos.x, this.smoothCamPos.z) + 0.35;
     if (this.smoothCamPos.y < floorY) {

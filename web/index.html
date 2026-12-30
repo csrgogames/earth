@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#04070f" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta
+      name="description"
+      content="EARTH — a real, interactive, geographically grounded exploration game in the browser. One Planet. Infinite Possibilities."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%231b6ac9'/%3E%3Cpath d='M2 16h28M16 2c5 4 5 24 0 28M16 2c-5 4-5 24 0 28' stroke='%237fd08a' stroke-width='1.4' fill='none'/%3E%3C/svg%3E"
+    />
+    <title>EARTH — One Planet. Infinite Possibilities.</title>
+    <!-- Critical paint-before-JS styles: the loading screen must render even
+         if the bundle is slow or fails, so it is never a blank page. -->
+    <style>
+      html, body { margin: 0; height: 100%; background: #04070f; overflow: hidden; }
+      #loadingScreen {
+        position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 18px; background: #04070f;
+        color: #e8f1ff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        transition: opacity .45s ease;
+      }
+      #loadingScreen.hidden { opacity: 0; pointer-events: none; }
+      #loadingScreen .brand { font-size: clamp(34px, 7vw, 58px); font-weight: 800; letter-spacing: .35em; text-indent: .35em; }
+      #loadingScreen .tagline { font-size: 13px; letter-spacing: .18em; color: #8fb4e8; text-transform: uppercase; }
+      #loadingBar { width: min(420px, 78vw); height: 8px; border-radius: 99px; background: #12233f; overflow: hidden; }
+      #loadingBarFill { height: 100%; width: 0%; background: linear-gradient(90deg, #2f9e63, #7fd08a); transition: width .25s ease; }
+      #loadingStatus { font-size: 14px; color: #b9d2f2; min-height: 1.2em; text-align: center; padding: 0 16px; }
+    </style>
+  </head>
+  <body>
+    <canvas id="renderCanvas" aria-label="EARTH 3D viewport"></canvas>
+
+    <header id="topbar">
+      <div class="brand-block">
+        <span class="brand-mark">EARTH</span>
+        <span id="buildChip" class="chip chip-small" title="Build identifier">build …</span>
+      </div>
+      <nav class="topbar-actions">
+        <button id="btnData" type="button" class="btn">Data &amp; accuracy</button>
+        <button id="btnDiag" type="button" class="btn">Diagnostics</button>
+        <button id="btnReset" type="button" class="btn" title="Reset the globe view">Reset view</button>
+      </nav>
+    </header>
+
+    <div id="statusbar">
+      <span id="coordsChip" class="chip">Centre: —</span>
+      <span id="selectedChip" class="chip chip-accent">Selected: —</span>
+      <button id="btnDescend" type="button" class="btn btn-primary" disabled>Explore on the ground ▼</button>
+      <span id="clockChip" class="chip">--:--:-- UTC</span>
+    </div>
+
+    <aside id="panelData" class="panel" aria-label="Data and accuracy information">
+      <div class="panel-head">
+        <h2>Data &amp; accuracy</h2>
+        <button id="btnCloseData" type="button" class="btn btn-icon" aria-label="Close">✕</button>
+      </div>
+      <p class="panel-intro">
+        EARTH streams real, openly-licensed geography. The current packs are honest
+        about their limits — here is exactly what they are, and are not:
+      </p>
+      <dl class="data-list">
+        <dt>Terrain</dt>
+        <dd>
+          Natural Earth 1:10m base model at 0.25° (about 28 km). Land elevation is a
+          flat 0 m base surface in this pack and ocean depth comes from published
+          depth-class polygons, so the globe's coastline and seafloor are real pack
+          data. <strong>This is not a measured high-resolution DEM</strong> — no
+          measured elevation model has been ingested yet.
+        </dd>
+        <dt>Ground scenery (procedural)</dt>
+        <dd>
+          On the ground, hills, mountains, dunes and ice sheets are
+          <strong>procedurally generated</strong> from deterministic noise shaped by
+          the land-cover region — they make walking possible where the pack has no
+          elevation at all. They are scenery, labelled as such here; they are not
+          measured terrain and must not be read as survey data. Trees, rocks and
+          grass are likewise procedural placement by region class.
+        </dd>
+        <dt>Globe imagery</dt>
+        <dd>
+          Natural Earth shaded-relief rendering (GRAY_LR_SR_OB), tiled per level and
+          streamed. It is an appearance layer for orientation —
+          <strong>it encodes slope shading, never height</strong>, and is never used
+          as elevation data.
+        </dd>
+        <dt>Hydrology</dt>
+        <dd>
+          Rivers and lake centrelines from Natural Earth 1:10m physical vectors.
+          On the ground, the sea is a plane at charted sea level and inland-water
+          cells are depressed to form lakes. River ribbons are in the pack but not
+          yet rendered as geometry.
+        </dd>
+        <dt>Land cover</dt>
+        <dd>
+          0.25° classification (1,440×720) derived from Natural Earth geography
+          regions — <strong>not ESA WorldCover 10 m</strong>.
+        </dd>
+        <dt>Weather</dt>
+        <dd>
+          When weather layers are added they will be <strong>climatology, not a live
+          forecast</strong>. Nothing labelled weather here is a live feed.
+        </dd>
+      </dl>
+      <p class="panel-foot">
+        Made with Natural Earth. Free vector and raster map data
+        @ naturalearthdata.com (public domain). Full provenance:
+        <code>data/manifest.json</code>, <code>Documentation/WEB_DATA_STATUS.md</code>.
+      </p>
+    </aside>
+
+    <aside id="panelDiag" class="panel" aria-label="Diagnostics">
+      <div class="panel-head">
+        <h2>Diagnostics</h2>
+        <button id="btnCloseDiag" type="button" class="btn btn-icon" aria-label="Close">✕</button>
+      </div>
+      <pre id="diagBody" class="diag-body">Collecting diagnostics…</pre>
+      <p class="panel-foot">
+        Version, engine, renderer, pixel ratio, quality preset, tile cache counters
+        and the last error. Useful when reporting a problem.
+      </p>
+    </aside>
+
+
+    <div id="groundHud">
+      <div id="groundTopLeft">
+        <button id="btnGlobe" type="button" class="btn btn-primary">🌍 Globe</button>
+        <span id="groundCoordsChip" class="chip">—</span>
+        <button id="btnGroundData" type="button" class="btn">Data &amp; accuracy</button>
+        <button id="btnGroundSettings" type="button" class="btn btn-icon" aria-label="Touch and quality settings">⚙</button>
+      </div>
+      <div id="groundTopRight">
+        <span id="groundClock" class="chip">--:--:-- UTC</span>
+        <div id="timeButtons" role="group" aria-label="Time controls">
+          <button type="button" class="btn btn-icon time-btn" data-time="paused" title="Pause time">⏸</button>
+          <button type="button" class="btn btn-icon time-btn active" data-time="real" title="Real time">▶</button>
+          <button type="button" class="btn btn-icon time-btn" data-time="fast60" title="60× speed">60×</button>
+          <button type="button" class="btn btn-icon time-btn" data-time="fast300" title="300× speed">300×</button>
+          <button type="button" class="btn btn-icon time-btn" data-time="noon" title="Jump to local noon">☀</button>
+          <button type="button" class="btn btn-icon time-btn" data-time="midnight" title="Jump to local midnight">🌙</button>
+        </div>
+      </div>
+      <div id="joystick" aria-label="Movement joystick"><div id="joystickKnob"></div></div>
+      <div id="groundButtons">
+        <button id="btnCam" type="button" class="round-btn" aria-label="Toggle camera distance">📷</button>
+        <button id="btnRun" type="button" class="round-btn" aria-label="Toggle run">🏃</button>
+        <button id="btnJump" type="button" class="round-btn round-btn-big" aria-label="Jump">⬆</button>
+      </div>
+      <div id="groundHint" class="chip">WASD move · Shift run · Space jump · drag to look · wheel zoom · Esc back to globe</div>
+    </div>
+
+    <aside id="panelSettings" class="panel" aria-label="Ground settings">
+      <div class="panel-head">
+        <h2>Ground settings</h2>
+        <button id="btnCloseSettings" type="button" class="btn btn-icon" aria-label="Close">✕</button>
+      </div>
+      <p class="panel-intro">Touch and camera settings, saved on this device.</p>
+      <label class="setting-row" for="setSensitivity">
+        <span>Look sensitivity <strong id="setSensitivityVal">1.00×</strong></span>
+        <input id="setSensitivity" type="range" min="0.4" max="2.2" step="0.05" value="1" />
+      </label>
+      <label class="setting-row" for="setOpacity">
+        <span>Joystick opacity</span>
+        <input id="setOpacity" type="range" min="0.25" max="1" step="0.05" value="0.85" />
+      </label>
+      <label class="setting-row" for="setQuality">
+        <span>Quality preset</span>
+        <select id="setQuality" class="btn">
+          <option value="low">Low — light, for older phones</option>
+          <option value="medium">Medium — balanced</option>
+          <option value="high">High — richest detail</option>
+        </select>
+      </label>
+      <p class="panel-foot">
+        Quality adjusts pixel density, ground detail, vegetation and shadows.
+        Changing it rebuilds the local ground around you; your position is kept.
+      </p>
+    </aside>
+
+    <div id="transitionVeil"><div id="veilStatus">Descending…</div></div>
+    <div id="toast" role="status"></div>
+
+    <div id="loadingScreen" role="status" aria-live="polite">
+      <div class="brand">EARTH</div>
+      <div class="tagline">One Planet. Infinite Possibilities.</div>
+      <div id="loadingBar"><div id="loadingBarFill"></div></div>
+      <div id="loadingStatus">Starting…</div>
+    </div>
+
+    <div id="errorPanel" class="overlay-panel hidden" role="alert">
+      <h1 id="errorTitle">EARTH could not start</h1>
+      <p id="errorMessage"></p>
+      <p class="hint">
+        You can open the <strong>Diagnostics</strong> panel for details, or reload
+        the page. If this keeps happening, try a current Chrome, Edge, Firefox or Safari.
+      </p>
+      <button id="errorReloadBtn" type="button" class="btn btn-primary">Reload EARTH</button>
+    </div>
+
+    <div id="contextLostOverlay" class="overlay-panel hidden" role="alert">
+      <h1>Graphics paused</h1>
+      <p>
+        The browser released the graphics context (this can happen when the tab loses
+        focus or the GPU resets). Restoring automatically…
+      </p>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

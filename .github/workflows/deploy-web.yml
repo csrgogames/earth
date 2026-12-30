@@ -1,0 +1,75 @@
+name: Deploy web (GitHub Pages)
+
+# Builds the Babylon.js web app and deploys it to GitHub Pages under /earth/.
+# Manual trigger or push to main touching web/. Least-privilege token:
+# contents:read + pages:write + id-token:write only.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - ".github/workflows/deploy-web.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies (exact lockfile)
+        working-directory: web
+        run: npm ci
+
+      - name: Build production bundle for /earth/
+        working-directory: web
+        env:
+          VITE_BASE: "/earth/"
+        run: npm run build
+
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Post-deploy smoke check
+        run: |
+          base="${{ steps.deploy.outputs.page_url }}"
+          code="000"
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$base" || true)
+            [ "$code" = "200" ] && break
+            sleep 10
+          done
+          echo "index HTTP $code at $base"
+          [ "$code" = "200" ]
+          asset=$(curl -s "$base" | grep -o 'assets/index-[^"]*\.js' | head -1)
+          echo "main bundle path: $asset"
+          test -n "$asset"
+          curl -s -o /dev/null -w 'bundle HTTP %{http_code} (%{size_download} bytes)\n' "$base$asset"
+          curl -s -f -o /dev/null "$base$asset"
+          echo "smoke check passed"

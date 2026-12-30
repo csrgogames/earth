@@ -1,0 +1,39 @@
+{
+  "name": "earth-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "EARTH — browser-first geographic exploration game (Babylon.js). See ../Documentation/WEB_MIGRATION_PLAN.md.",
+  "scripts": {
+    "stage:data": "node scripts/stage-data.mjs",
+    "predev": "npm run stage:data",
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prebuild": "npm run stage:data",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:e2e": "playwright test",
+    "cap:sync": "cap sync android",
+    "android:debug": "cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@babylonjs/core": "8.49.7",
+    "@capacitor/core": "7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/cli": "7.6.11",
+    "@playwright/test": "1.66.1",
+    "@sparticuz/chromium": "158.0.1",
+    "@types/node": "22.13.14",
+    "playwright": "1.66.1",
+    "typescript": "5.9.3",
+    "vite": "6.4.6",
+    "vitest": "3.2.7"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

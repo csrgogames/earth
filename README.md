@@ -2,7 +2,9 @@
 
 **One Planet. Infinite Possibilities.**
 
-A real-world, planet-scale 3D Earth exploration game for Android.
+A real-world, planet-scale 3D Earth exploration game. The active delivery
+target is now the browser-first web version in `web/` (Babylon.js); the Unity
+project is preserved unchanged as a legacy/reference implementation.
 
 EARTH is not a diorama and not a fantasy island.  It streams the real
 geometry of the planet: real coastlines, real rivers and lakes, real
@@ -16,6 +18,7 @@ Sun.  You walk on it.
 | Path | What it is |
 |---|---|
 | `Assets/` | The Unity 6 project: runtime, gameplay, UI, updater, editor tooling and tests |
+| `web/` | Browser-first Babylon.js game (active migration): Vite + TypeScript app, geospatial ports, Vitest/Playwright tests and Capacitor config |
 | `DataPipeline/` | The offline Python geospatial pipeline that produces the shipped data packs |
 | `data/` | The dataset manifest, the global base layers and the built data packs |
 | `Tools/` | Repository tooling: golden vectors, lunar validation, data staging, repository validation, C# static checks |
@@ -25,12 +28,44 @@ Sun.  You walk on it.
 
 ## Current status
 
-Phase 1 is **NOT COMPLETE**.  The reason is stated plainly in
-[`BUILD_STATUS.md`](BUILD_STATUS.md) and repeated in
-[`QA_REPORT.md`](QA_REPORT.md): the code, the data pipeline and the data
-packs exist and the automated geospatial tests pass, but the Unity project
-has never been compiled, no APK has been built, and nothing has been run on
-a physical Android device.  Nothing in this repository claims otherwise.
+Phase 1 is **NOT COMPLETE** on either track.
+
+* **Unity (legacy/reference):** CI compiles the project and builds APKs, but
+  the owner's device closes them immediately on launch (see
+  [`QA_REPORT.md`](QA_REPORT.md) issue #14). The tree is frozen during the
+  web migration; details are in [`BUILD_STATUS.md`](BUILD_STATUS.md).
+* **Web (active):** Milestone 1 — browser shell, correctly oriented 3D
+  globe, WGS84 utilities — passes typecheck, unit tests and Playwright
+  browser tests in the sandbox. Ground gameplay, GitHub Pages deployment
+  and the Capacitor APK are not done yet. Track progress in
+  [`BUILD_STATUS_WEB.md`](BUILD_STATUS_WEB.md); nothing here claims a
+  deployed URL or a tested APK that does not yet exist.
+
+## Web version (active migration)
+
+Run it locally (Node 20+):
+
+```bash
+cd web
+npm ci
+npm run dev
+```
+
+Useful commands: `npm run typecheck`, `npm test` (Vitest, including the
+repo's geospatial golden vectors), `npm run build` (production build for
+the `/earth/` GitHub Pages subpath), `npm run preview`, and
+`npm run test:e2e` (Playwright against the built app).
+
+What works today (Milestone 1): a branded loading/error shell, a real
+WGS84 ellipsoid globe textured from streamed Natural Earth imagery tiles,
+orbit/zoom, and click/tap selection that reports latitude/longitude. The
+**Data & accuracy** panel in the app states the data limits plainly (the
+terrain base is coarse 0.25° data, not a measured DEM; the imagery is
+shaded relief, not elevation). Ground-level gameplay (Milestone 2+),
+GitHub Pages deployment, the Capacitor APK and PWA support are **not yet
+implemented** — see [`BUILD_STATUS_WEB.md`](BUILD_STATUS_WEB.md). The
+Capacitor scripts (`cap sync`, `android:debug`) are declared in
+`web/package.json` for the APK milestone; no Android project exists yet.
 
 ## Building the data packs
 

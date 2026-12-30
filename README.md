@@ -56,16 +56,24 @@ repo's geospatial golden vectors), `npm run build` (production build for
 the `/earth/` GitHub Pages subpath), `npm run preview`, and
 `npm run test:e2e` (Playwright against the built app).
 
-What works today (Milestone 1): a branded loading/error shell, a real
-WGS84 ellipsoid globe textured from streamed Natural Earth imagery tiles,
-orbit/zoom, and click/tap selection that reports latitude/longitude. The
-**Data & accuracy** panel in the app states the data limits plainly (the
-terrain base is coarse 0.25° data, not a measured DEM; the imagery is
-shaded relief, not elevation). Ground-level gameplay (Milestone 2+),
-GitHub Pages deployment, the Capacitor APK and PWA support are **not yet
-implemented** — see [`BUILD_STATUS_WEB.md`](BUILD_STATUS_WEB.md). The
-Capacitor scripts (`cap sync`, `android:debug`) are declared in
-`web/package.json` for the APK milestone; no Android project exists yet.
+What works today: a branded loading/error shell and a real WGS84 globe
+(streamed Natural Earth imagery, orbit/zoom, click/tap selection) — plus
+full **ground mode**: pick any point (or double-click) and **Explore on
+the ground** to walk around in 3D at that exact lat/lon (WASD/Shift/Space
+on desktop; joystick + buttons on touch), with real sun position, sky,
+clouds, water cycle of day/night, and procedural terrain/vegetation
+shaped by region. The **Data & accuracy** panel states the limits
+plainly: coastline/seafloor are real pack data, but land relief is
+**procedural scenery** (the pack has no measured land elevation — it is
+not a DEM) and the imagery is shaded relief, never elevation.
+
+**Installable Android APK (debug/test build):**
+[`EARTH-web-5fa758a-debug.apk`](https://github.com/csrgogames/earth/releases/tag/web-5fa758a)
+(`com.csrgo.earth`, built by CI from the same bundle; world data bundled
+for offline play). GitHub Pages deployment is wired
+(`deploy-web.yml`) but needs a one-time repo-admin enablement
+(Settings → Pages → Source: GitHub Actions) before it can go live.
+Status and evidence: [`BUILD_STATUS_WEB.md`](BUILD_STATUS_WEB.md).
 
 ## Building the data packs
 

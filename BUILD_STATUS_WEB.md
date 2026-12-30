@@ -13,8 +13,8 @@ means Chromium in this sandbox with SwiftShader (no GPU, no physical device).
 | M2 | Terrain sampler + ENU ground patch + descend/return | **PASS** (sandbox browser) | 10 new unit tests; e2e descend/walk/return, desktop + mobile-emulated |
 | M3 | Player, camera, keyboard + touch controls | **PASS** (sandbox browser) | e2e: WASD walk (desktop), joystick drag (mobile-emulated) moves the player |
 | M4 | Sun/sky/clouds/water/vegetation environment | **PASS** (sandbox browser) | e2e screenshots: Sahara day, Hyderabad night + local-noon jump; real solar ephemeris in the golden tests |
-| M5 | GitHub Pages workflow | **ADDED — deploy pending** | `.github/workflows/deploy-web.yml` (manual/push-to-main, post-deploy smoke). No Pages URL is claimed until a deploy of `main` passes its smoke check |
-| M6 | Capacitor Android APK | **ADDED — run pending verification** | `android-web-apk.yml` builds a debug APK (`com.csrgo.earth`) and publishes it as a `web-<sha>` prerelease. Treat as delivered only once that run is green and the asset is verified |
+| M5 | GitHub Pages workflow | **ADDED — one-time enablement pending** | `.github/workflows/deploy-web.yml` builds + uploads successfully; the deploy step fails until a repo admin enables Pages (Settings → Pages → Source: GitHub Actions) — the workflow token cannot enable it (verified: API 403, run 52774605995 failed at deploy-pages). No Pages URL is claimed yet |
+| M6 | Capacitor Android APK | **PASS (CI-built)** | Run 52775515724 green (JDK 21 + explicit SDK install after two diagnosed failures: setup-android action, then Java 21 source level). Release `web-5fa758a`: `EARTH-web-5fa758a-debug.apk`, 26,872,272 bytes, `com.csrgo.earth` (applicationId in committed build.gradle; workflow runs `aapt2 dump badging`). **Not yet installed/tested on a physical device** |
 | M7 | PWA + bundle hygiene | **PASS** (sandbox) | Manifest + versioned service worker (bounded data cache, hydrology excluded), generated icons, vendor/app chunk split |
 
 ## Verification (latest full run, 2026-12-30)
@@ -32,8 +32,8 @@ means Chromium in this sandbox with SwiftShader (no GPU, no physical device).
   in this sandbox).
 
 Not done / not claimed: physical-device testing, real Chrome on hardware, a measured
-DEM (see honesty notes), GitHub Pages URL (until M5 deploys from `main`),
-store-signed release APK (debug test build only).
+DEM (see honesty notes), GitHub Pages URL (until the one-time Pages enablement above
++ a green deploy+smoke), store-signed release APK (debug test build only).
 
 ## What ground mode actually is (data honesty)
 
@@ -53,7 +53,7 @@ store-signed release APK (debug test build only).
 
 ## Known limitations / next steps
 
-1. Merge PR → GitHub Pages deploy (M5) and confirm the smoke check; update README with the real URL only then.
+1. Repo admin: Settings → Pages → Source: GitHub Actions, then re-run `deploy-web.yml` (workflow_dispatch) and confirm the smoke check; only then publish the Pages URL in README.
 2. Install the M6 debug APK on a physical Android device and test (touch, performance, WebGL2).
 3. Visual polish candidates: rock facet read at close range, distant tree silhouettes.
 4. Measured DEM ingestion (the 6 manifest sources still `not_ingested`) would replace procedural relief with real heights — the sampler seam makes that a drop-in swap of the base layer.

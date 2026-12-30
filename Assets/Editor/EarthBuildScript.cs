@@ -117,7 +117,7 @@ namespace EARTH.Editor
                 // underlying editor/Gradle error.
                 foreach (BuildStep step in report.steps)
                 {
-                    foreach (BuildMessage message in step.messages)
+                    foreach (BuildStepMessage message in step.messages)
                     {
                         if (message.type == LogType.Error)
                         {

@@ -96,7 +96,7 @@ const GRASS_DENSITY: Record<number, number> = {
   [LandcoverClass.Tundra]: 0.5,
   [LandcoverClass.Wetland]: 0.7,
   [LandcoverClass.Foothills]: 0.4,
-  [LandcoverClass.Mountain]: 0.22,
+  [LandcoverClass.Mountain]: 0.1,
   [LandcoverClass.Desert]: 0.05,
   [LandcoverClass.Ice]: 0,
   [LandcoverClass.Ocean]: 0,

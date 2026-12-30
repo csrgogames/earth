@@ -347,36 +347,26 @@ namespace EARTH.Editor
             }
         }
 
-        /// <summary>Run the Android SDK verification tools when they are available.</summary>
+        /// <summary>
+        /// Verify the APK with the Android SDK tools.  The signature is
+        /// checked with apksigner; badging and the merged manifest are
+        /// checked with aapt.  The manifest check is not decoration: an
+        /// APK whose launcher activity is missing or disabled installs
+        /// perfectly, shows in Settings > Apps, and never appears in
+        /// the launcher/app drawer - which is what the first device
+        /// installs did.  The relevant manifest windows and badging
+        /// lines are logged with an "EARTH manifest:" / "EARTH badging:"
+        /// prefix so CI can surface them as annotations.
+        /// </summary>
         private static void VerifyApk(string apkPath)
         {
-            string sdkRoot = Environment.GetEnvironmentVariable("ANDROID_SDK_ROOT");
-            if (string.IsNullOrEmpty(sdkRoot))
-            {
-                sdkRoot = Environment.GetEnvironmentVariable("ANDROID_HOME");
-            }
-
-            if (string.IsNullOrEmpty(sdkRoot))
-            {
-                Debug.Log("EARTH: no Android SDK was found; skipping the APK " +
-                          "signature verification step.");
-                return;
-            }
-
-            string buildTools = Path.Combine(sdkRoot, "build-tools");
-            string toolDirectory = null;
-            if (Directory.Exists(buildTools))
-            {
-                string[] candidates = Directory.GetDirectories(buildTools);
-                Array.Sort(candidates, (a, b) => string.CompareOrdinal(b, a));
-                toolDirectory = candidates.Length > 0 ? candidates[0] : null;
-            }
-
+            string toolDirectory = FindBuildToolsDirectory();
             if (toolDirectory == null)
             {
-                Debug.Log("EARTH: no build-tools were found; skipping the APK " +
-                          "signature verification step.");
-                return;
+                throw new BuildFailedException(
+                    "EARTH: Android SDK build-tools were not found, so the " +
+                    "APK launcher entry could not be verified.  See the " +
+                    "EARTH manifest log lines for the searched paths.");
             }
 
             string apksigner = Path.Combine(toolDirectory, "apksigner");
@@ -386,38 +376,174 @@ namespace EARTH.Editor
             }
             else
             {
-                Debug.Log("EARTH: apksigner was not found; skipping the signature " +
-                          "verification step.");
+                Debug.LogWarning(
+                    "EARTH: apksigner was not found; skipping the signature " +
+                    "verification step.");
             }
 
             string aapt = Path.Combine(toolDirectory, "aapt");
-            if (File.Exists(aapt))
+            if (!File.Exists(aapt))
             {
-                string badging =
-                    RunToolCapturingOutput(aapt, $"dump badging \"{apkPath}\"");
-
-                // An APK without a MAIN/LAUNCHER activity installs fine
-                // but never appears on the home screen or in the app
-                // drawer: Settings shows it with Uninstall only and no
-                // Open button.  That happened with the first device
-                // install, so fail here instead of shipping it again:
-                // aapt prints a "launchable-activity:" line only when a
-                // launcher entry resolves.
-                if (!badging.Contains("launchable-activity:"))
-                {
-                    throw new BuildFailedException(
-                        "EARTH: aapt reports no launchable activity in the APK; " +
-                        "the app would install but not appear in the launcher.");
-                }
-
-                Debug.Log("EARTH: aapt confirmed a launchable activity.");
+                throw new BuildFailedException(
+                    $"EARTH: aapt was not found in {toolDirectory}; the APK " +
+                    "launcher entry could not be verified.");
             }
-            else
+
+            string badging =
+                RunToolCapturingOutput(aapt, $"dump badging \"{apkPath}\"");
+            foreach (string rawLine in badging.Split('\n'))
+            {
+                string line = rawLine.Trim();
+                if (line.StartsWith("package:") ||
+                    line.StartsWith("application:") ||
+                    line.StartsWith("launchable-activity:") ||
+                    line.StartsWith("sdkVersion:") ||
+                    line.StartsWith("targetSdkVersion:") ||
+                    line.StartsWith("native-code:"))
+                {
+                    Debug.Log("EARTH badging: " + line);
+                }
+            }
+
+            if (!badging.Contains("launchable-activity:"))
+            {
+                throw new BuildFailedException(
+                    "EARTH: aapt reports no launchable activity in the APK; " +
+                    "the app would install but not appear in the launcher.");
+            }
+
+            Debug.Log("EARTH: aapt confirmed a launchable activity.");
+
+            string xmltree = RunToolCapturingOutput(
+                aapt, $"dump xmltree \"{apkPath}\" AndroidManifest.xml");
+            List<string> windows = LogManifestWindows(xmltree);
+            string joined = string.Join("\n", windows);
+            bool hasLauncher =
+                joined.Contains("android.intent.category.LAUNCHER");
+            bool anyDisabled = false;
+            foreach (string line in windows)
+            {
+                if (line.Contains("android:enabled") &&
+                    line.Trim().EndsWith("0x0"))
+                {
+                    anyDisabled = true;
+                }
+            }
+
+            if (!hasLauncher || anyDisabled)
+            {
+                throw new BuildFailedException(
+                    "EARTH: the merged manifest launcher entry is unusable " +
+                    $"(launcherIntent={hasLauncher}, disabledComponent={anyDisabled}); " +
+                    "the app would install but not appear in the launcher.  " +
+                    "See the EARTH manifest log lines.");
+            }
+
+            Debug.Log(
+                "EARTH: merged manifest launcher entry verified " +
+                "(MAIN/LAUNCHER present, application/activity enabled).");
+        }
+
+        /// <summary>
+        /// Locate the newest Android SDK build-tools directory, from the
+        /// environment first and then from the SDK bundled with the
+        /// editor.  Every candidate is logged.
+        /// </summary>
+        private static string FindBuildToolsDirectory()
+        {
+            var candidates = new List<string>();
+
+            string envRoot =
+                Environment.GetEnvironmentVariable("ANDROID_SDK_ROOT");
+            if (string.IsNullOrEmpty(envRoot))
+            {
+                envRoot = Environment.GetEnvironmentVariable("ANDROID_HOME");
+            }
+
+            if (!string.IsNullOrEmpty(envRoot))
+            {
+                candidates.Add(envRoot);
+            }
+
+            try
+            {
+                string editorDirectory =
+                    Path.GetDirectoryName(EditorApplication.applicationPath);
+                if (!string.IsNullOrEmpty(editorDirectory))
+                {
+                    candidates.Add(Path.Combine(
+                        editorDirectory, "Data", "PlaybackEngines",
+                        "AndroidPlayer", "SDK"));
+                    candidates.Add(Path.GetFullPath(Path.Combine(
+                        editorDirectory, "..", "Data", "PlaybackEngines",
+                        "AndroidPlayer", "SDK")));
+                }
+            }
+            catch (Exception exception)
             {
                 Debug.LogWarning(
-                    "EARTH: aapt was not found; the launcher entry could " +
-                    "not be verified.");
+                    $"EARTH manifest: editor SDK lookup failed: {exception.Message}");
             }
+
+            foreach (string sdkRoot in candidates)
+            {
+                string buildTools = Path.Combine(sdkRoot, "build-tools");
+                Debug.Log(
+                    $"EARTH manifest: sdk candidate {sdkRoot} " +
+                    $"buildToolsExists={Directory.Exists(buildTools)}");
+                if (!Directory.Exists(buildTools))
+                {
+                    continue;
+                }
+
+                string[] dirs = Directory.GetDirectories(buildTools);
+                Array.Sort(dirs, (a, b) => string.CompareOrdinal(b, a));
+                if (dirs.Length > 0)
+                {
+                    Debug.Log($"EARTH manifest: build-tools {dirs[0]}");
+                    return dirs[0];
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Log the application and activity/activity-alias windows of
+        /// the merged manifest and return their lines.  Indentation in
+        /// aapt's xmltree dump marks nesting, so a window runs until
+        /// the next element at the same or a lower indent.
+        /// </summary>
+        private static List<string> LogManifestWindows(string xmltree)
+        {
+            var collected = new List<string>();
+            string[] lines = xmltree.Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string start = lines[i].TrimStart();
+                if (!start.StartsWith("E: application") &&
+                    !start.StartsWith("E: activity"))
+                {
+                    continue;
+                }
+
+                int indent = lines[i].Length - start.Length;
+                for (int j = i; j < lines.Length; j++)
+                {
+                    string trimmed = lines[j].TrimStart();
+                    if (j > i && trimmed.StartsWith("E:") &&
+                        lines[j].Length - trimmed.Length <= indent)
+                    {
+                        break;
+                    }
+
+                    string entry = lines[j].Trim();
+                    collected.Add(entry);
+                    Debug.Log("EARTH manifest: " + entry);
+                }
+            }
+
+            return collected;
         }
 
         /// <summary>Run a tool and return its output; failures are fatal.</summary>

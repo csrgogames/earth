@@ -86,7 +86,7 @@ export class SkyRig {
     this.sunMaterial.alphaMode = Engine.ALPHA_ADD;
     this.sunMaterial.disableDepthWrite = true;
     this.sunMaterial.specularColor = Color3.Black();
-    this.sunMesh = MeshBuilder.CreatePlane("earth-sun", { size: 1150 }, scene);
+    this.sunMesh = MeshBuilder.CreatePlane("earth-sun", { size: 620 }, scene);
     this.sunMesh.material = this.sunMaterial;
     this.sunMesh.billboardMode = Mesh.BILLBOARDMODE_ALL;
     this.sunMesh.isPickable = false;
@@ -103,7 +103,7 @@ export class SkyRig {
     this.moonMaterial.alphaMode = Engine.ALPHA_COMBINE;
     this.moonMaterial.disableDepthWrite = true;
     this.moonMaterial.specularColor = Color3.Black();
-    this.moonMesh = MeshBuilder.CreatePlane("earth-moon-mesh", { size: 430 }, scene);
+    this.moonMesh = MeshBuilder.CreatePlane("earth-moon-mesh", { size: 250 }, scene);
     this.moonMesh.material = this.moonMaterial;
     this.moonMesh.billboardMode = Mesh.BILLBOARDMODE_ALL;
     this.moonMesh.isPickable = false;
@@ -132,8 +132,8 @@ export class SkyRig {
       cloudMats.push(mat);
     }
     for (let i = 0; i < cloudCount; i++) {
-      const w = 260 + cloudRand() * 380;
-      const cloud = MeshBuilder.CreatePlane(`earth-cloud-${i}`, { width: w, height: w * 0.42 }, scene);
+      const w = 150 + cloudRand() * 260;
+      const cloud = MeshBuilder.CreatePlane(`earth-cloud-${i}`, { width: w, height: w * 0.4 }, scene);
       const mat = cloudMats[i % cloudMats.length] as StandardMaterial;
       // Clone opacity per mesh via alpha on material is shared; vary by
       // scaling the texture offset instead — simpler: 3 shared opacities.
@@ -144,7 +144,7 @@ export class SkyRig {
       const rad = 350 + cloudRand() * 2300;
       cloud.position = new Vector3(
         Math.cos(ang) * rad,
-        240 + cloudRand() * 150,
+        400 + cloudRand() * 260,
         Math.sin(ang) * rad,
       );
       cloud.parent = this.cloudGroup;
@@ -178,8 +178,8 @@ export class SkyRig {
         .add(new Color3(0.25, 0.15, 0))
         .scale(1.15);
       void warm;
-      const s = 1150 * (1 + clamp(-alt, 0, 6) * 0.07);
-      this.sunMesh.scaling = new Vector3(s / 1150, s / 1150, 1);
+      const s = 620 * (1 + clamp(-alt, 0, 6) * 0.035);
+      this.sunMesh.scaling = new Vector3(s / 620, s / 620, 1);
     }
 
     // Moon billboard: visible at night, brightness by phase.
@@ -225,7 +225,7 @@ export class SkyRig {
     this.cloudGroup.metadata.tint = tint;
     for (const mesh of this.cloudMeshes) {
       const mat = mesh.material as StandardMaterial;
-      mat.emissiveColor = tint.clone().scale(1.25);
+      mat.emissiveColor = tint.clone().scale(1.05);
     }
   }
 

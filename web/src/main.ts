@@ -526,11 +526,17 @@ class EarthApp {
     if (!this.quality.shadows) {
       return;
     }
-    // Cascaded shadows (QA round m2d): a single ortho box spanning the
-    // vegetation radius destroys texel density, and the fixed-frustum
-    // path empirically produced no shadow map for southern sun azimuths
-    // (pools rendered with a mirrored northern sun but not the correct
-    // southern one). Cascades split the camera frustum instead.
+    // Cascaded shadows: splits follow the camera frustum so texel
+    // density near the player is high (a single ortho box spanning the
+    // 330 m vegetation radius makes character shadows sub-texel).
+    // NOTE (QA round m5): shadow pools could not be reproduced in the
+    // sandbox SwiftShader renderer under ANY configuration (plain or
+    // cascaded generator, every filtering mode/frustum strategy, even a
+    // giant world-space test caster at darkness 1.0) although casters,
+    // cascade transforms, bounds and material defines all verify
+    // correct — the sandbox depth-compare sampling path appears to
+    // return fully-lit. Needs physical-device verification (see
+    // VISUAL_QA_REPORT.md); the setup here follows Babylon defaults.
     const sg = new CascadedShadowGenerator(this.quality.shadowSize, this.envLighting.sun);
     sg.numCascades = 3;
     sg.lambda = 0.85;

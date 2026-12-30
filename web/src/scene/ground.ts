@@ -34,7 +34,7 @@ const CLASS_COLORS: Record<number, [number, number, number]> = {
   [LandcoverClass.Ocean]: [0.42, 0.5, 0.42],
   [LandcoverClass.InlandWater]: [0.36, 0.4, 0.3],
   [LandcoverClass.Ice]: [0.92, 0.95, 0.98],
-  [LandcoverClass.Desert]: [0.85, 0.7, 0.45],
+  [LandcoverClass.Desert]: [0.94, 0.76, 0.43],
   [LandcoverClass.Mountain]: [0.48, 0.44, 0.4],
   [LandcoverClass.Tundra]: [0.5, 0.56, 0.42],
   [LandcoverClass.Plain]: [0.44, 0.63, 0.33],
@@ -261,12 +261,12 @@ export function buildGroundPatch(
   // --- water plane at sea level -------------------------------------------
   const waterMat = new StandardMaterial("earth-water-mat", scene);
   waterMat.diffuseTexture = textures.waterRipple;
-  textures.waterRipple.uScale = 420;
-  textures.waterRipple.vScale = 420;
-  waterMat.bumpTexture = textures.waterRipple;
+  textures.waterRipple.uScale = 90;
+  textures.waterRipple.vScale = 90;
   waterMat.diffuseColor = new Color3(0.045, 0.2, 0.3);
-  waterMat.specularColor = new Color3(0.85, 0.88, 0.9);
-  waterMat.specularPower = 160;
+  waterMat.specularColor = new Color3(0.55, 0.58, 0.62);
+  waterMat.specularPower = 180;
+  textures.waterRipple.anisotropicFilteringLevel = 8;
   waterMat.alpha = 0.9;
   // Double-sided so the surface still renders when the camera dips just
   // under it while wading (Babylon flips normals for back faces).

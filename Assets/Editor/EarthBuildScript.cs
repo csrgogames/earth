@@ -461,6 +461,25 @@ namespace EARTH.Editor
             return builder.ToString();
         }
 
+        /// <summary>The release manifest consumed by the in-app updater.</summary>
+        [Serializable]
+        private sealed class ReleaseManifestData
+        {
+            public string schema;
+            public string app_id;
+            public string version_name;
+            public int version_code;
+            public int minimum_supported_version_code;
+            public string release_tag;
+            public string apk_url;
+            public string sha256;
+            public long apk_size_bytes;
+            public bool mandatory;
+            public string release_notes;
+            public string published_at_utc;
+            public string commit_sha;
+        }
+
         /// <summary>Write the release manifest consumed by the in-app updater.</summary>
         private static void WriteReleaseManifest(string output, string apkPath, string apkName,
                                                  string versionName, int versionCode,
@@ -475,7 +494,9 @@ namespace EARTH.Editor
 
             string url = $"https://github.com/{repository}/releases/download/{tag}/{apkName}";
 
-            var manifest = new
+            // JsonUtility only serialises [Serializable] types, so this
+            // must be a declared class: an anonymous type produces "{}".
+            var manifest = new ReleaseManifestData
             {
                 schema = "earth-release/1",
                 app_id = ApplicationId,
@@ -484,7 +505,7 @@ namespace EARTH.Editor
                 minimum_supported_version_code = 1,
                 release_tag = tag,
                 apk_url = url,
-                sha256,
+                sha256 = sha256,
                 apk_size_bytes = size,
                 mandatory = false,
                 release_notes = ReadReleaseNotes(),

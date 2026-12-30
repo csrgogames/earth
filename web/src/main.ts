@@ -26,6 +26,7 @@ import {
   Vector3,
 } from "@babylonjs/core";
 import { Capacitor } from "@capacitor/core";
+import { downloadAndInstallApk, fetchLatestUpdate, type UpdateInfo } from "./updates";
 import { TileClient, dataUrl } from "./data/tileClient";
 import { Diagnostics } from "./diagnostics";
 import {
@@ -299,6 +300,7 @@ class EarthApp {
     }, 500);
     this.updateDiagnosticsPanel();
     this.maybeRegisterServiceWorker();
+    this.maybeCheckForUpdate();
   }
 
   // -- boot plumbing ---------------------------------------------------------
@@ -318,6 +320,109 @@ class EarthApp {
     } catch {
       // ignore: PWA is progressive enhancement only
     }
+  }
+
+  // -- self-update check -----------------------------------------------------
+  // Native launches ask GitHub for the newest web-* APK release; when
+  // its build SHA differs from this build's, show an Update banner.
+  // Tapping Update downloads via the native ApkUpdater plugin and
+  // opens the system installer. Web builds skip the check (?earthCheckUpdate=1
+  // forces it for QA screenshots, with a download-URL fallback).
+
+  private maybeCheckForUpdate(): void {
+    const force = new URLSearchParams(window.location.search).has("earthCheckUpdate");
+    if (!Capacitor.isNativePlatform() && !force) {
+      return;
+    }
+    void fetchLatestUpdate(BUILD_SHA).then((info) => {
+      if (info) {
+        this.showUpdateBanner(info);
+      }
+    });
+  }
+
+  private showUpdateBanner(info: UpdateInfo): void {
+    if (document.getElementById("update-banner")) {
+      return;
+    }
+    const banner = document.createElement("div");
+    banner.id = "update-banner";
+    banner.style.cssText = [
+      "position:fixed",
+      "top:calc(env(safe-area-inset-top, 0px) + 58px)",
+      "left:50%",
+      "transform:translateX(-50%)",
+      "z-index:60",
+      "display:flex",
+      "align-items:center",
+      "gap:10px",
+      "max-width:min(92vw, 440px)",
+      "padding:8px 8px 8px 16px",
+      "border-radius:999px",
+      "background:rgba(13,20,36,0.88)",
+      "border:1px solid rgba(255,255,255,0.16)",
+      "backdrop-filter:blur(8px)",
+      "-webkit-backdrop-filter:blur(8px)",
+      "color:#e8eef7",
+      "font:13px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+      "box-shadow:0 6px 24px rgba(0,0,0,0.35)",
+    ].join(";");
+
+    const label = document.createElement("span");
+    label.textContent = `New version available (${info.tag})`;
+    label.style.cssText = "white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+
+    const btn = document.createElement("button");
+    btn.textContent = "Update";
+    btn.style.cssText = [
+      "flex:none",
+      "border:none",
+      "cursor:pointer",
+      "padding:7px 16px",
+      "border-radius:999px",
+      "background:#2f9e44",
+      "color:#fff",
+      "font:600 13px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    ].join(";");
+    btn.addEventListener("click", () => {
+      btn.disabled = true;
+      btn.textContent = "Downloading…";
+      void downloadAndInstallApk(info, (pct) => {
+        btn.textContent = `Downloading… ${pct}%`;
+      })
+        .then(() => {
+          btn.textContent = "Installing…";
+        })
+        .catch((e: unknown) => {
+          btn.disabled = false;
+          btn.textContent = "Update";
+          const msg = e instanceof Error ? e.message : String(e);
+          if (msg.includes("permission-required")) {
+            this.toast("Allow \u201cInstall unknown apps\u201d for EARTH in Settings, then tap Update again.");
+          } else {
+            this.toast("Update download failed — opening the release page instead.");
+            window.open(info.htmlUrl || info.apkUrl, "_blank", "noopener");
+          }
+        });
+    });
+
+    const dismiss = document.createElement("button");
+    dismiss.textContent = "×";
+    dismiss.setAttribute("aria-label", "Dismiss update notice");
+    dismiss.style.cssText = [
+      "flex:none",
+      "border:none",
+      "background:transparent",
+      "color:#9fb0c3",
+      "cursor:pointer",
+      "padding:4px 8px",
+      "font-size:16px",
+      "line-height:1",
+    ].join(";");
+    dismiss.addEventListener("click", () => banner.remove());
+
+    banner.append(label, btn, dismiss);
+    document.body.appendChild(banner);
   }
 
   private exposeDebugHandle(): void {

@@ -37,8 +37,27 @@ Known sandbox rendering limitations encountered during QA:
 | M6 | Segment-aware camera terrain collision (8-step segment sampling + truncation), boosted smoothing while truncated | `m6-everest-lowcamera.jpg`; orbit-sweep clearance ≥ 0.5 m at 8 yaw angles; `m6-hyderabad-noon.jpg` unchanged framing |
 | M7 | Capability-aware quality-tier defaults (+unit tests), full probe round, full e2e suite, reports | `qa1-*` (14 shots), `qa2-everest.jpg`; e2e 11 passed / 1 skipped |
 
-Tests: `tsc --noEmit` clean; Vitest 53/53 (6 files, incl. new
-`tests/controls.test.ts` tier-default tests); Playwright e2e 11 passed,
+## Post-M7 addition: in-app self-update (2026-12-30)
+
+Native launches now check GitHub releases at boot (newest `web-<sha>`
+prerelease with an APK asset vs the baked `__BUILD_SHA__`). When a
+newer build exists, a dismissible banner — "New version available
+(web-…) [Update] [×]" — appears top-centre in both modes
+(`docs/screenshots/upd-banner-*.jpg`). Tapping **Update** calls the
+native `ApkUpdater` Capacitor plugin (`web/android`), which downloads
+the APK with progress events and fires the system installer intent —
+no manual browser download. First use on Android 8+ routes through
+the "allow install unknown apps" grant screen; the banner explains
+and offers a retry. Dev builds and web builds never prompt (web
+fallback opens the direct APK URL). Check logic is unit-tested
+(`web/tests/updates.test.ts`); the native download/install path
+requires on-device confirmation (no Android SDK in the sandbox) —
+first-run flow to verify: update prompt → download % → install →
+app reopens on the new build, and no prompt when already current.
+
+Tests: `tsc --noEmit` clean; Vitest 61/61 (7 files, incl.
+`tests/controls.test.ts` tier-default tests and `tests/updates.test.ts`
+self-update tests); Playwright e2e 11 passed,
 1 skipped (desktop-project mobile-viewport test, mobile-only by design),
 covering globe render, drag/select, panels, ground exploration on foot,
 and desert/ocean descents on desktop + mobile projects.

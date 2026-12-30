@@ -69,6 +69,30 @@
             </intent-filter>
         </activity>
 
+        <!--
+          The enabled launcher entry actually used by the drawer.
+          Evidence from the merged manifest of build 3acc3d0: Unity's
+          generated UnityPlayerActivity carries android:enabled="false"
+          (the MAIN/LAUNCHER intent-filter is present), and a library
+          tools:replace does not override the generated manifest's
+          value - so the package installed, resolved its icon and
+          label, and never appeared in the launcher.  An enabled
+          activity-alias targeting the player activity is the standard
+          Android pattern for this: the alias is the visible,
+          launchable component.  EarthBuildScript.VerifyApk fails the
+          build if no enabled MAIN/LAUNCHER component survives merging.
+        -->
+        <activity-alias android:name="com.csrgo.earth.LauncherActivity"
+                        android:enabled="true"
+                        android:exported="true"
+                        android:targetActivity="com.unity3d.player.UnityPlayerActivity"
+                        tools:replace="android:enabled,android:exported">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
     </application>
 
 </manifest>

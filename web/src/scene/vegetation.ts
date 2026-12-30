@@ -4,8 +4,11 @@
 // cell indices), so trees stay planted in the same world spot no matter how
 // often the ground patch recentres. Density follows the coarse land-cover
 // class: forests get canopy, deserts get shrubs and rocks, ice gets rocks
-// only. Geometry is smooth-shaded and noise-displaced (no faceted
-// low-poly look); textures are the runtime procedural detail maps.
+// only. Geometry is smooth-shaded and fbm-displaced along vertex normals
+// (lumpy canopies, no faceted low-poly look); trunks use the bark detail
+// material, canopies the leaf detail material. Placement respects terrain
+// slope: nothing grows on cliff faces, and grass tufts tilt to the local
+// terrain normal so they sit into the ground on hillsides.
 
 import {
   Color3,
@@ -20,7 +23,7 @@ import {
 } from "@babylonjs/core";
 import { LocalTangentFrame } from "../geo/geodesy";
 import { LandcoverClass, TerrainSampler } from "../geo/terrainSampler";
-import { clamp01, hash2 } from "../util/noise";
+import { clamp01, fbm, hash2 } from "../util/noise";
 import { computeVertexNormals } from "./ground";
 import type { ProceduralTextures } from "./proceduralTextures";
 
@@ -174,7 +177,7 @@ function displaced(
     const ny = nor[i + 1] as number;
     const nz = nor[i + 2] as number;
     const n =
-      hash2(Math.round((nx + ny * 1.7 + nz * 2.3) * freq * 10), Math.round((ny - nz * 1.3 + nx * 0.7) * freq * 10), seed) - 0.5;
+      fbm(nx * freq + ny * 1.31, (ny + nz * 2.17) * freq, seed, 4, 1.0) - 0.5;
     const d = n * 2 * amp;
     pos[i] = (pos[i] as number) + nx * d;
     pos[i + 1] = (pos[i + 1] as number) + ny * d;
@@ -201,12 +204,15 @@ export class VegetationField {
   private readonly scene: Scene;
   private readonly sampler: TerrainSampler;
   private readonly broadleafData: VertexData;
+  private readonly broadleafTrunkData: VertexData;
   private readonly pineData: VertexData;
+  private readonly pineTrunkData: VertexData;
   private readonly rockDataA: VertexData;
   private readonly rockDataB: VertexData;
   private readonly bushData: VertexData;
   private readonly grassData: VertexData;
   private readonly treeMat: StandardMaterial;
+  private readonly barkMat: StandardMaterial;
   private readonly rockMat: StandardMaterial;
   private readonly bushMat: StandardMaterial;
   private readonly grassMat: StandardMaterial;
@@ -225,6 +231,12 @@ export class VegetationField {
     this.treeMat.diffuseColor = new Color3(1, 1, 1);
     this.treeMat.specularColor = new Color3(0.04, 0.04, 0.04);
 
+    this.barkMat = new StandardMaterial("earth-bark-mat", scene);
+    this.barkMat.diffuseTexture = textures.barkDetail;
+    this.barkMat.bumpTexture = textures.barkDetail;
+    this.barkMat.diffuseColor = new Color3(1, 1, 1);
+    this.barkMat.specularColor = new Color3(0.02, 0.02, 0.02);
+
     this.rockMat = new StandardMaterial("earth-rock-mat", scene);
     this.rockMat.diffuseTexture = textures.rockDetail;
     this.rockMat.bumpTexture = textures.rockDetail;
@@ -238,7 +250,7 @@ export class VegetationField {
 
     this.grassMat = new StandardMaterial("earth-grass-mat", scene);
     this.grassMat.diffuseTexture = textures.grassBlades;
-    this.grassMat.diffuseColor = new Color3(1, 1, 1);
+    this.grassMat.diffuseColor = new Color3(0.72, 0.8, 0.66);
     this.grassMat.specularColor = Color3.Black();
     this.grassMat.alphaCutOff = 0.45;
     this.grassMat.sideOrientation = VertexData.DOUBLESIDE;
@@ -260,10 +272,10 @@ export class VegetationField {
         () =>
           MeshBuilder.CreateSphere(
             "tmp-ball",
-            { diameter: r * 2, segments: 12 },
+            { diameter: r * 2, segments: 15 },
             scene,
           ),
-        r * 0.16,
+        r * 0.21,
         3,
         seed,
       );
@@ -288,19 +300,24 @@ export class VegetationField {
         new Vector3(x, y, z),
       );
 
+    this.broadleafTrunkData = mergeParts([
+      { data: trunkFor(2.3), matrix: at(0, 1.15, 0), color: [0.72, 0.62, 0.52] },
+    ]);
     this.broadleafData = mergeParts([
-      { data: trunkFor(2.3), matrix: at(0, 1.15, 0), color: [0.72, 0.6, 0.48] },
-      { data: ballFor(1.55, 11), matrix: at(0, 2.95, 0), color: [0.58, 0.84, 0.47] },
-      { data: ballFor(1.15, 12), matrix: at(0.95, 2.5, 0.3), color: [0.64, 0.88, 0.5] },
-      { data: ballFor(1.05, 13), matrix: at(-0.9, 2.6, -0.35), color: [0.52, 0.8, 0.44] },
-      { data: ballFor(0.85, 14), matrix: at(0.15, 3.7, -0.2), color: [0.68, 0.9, 0.54] },
+      { data: ballFor(1.55, 11), matrix: at(0, 2.95, 0), color: [0.44, 0.69, 0.37] },
+      { data: ballFor(1.15, 12), matrix: at(0.95, 2.5, 0.3), color: [0.5, 0.74, 0.4] },
+      { data: ballFor(1.05, 13), matrix: at(-0.9, 2.6, -0.35), color: [0.4, 0.65, 0.35] },
+      { data: ballFor(0.85, 14), matrix: at(0.15, 3.7, -0.2), color: [0.54, 0.76, 0.43] },
     ]);
 
+    this.pineTrunkData = mergeParts([
+      { data: trunkFor(1.6), matrix: at(0, 0.8, 0), color: [0.66, 0.54, 0.44] },
+    ]);
     this.pineData = mergeParts([
-      { data: trunkFor(1.6), matrix: at(0, 0.8, 0), color: [0.6, 0.48, 0.38] },
-      { data: coneFor(1.5, 2.4, 21), matrix: at(0, 2.4, 0), color: [0.44, 0.68, 0.42] },
-      { data: coneFor(1.1, 2.0, 22), matrix: at(0, 3.6, 0), color: [0.48, 0.72, 0.44] },
-      { data: coneFor(0.7, 1.7, 23), matrix: at(0, 4.7, 0), color: [0.52, 0.76, 0.46] },
+      { data: coneFor(1.5, 2.2, 21), matrix: at(0, 2.3, 0), color: [0.4, 0.62, 0.38] },
+      { data: coneFor(1.18, 1.9, 22), matrix: at(0, 3.3, 0), color: [0.43, 0.66, 0.4] },
+      { data: coneFor(0.85, 1.7, 23), matrix: at(0, 4.25, 0), color: [0.46, 0.7, 0.42] },
+      { data: coneFor(0.5, 1.4, 24), matrix: at(0, 5.1, 0), color: [0.5, 0.74, 0.44] },
     ]);
 
     const rockFor = (seed: number): VertexData =>
@@ -319,17 +336,29 @@ export class VegetationField {
     this.rockDataA = mergeParts([{ data: rockFor(31), matrix: at(0, 0.35, 0, 1), color: [0.78, 0.74, 0.7] }]);
     this.rockDataB = mergeParts([{ data: rockFor(32), matrix: at(0, 0.3, 0, 1), color: [0.7, 0.66, 0.6] }]);
 
+    const bushBall = (d: number, seed: number): VertexData =>
+      displaced(
+        scene,
+        () => MeshBuilder.CreateSphere("tmp-bush", { diameter: d, segments: 10 }, scene),
+        d * 0.11,
+        4,
+        seed,
+      );
     this.bushData = mergeParts([
       {
-        data: displaced(
-          scene,
-          () => MeshBuilder.CreateSphere("tmp-bush", { diameter: 1.15, segments: 10 }, scene),
-          0.13,
-          4,
-          41,
-        ),
-        matrix: Matrix.Compose(new Vector3(1, 0.72, 1), Quaternion.Identity(), new Vector3(0, 0.42, 0)),
-        color: [0.55, 0.7, 0.42],
+        data: bushBall(1.05, 41),
+        matrix: Matrix.Compose(new Vector3(1, 0.78, 1), Quaternion.Identity(), new Vector3(0, 0.45, 0)),
+        color: [0.4, 0.56, 0.33],
+      },
+      {
+        data: bushBall(0.78, 42),
+        matrix: Matrix.Compose(new Vector3(1, 0.8, 1), Quaternion.Identity(), new Vector3(0.52, 0.36, 0.26)),
+        color: [0.46, 0.61, 0.36],
+      },
+      {
+        data: bushBall(0.72, 43),
+        matrix: Matrix.Compose(new Vector3(1, 0.8, 1), Quaternion.Identity(), new Vector3(-0.5, 0.34, -0.22)),
+        color: [0.38, 0.54, 0.32],
       },
     ]);
 
@@ -347,7 +376,7 @@ export class VegetationField {
           Quaternion.RotationAxis(new Vector3(0, 1, 0), Math.PI / 2),
           new Vector3(0, 0.25, 0),
         ),
-        color: [0.92, 0.95, 0.88],
+        color: [0.82, 0.88, 0.76],
       },
     ]);
   }
@@ -397,6 +426,8 @@ export class VegetationField {
       this.spawned.push(mesh);
     };
 
+    spawn("earth-broadleaf-trunk", this.broadleafTrunkData, this.barkMat, broadleaf, true);
+    spawn("earth-pine-trunk", this.pineTrunkData, this.barkMat, pine, true);
     spawn("earth-broadleaf", this.broadleafData, this.treeMat, broadleaf, true);
     spawn("earth-pines", this.pineData, this.treeMat, pine, true);
     spawn("earth-rocks-a", this.rockDataA, this.rockMat, rocksA, true);
@@ -437,6 +468,20 @@ export class VegetationField {
     }
   }
 
+  /** Terrain gradient (dh/deast, dh/dnorth) at a lat/lon, ~6 m baseline. */
+  private gradientAt(lat: number, lon: number): [number, number] {
+    const cosLat = Math.max(0.2, Math.cos((lat * Math.PI) / 180));
+    const eLat = 3 / 111320;
+    const eLon = 3 / (111320 * cosLat);
+    const gx =
+      (this.sampler.groundHeightAt(lat, lon + eLon) - this.sampler.groundHeightAt(lat, lon - eLon)) /
+      (2 * eLon * 111320 * cosLat);
+    const gn =
+      (this.sampler.groundHeightAt(lat + eLat, lon) - this.sampler.groundHeightAt(lat - eLat, lon)) /
+      (2 * eLat * 111320);
+    return [gx, gn];
+  }
+
   private spawnTreePass(
     centreLat: number,
     centreLon: number,
@@ -462,11 +507,13 @@ export class VegetationField {
       if (h < 0.4 || h > 2600) return;
       const cls2 = this.sampler.classAt(lat, lon);
       if (cls2 === LandcoverClass.Ocean || cls2 === LandcoverClass.InlandWater) return;
-      const enu = frame.geodeticToLocal(lat, lon, h);
-      const pos = new Vector3(enu.x, enu.z, -enu.y);
-      const pineChance =
-        Math.abs(lat) > 48 || cls === LandcoverClass.Tundra || h > 1500 ? 0.55 : 0.18;
+      const [gx, gn] = this.gradientAt(lat, lon);
+      if (Math.hypot(gx, gn) > 1.0) return;
       const scale = 0.8 + r * 0.9;
+      const enu = frame.geodeticToLocal(lat, lon, h);
+      const pos = new Vector3(enu.x, enu.z - 0.12 * scale, -enu.y);
+      const pineChance =
+        h > 1800 ? 1 : Math.abs(lat) > 48 || cls === LandcoverClass.Tundra || h > 1200 ? 0.55 : 0.18;
       const yaw = hash2(cx, cy, 5002) * Math.PI * 2;
       const lean = (hash2(cx, cy, 5003) - 0.5) * 0.06;
       const mat = Matrix.Compose(
@@ -546,8 +593,10 @@ export class VegetationField {
       const lon = clon + jx;
       const h = this.sampler.groundHeightAt(lat, lon);
       if (h < 0.3 || h > 2800) return;
+      const [bgx, bgn] = this.gradientAt(lat, lon);
+      if (Math.hypot(bgx, bgn) > 1.3) return;
       const enu = frame.geodeticToLocal(lat, lon, h);
-      const pos = new Vector3(enu.x, enu.z, -enu.y);
+      const pos = new Vector3(enu.x, enu.z - 0.05, -enu.y);
       const scale = 0.7 + hash2(cx, cy, 7002) * 1.1;
       const yaw = hash2(cx, cy, 7003) * Math.PI * 2;
       bushes.push(
@@ -583,16 +632,31 @@ export class VegetationField {
       const r = hash2(cx, cy, 8001);
       const cls = this.sampler.classAt(clat, clon);
       if (r >= (GRASS_DENSITY[cls] ?? 0)) return;
-      const h = this.sampler.groundHeightAt(clat, clon);
+      const lat = clat + (hash2(cx, cy, 8011) - 0.5) * GRASS_CELL;
+      const lon = clon + (hash2(cx, cy, 8012) - 0.5) * GRASS_CELL;
+      const h = this.sampler.groundHeightAt(lat, lon);
       if (h < 0.25 || h > 2700) return;
-      const enu = frame.geodeticToLocal(clat, clon, h);
+      const [gx, gn] = this.gradientAt(lat, lon);
+      if (Math.hypot(gx, gn) > 1.4) return;
+      const enu = frame.geodeticToLocal(lat, lon, h);
       const yaw = hash2(cx, cy, 8002) * Math.PI;
       const scale = 0.75 + hash2(cx, cy, 8003) * 0.7;
+      // Tilt the tuft to the terrain normal (Babylon z = -north, so the
+      // normal is (-gx, 1, gn)) and sink it slightly into the slope.
+      const normal = new Vector3(-gx, 1, gn);
+      normal.normalize();
+      const axis = new Vector3(normal.z, 0, -normal.x);
+      const sinT = axis.length();
+      const tilt =
+        sinT > 1e-4
+          ? Quaternion.RotationAxis(axis.scale(1 / sinT), Math.asin(Math.min(1, sinT)))
+          : Quaternion.Identity();
+      const q = tilt.multiply(Quaternion.RotationYawPitchRoll(yaw, 0, 0));
       matrices.push(
         Matrix.Compose(
           new Vector3(scale, scale, scale),
-          Quaternion.RotationYawPitchRoll(yaw, 0, 0),
-          new Vector3(enu.x, enu.z, -enu.y),
+          q,
+          new Vector3(enu.x, enu.z - 0.04, -enu.y),
         ),
       );
     });

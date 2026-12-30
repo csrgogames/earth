@@ -54,17 +54,31 @@
     <application android:enabled="true">
 
         <!--
-          NOTE: no explicit <activity> is declared here any more.  The
-          previous explicit declaration (enabled=true with
-          tools:replace) still merged as enabled="false" - Unity's
-          generated activity wins that fight - and tapping the alias
-          entry then closed the app instantly, consistent with
-          launching into the disabled target.  The player activity is
-          therefore left entirely to Unity's generation; only the
-          alias below is ours.  VerifyApk logs a one-line summary per
-          component and fails the build if no enabled MAIN/LAUNCHER
-          component (ideally the activity itself) survives merging.
+          The player activity and its launcher alias, declared as a
+          pair.  Evidence from merged-manifest dumps across builds:
+          Unity only puts an <activity> element into the final
+          manifest when this file declares one (it enriches the
+          declared element with its template attributes and
+          meta-data, but stamps android:enabled="false" from the
+          template), and its own template pairs that disabled
+          activity with an enabled activity-alias of the SAME name
+          carrying the MAIN/LAUNCHER filter.  Declaring the activity
+          alone leaves a disabled launcher entry (invisible in the
+          drawer); declaring only a differently-named alias makes
+          the icon appear but tapping closes the app instantly.
+          This pair reproduces Unity's intended pattern.
+          VerifyApk logs a one-line summary per component and fails
+          the build if no enabled MAIN/LAUNCHER component survives
+          merging.
         -->
+        <activity android:name="com.unity3d.player.UnityPlayerActivity"
+                  android:enabled="true"
+                  android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
 
         <!--
           The enabled launcher entry actually used by the drawer.
@@ -79,7 +93,7 @@
           launchable component.  EarthBuildScript.VerifyApk fails the
           build if no enabled MAIN/LAUNCHER component survives merging.
         -->
-        <activity-alias android:name="com.csrgo.earth.LauncherActivity"
+        <activity-alias android:name="com.unity3d.player.UnityPlayerActivity"
                         android:enabled="true"
                         android:exported="true"
                         android:targetActivity="com.unity3d.player.UnityPlayerActivity"

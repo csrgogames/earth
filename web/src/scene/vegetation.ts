@@ -364,6 +364,7 @@ export class VegetationField {
       m.dispose();
     }
     this.spawned = [];
+    this.onSpawnChanged?.();
     this.obstacles = [];
     this.grassCentre = { lat: Number.NaN, lon: Number.NaN };
     if (this.grassMesh) {
@@ -616,6 +617,13 @@ export class VegetationField {
     const dLon = (lon - this.grassCentre.lon) * 111320 * Math.cos((lat * Math.PI) / 180);
     return Math.hypot(dLat, dLon) > 25;
   }
+
+  /**
+   * Subscribe to spawn changes: invoked after every respawn so the shadow
+   * generator can register the fresh meshes (the old meshes are disposed,
+   * and a stale renderList silently killed all shadows — QA round m2d).
+   */
+  onSpawnChanged: (() => void) | null = null;
 
   /** Currently spawned thin-instanced meshes (for shadow registration). */
   getSpawnedMeshes(): Mesh[] {

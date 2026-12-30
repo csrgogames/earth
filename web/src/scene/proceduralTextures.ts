@@ -86,8 +86,8 @@ export function createProceduralTextures(scene: Scene): ProceduralTextures {
   // multiplies vertex colours without tinting them much. Used as diffuse
   // (repeated ~every 6 m) and as bump.
   const ground = noiseCanvas(512, 3101, 5, 8, (v, fine) => {
-    const base = 218 + v * 32;
-    const grain = (fine - 0.5) * 20;
+    const base = 196 + v * 52;
+    const grain = (fine - 0.5) * 30;
     const warm = (v - 0.5) * 10;
     return [
       Math.min(255, base + grain + warm),

@@ -12,6 +12,7 @@
 import {
   Color3,
   Mesh,
+  PBRMaterial,
   Scene,
   StandardMaterial,
   VertexBuffer,
@@ -83,6 +84,8 @@ function classColorAt(sampler: TerrainSampler, lat: number, lon: number): [numbe
 export interface GroundPatch {
   mesh: Mesh;
   water: Mesh;
+  /** Coarse continuation of the same height field out to the sky dome. */
+  skirt: Mesh;
   dispose: () => void;
 }
 
@@ -159,10 +162,18 @@ export function buildGroundPatch(
 
       let col = classColorAt(sampler, lat, lon);
 
-      // Rock on steeps.
-      const rockT = smoothstep(0.45, 1.1, slope);
+      // Fine patchiness (~75 m cells) breaks up colour bands; also breaks
+      // the rock line so cliffs are not smoothstep-uniform.
+      const patchFine = fbm(lon, lat, 4713, 2, 1440, 1440 * 360);
+      // Rock on steeps (earlier onset, noise-broken edge).
+      const rockT = smoothstep(0.38, 0.95, slope * (0.65 + patchFine * 0.7));
       if (rockT > 0) {
-        col = mixRgb(col, ROCK, rockT * 0.9);
+        col = mixRgb(col, ROCK, rockT * 0.92);
+      }
+      // Scree apron just below the rock line.
+      const screeT = smoothstep(0.18, 0.42, slope) * (1 - rockT);
+      if (screeT > 0) {
+        col = mixRgb(col, [0.56, 0.52, 0.46], screeT * 0.35);
       }
       // Altitude rock + snow; polar snowline drops with latitude.
       const snowLine = 3400 - Math.max(0, Math.abs(lat) - 52) * 85;
@@ -170,6 +181,9 @@ export function buildGroundPatch(
       col = mixRgb(col, ROCK, altRock);
       const snowT = smoothstep(snowLine - 500, snowLine + 300, h + slope * -260);
       col = mixRgb(col, SNOW, Math.min(1, snowT) * (1 - rockT * 0.45));
+      // High-altitude desaturation toward bare rock even under the snowline.
+      const altFade = smoothstep(1200, 2600, h) * 0.22;
+      col = mixRgb(col, ROCK, altFade * (1 - Math.min(1, snowT)));
       // Beach strip just above the waterline (not on ice sheets).
       const cls = sampler.classAt(lat, lon);
       if (cls !== LandcoverClass.Ice && Math.abs(lat) < 58) {
@@ -181,9 +195,12 @@ export function buildGroundPatch(
         const depthT = Math.min(1, -h / 60);
         col = mixRgb(col, [0.16, 0.26, 0.24], depthT);
       }
-      // Moisture/patchiness variation (~350 m cells, world-stable).
+      // Moisture/patchiness variation (~400 m cells, world-stable): wider
+      // value range plus a dry/warm hue shift where the moisture field is low.
       const patch = fbm(lon, lat, 4711, 3, 270, 270 * 360);
-      const shade = 0.9 + patch * 0.2;
+      const dry = 1 - patch;
+      col = mixRgb(col, [col[0] * 1.07, col[1] * 0.98, col[2] * 0.8], dry * 0.32);
+      const shade = 0.84 + patch * 0.3 + (patchFine - 0.5) * 0.12;
       const ci = (iz * vertsPerSide + ix) * 4;
       colors[ci] = clamp01(col[0] * shade);
       colors[ci + 1] = clamp01(col[1] * shade);
@@ -220,13 +237,18 @@ export function buildGroundPatch(
   vertexData.uvs = uvs;
   vertexData.indices = indices;
 
-  const material = new StandardMaterial("earth-ground-mat", scene);
-  material.diffuseTexture = textures.groundDetail;
+  // PBR terrain: dielectric rock/soil/grass (metallic 0), rough, with the
+  // procedural micro-detail as albedo multiplied by enriched vertex colours
+  // and as bump. Vertex colours multiply albedo in PBR (verified in QA
+  // round m2); if a future Babylon drops that, colours vanish visibly.
+  const material = new PBRMaterial("earth-ground-mat", scene);
+  material.albedoTexture = textures.groundDetail;
   textures.groundDetail.uScale = (extentHalf * 2) / 12;
   textures.groundDetail.vScale = (extentHalf * 2) / 12;
   material.bumpTexture = textures.groundDetail;
-  material.specularColor = new Color3(0.05, 0.05, 0.05);
-  material.diffuseColor = new Color3(1, 1, 1);
+  material.metallic = 0;
+  material.roughness = 0.94;
+  material.albedoColor = new Color3(1, 1, 1);
 
   const mesh = new Mesh("earth-ground", scene);
   vertexData.applyToMesh(mesh, true);
@@ -261,12 +283,114 @@ export function buildGroundPatch(
   water.freezeWorldMatrix();
   water.position.y = 0;
 
+  // --- distant skirt -------------------------------------------------------
+  // Coarse grid over the SAME height function, dropped 0.3 m under the main
+  // patch near the seam (z-fight avoidance) and rising to flush beyond it.
+  // Out at the dome the denser daytime fog melts its edge: no hard horizon
+  // line (baseline audit D4). Shares the terrain PBR material.
+  const skirtOuter = Math.max(3200, extentHalf * 1.45);
+  const skirtSeg = 44;
+  const skirtVerts = skirtSeg + 1;
+  const skirtStep = (skirtOuter * 2) / skirtSeg;
+  const sPos = new Float32Array(skirtVerts * skirtVerts * 3);
+  const sCol = new Float32Array(skirtVerts * skirtVerts * 4);
+  const sUv = new Float32Array(skirtVerts * skirtVerts * 2);
+  const sH = new Float32Array(skirtVerts * skirtVerts);
+  for (let iz = 0; iz < skirtVerts; iz++) {
+    const north = skirtOuter - iz * skirtStep;
+    for (let ix = 0; ix < skirtVerts; ix++) {
+      const east = -skirtOuter + ix * skirtStep;
+      const geo = frame.localToGeodetic(east, north, 0);
+      let h = sampler.groundHeightAt(geo.latitude, geo.longitude);
+      if (h < 0 && sampler.classAt(geo.latitude, geo.longitude) === LandcoverClass.Ocean) {
+        h = seabedShelfHeight(h);
+      }
+      const edge = Math.max(Math.abs(east), Math.abs(north));
+      // Dropped well under the main patch inside its extent: the skirt's
+      // coarse grid poked through between main vertices where micro-relief
+      // curvature is high (QA round m2 artefacts). Ramp out to flush.
+      const drop = -3.5 * (1 - smoothstep(extentHalf * 0.98, extentHalf * 1.3, edge));
+      const vi = iz * skirtVerts + ix;
+      sH[vi] = h + drop;
+      sPos[vi * 3] = east;
+      sPos[vi * 3 + 1] = h + drop;
+      sPos[vi * 3 + 2] = -north;
+      // World-scaled UVs so the detail texture matches the main patch scale.
+      sUv[vi * 2] = 0.5 + east / (extentHalf * 2);
+      sUv[vi * 2 + 1] = 0.5 + north / (extentHalf * 2);
+    }
+  }
+  for (let iz = 0; iz < skirtVerts; iz++) {
+    const north = skirtOuter - iz * skirtStep;
+    for (let ix = 0; ix < skirtVerts; ix++) {
+      const east = -skirtOuter + ix * skirtStep;
+      const geo = frame.localToGeodetic(east, north, 0);
+      const lat = geo.latitude;
+      const lon = geo.longitude;
+      const vi = iz * skirtVerts + ix;
+      const h = sH[vi] as number;
+      const hx0 = sH[vi - (ix > 0 ? 1 : 0)] as number;
+      const hx1 = sH[vi + (ix < skirtSeg ? 1 : 0)] as number;
+      const hz0 = sH[Math.max(0, iz - 1) * skirtVerts + ix] as number;
+      const hz1 = sH[Math.min(skirtSeg, iz + 1) * skirtVerts + ix] as number;
+      const slope = Math.hypot(
+        (hx1 - hx0) / (2 * skirtStep),
+        (hz1 - hz0) / (2 * skirtStep),
+      );
+      let col = classColorAt(sampler, lat, lon);
+      // Coarse-grid slopes alias micro-relief; damp for colour purposes.
+      const rockT = smoothstep(0.35, 0.9, slope * 0.55);
+      col = mixRgb(col, ROCK, rockT * 0.9);
+      col = mixRgb(col, ROCK, smoothstep(1900, 2900, h) * 0.5);
+      const snowLine = 3400 - Math.max(0, Math.abs(lat) - 52) * 85;
+      const snowT = smoothstep(snowLine - 500, snowLine + 300, h - slope * 260);
+      col = mixRgb(col, SNOW, Math.min(1, snowT) * (1 - rockT * 0.45));
+      if (h < 0) {
+        col = mixRgb(col, [0.16, 0.26, 0.24], Math.min(1, -h / 60));
+      }
+      // Same moisture field as the main patch so the seam does not step.
+      const patchS = fbm(lon, lat, 4711, 3, 270, 270 * 360);
+      const shadeS = 0.84 + patchS * 0.3;
+      col = [col[0] * shadeS, col[1] * shadeS, col[2] * shadeS];
+      const ci = vi * 4;
+      sCol[ci] = clamp01(col[0]);
+      sCol[ci + 1] = clamp01(col[1]);
+      sCol[ci + 2] = clamp01(col[2]);
+      sCol[ci + 3] = 1;
+    }
+  }
+  const sIdx: number[] = [];
+  for (let iz = 0; iz < skirtSeg; iz++) {
+    for (let ix = 0; ix < skirtSeg; ix++) {
+      const a = iz * skirtVerts + ix;
+      const b = a + 1;
+      const c = a + skirtVerts;
+      const d = c + 1;
+      sIdx.push(b, d, c, a, b, c);
+    }
+  }
+  const skirtData = new VertexData();
+  skirtData.positions = sPos;
+  skirtData.normals = computeVertexNormals(sPos, sIdx);
+  skirtData.colors = sCol;
+  skirtData.uvs = sUv;
+  skirtData.indices = sIdx;
+  const skirt = new Mesh("earth-ground-skirt", scene);
+  skirtData.applyToMesh(skirt, true);
+  skirt.material = material;
+  skirt.useVertexColors = true;
+  skirt.receiveShadows = true;
+  skirt.isPickable = false;
+  skirt.freezeWorldMatrix();
+
   return {
     mesh,
     water,
+    skirt,
     dispose: () => {
       mesh.dispose();
       water.dispose();
+      skirt.dispose();
       material.dispose();
       waterMat.dispose();
     },

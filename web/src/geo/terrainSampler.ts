@@ -375,12 +375,19 @@ export function combineHeight(
     shape = fbm(lon, lat, RELIEF_SEED, 4, 6, 6 * 360);
   }
 
-  // Micro-relief (~120 m and ~30 m wavelengths) so the ground is never a
+  // Patch-scale mid relief (~1.2 km wavelength, 90 cells/deg): the macro
+  // shape alone is an ~18 km swell, invisible inside the 2-5 km ground
+  // patch (baseline audit D4). This octave is what reads as local rolling
+  // terrain at walking scale.
+  const mid = fbm(lon, lat, RELIEF_SEED + 31, 4, 90, 90 * 360);
+  shape = shape * 0.66 + mid * 0.34;
+
+  // Micro-relief (~200 m and ~70 m wavelengths) so the ground is never a
   // glassy billiard table even on plains; amplitude follows the macro shape.
   const micro =
     0.65 * valueNoise(lon * 540, lat * 540, RELIEF_SEED + 900, 540 * 360) +
     0.35 * valueNoise(lon * 1620, lat * 1620, RELIEF_SEED + 901, 1620 * 360);
-  const microAmp = 0.45 + amp * 0.004;
+  const microAmp = 0.5 + amp * 0.01;
 
   let relief = shape * amp + (micro - 0.5) * 2 * microAmp;
 

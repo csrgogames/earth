@@ -21,6 +21,7 @@ import {
   Node,
   PointerEventTypes,
   Scene,
+  CascadedShadowGenerator,
   ShadowGenerator,
   Vector3,
 } from "@babylonjs/core";
@@ -478,7 +479,7 @@ class EarthApp {
     const ipc = scene.imageProcessingConfiguration;
     ipc.toneMappingEnabled = true;
     ipc.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
-    ipc.exposure = 1.12;
+    ipc.exposure = 1.02;
     ipc.contrast = 1.04; // multiplier around 0.5; 1.0 = neutral
     this.groundScene = scene;
     this.groundCamera = new FreeCamera("ground-camera", new Vector3(0, 4, 9), scene);
@@ -509,6 +510,11 @@ class EarthApp {
     this.controls.settings = this.settings;
     this.controls.installSettingsPanel();
     this.rebuildShadowGenerator();
+    // Vegetation respawns (player moved across the map) dispose the old
+    // caster meshes; re-register so shadow casting survives indefinitely.
+    if (this.vegetation) {
+      this.vegetation.onSpawnChanged = () => this.registerShadowCasters();
+    }
   }
 
   private rebuildShadowGenerator(): void {
@@ -520,10 +526,19 @@ class EarthApp {
     if (!this.quality.shadows) {
       return;
     }
-    const sg = new ShadowGenerator(this.quality.shadowSize, this.envLighting.sun);
-    sg.useBlurExponentialShadowMap = true;
-    sg.blurKernel = 4;
-    sg.setDarkness(0.55);
+    // Cascaded shadows (QA round m2d): a single ortho box spanning the
+    // vegetation radius destroys texel density, and the fixed-frustum
+    // path empirically produced no shadow map for southern sun azimuths
+    // (pools rendered with a mirrored northern sun but not the correct
+    // southern one). Cascades split the camera frustum instead.
+    const sg = new CascadedShadowGenerator(this.quality.shadowSize, this.envLighting.sun);
+    sg.numCascades = 3;
+    sg.lambda = 0.85;
+    sg.autoCalcDepthBounds = true;
+    // PCF: crisp contact shadows; blur-exponential smeared badly at
+    // terrain scales (QA round m2).
+    sg.usePercentageCloserFiltering = true;
+    sg.setDarkness(0.45);
     sg.bias = -0.0002;
     sg.normalBias = 0.4;
     this.shadowGen = sg;

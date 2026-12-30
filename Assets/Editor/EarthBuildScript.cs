@@ -393,8 +393,62 @@ namespace EARTH.Editor
             string aapt = Path.Combine(toolDirectory, "aapt");
             if (File.Exists(aapt))
             {
-                RunTool(aapt, $"dump badging \"{apkPath}\"");
+                string badging =
+                    RunToolCapturingOutput(aapt, $"dump badging \"{apkPath}\"");
+
+                // An APK without a MAIN/LAUNCHER activity installs fine
+                // but never appears on the home screen or in the app
+                // drawer: Settings shows it with Uninstall only and no
+                // Open button.  That happened with the first device
+                // install, so fail here instead of shipping it again:
+                // aapt prints a "launchable-activity:" line only when a
+                // launcher entry resolves.
+                if (!badging.Contains("launchable-activity:"))
+                {
+                    throw new BuildFailedException(
+                        "EARTH: aapt reports no launchable activity in the APK; " +
+                        "the app would install but not appear in the launcher.");
+                }
+
+                Debug.Log("EARTH: aapt confirmed a launchable activity.");
             }
+            else
+            {
+                Debug.LogWarning(
+                    "EARTH: aapt was not found; the launcher entry could " +
+                    "not be verified.");
+            }
+        }
+
+        /// <summary>Run a tool and return its output; failures are fatal.</summary>
+        private static string RunToolCapturingOutput(string tool, string arguments)
+        {
+            var info = new ProcessStartInfo(tool, arguments)
+            {
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false
+            };
+
+            using Process process = Process.Start(info);
+            if (process == null)
+            {
+                throw new BuildFailedException($"EARTH: could not run {tool}.");
+            }
+
+            string output = process.StandardOutput.ReadToEnd();
+            string error = process.StandardError.ReadToEnd();
+            process.WaitForExit();
+
+            Debug.Log($"EARTH: {Path.GetFileName(tool)} exit={process.ExitCode}");
+            if (process.ExitCode != 0)
+            {
+                throw new BuildFailedException(
+                    $"EARTH: {Path.GetFileName(tool)} failed with exit code " +
+                    $"{process.ExitCode}: {error}".Trim());
+            }
+
+            return output + error;
         }
 
         private static void RunTool(string tool, string arguments)

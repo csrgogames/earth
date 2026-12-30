@@ -2,18 +2,26 @@
 <!--
   EARTH - the Android manifest additions.
 
-  Unity merges this file into the generated manifest.  Only the entries
-  that Unity does not generate itself are declared here: Unity 6 owns
-  the <application> element, the launcher activity and the app icon
-  (@mipmap/app_icon, driven by PlayerSettings), and redeclaring them
-  makes the manifest merger fail on duplicate attributes.
+  Unity merges this file into the generated manifest.  Permissions and
+  the <queries> block are ours because Unity does not generate them.
+
+  The <application> icon and the launcher <activity> are ALSO declared
+  here, explicitly, because the first on-device install (2026-12-30)
+  produced an APK that installed and appeared in Settings > Apps with
+  Uninstall only - no Open button and no launcher/app-drawer entry -
+  i.e. no resolvable MAIN/LAUNCHER activity with a valid icon.  The
+  icon attributes carry tools:replace so the merger uses our
+  @mipmap/ic_launcher resources (Assets/Plugins/Android/res) instead
+  of failing on the duplicate android:icon that Unity's generated
+  launcher manifest declares for @mipmap/app_icon.
 
   REQUEST_INSTALL_PACKAGES is required from Android 8.0 for an application
   to ask the user to install a package.  The user still approves the
   install in Android's own dialog; the permission only allows the request
   to be made.
 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          xmlns:tools="http://schemas.android.com/tools">
 
     <!-- The release feed, the tile endpoint and the update download. -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -42,5 +50,28 @@
             <data android:mimeType="application/vnd.android.package-archive" />
         </intent>
     </queries>
+
+    <application android:enabled="true"
+                 android:icon="@mipmap/ic_launcher"
+                 android:roundIcon="@mipmap/ic_launcher_round"
+                 tools:replace="android:icon,android:roundIcon">
+
+        <!--
+          The launcher entry.  This is what makes the installed app
+          appear on the home screen and in the app drawer; without a
+          MAIN/LAUNCHER intent-filter Android treats the package as
+          having no icon to show anywhere.
+        -->
+        <activity android:name="com.unity3d.player.UnityPlayerActivity"
+                  android:enabled="true"
+                  android:exported="true"
+                  tools:replace="android:enabled,android:exported">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+    </application>
 
 </manifest>

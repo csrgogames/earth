@@ -63,7 +63,20 @@ jobs:
 
       - name: Build debug APK
         working-directory: web/android
-        run: ./gradlew :app:assembleDebug
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          java -version 2>&1 | head -3
+          ls "$ANDROID_SDK_ROOT" 2>&1 | head -5
+          cat local.properties 2>&1 || true
+          set +e
+          ./gradlew :app:assembleDebug --stacktrace 2>&1 | tee /tmp/gradle.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then
+            echo "===== GRADLE FAILURE (last lines as annotations) ====="
+            grep -E "FAILURE|What went wrong|Could not|error:|Execution failed|> " /tmp/gradle.log | tail -25 | while IFS= read -r line; do echo "::error::$line"; done
+            tail -30 /tmp/gradle.log | while IFS= read -r line; do echo "::error::$line"; done
+            exit "$code"
+          fi
 
       - name: Verify APK (package id + size)
         working-directory: web/android

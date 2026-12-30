@@ -45,10 +45,10 @@ jobs:
           VITE_BASE: "/earth/"
         run: npm run build
 
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
+      # NOTE: GitHub Pages must be enabled once by a repo admin:
+      # Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
+      # (configure-pages enablement needs admin rights the workflow token
+      # does not have, so it is deliberately not used here.)
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist

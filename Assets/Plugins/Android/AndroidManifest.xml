@@ -5,15 +5,15 @@
   Unity merges this file into the generated manifest.  Permissions and
   the <queries> block are ours because Unity does not generate them.
 
-  The <application> icon and the launcher <activity> are ALSO declared
-  here, explicitly, because the first on-device install (2026-12-30)
-  produced an APK that installed and appeared in Settings > Apps with
-  Uninstall only - no Open button and no launcher/app-drawer entry -
-  i.e. no resolvable MAIN/LAUNCHER activity with a valid icon.  The
-  icon attributes carry tools:replace so the merger uses our
-  @mipmap/ic_launcher resources (Assets/Plugins/Android/res) instead
-  of failing on the duplicate android:icon that Unity's generated
-  launcher manifest declares for @mipmap/app_icon.
+  The launcher <activity> is ALSO declared here, explicitly, because
+  the first on-device install (2026-12-30) produced an APK that
+  installed and appeared in Settings > Apps with Uninstall only - no
+  Open button and no launcher/app-drawer entry - i.e. no resolvable
+  MAIN/LAUNCHER activity.  The app icon still comes from Unity's
+  generated @mipmap/app_icon (driven by PlayerSettings): shipping
+  our own PNGs under Assets/Plugins/Android/res is OBSOLETE in
+  Unity 6 and the build refuses it, and redeclaring android:icon
+  here collides with the generated launcher manifest.
 
   REQUEST_INSTALL_PACKAGES is required from Android 8.0 for an application
   to ask the user to install a package.  The user still approves the
@@ -51,10 +51,7 @@
         </intent>
     </queries>
 
-    <application android:enabled="true"
-                 android:icon="@mipmap/ic_launcher"
-                 android:roundIcon="@mipmap/ic_launcher_round"
-                 tools:replace="android:icon,android:roundIcon">
+    <application android:enabled="true">
 
         <!--
           The launcher entry.  This is what makes the installed app

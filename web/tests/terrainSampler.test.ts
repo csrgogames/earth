@@ -9,6 +9,7 @@ import {
   LandcoverClass,
   combineHeight,
   type TerrainTileSource,
+  seabedShelfHeight,
 } from "../src/geo/terrainSampler";
 
 function packTile(level: number, x: number, y: number): Uint8Array {
@@ -105,5 +106,21 @@ describe("procedural relief (synthetic, labelled as such)", () => {
   it("depresses inland water below the sea-level plane", () => {
     const h = combineHeight(53, -110, LandcoverClass.InlandWater, 0);
     expect(h).toBeLessThanOrEqual(-1.4);
+  });
+});
+
+
+describe("seabedShelfHeight (visual ocean shelf)", () => {
+  it("passes non-negative heights through unchanged", () => {
+    expect(seabedShelfHeight(0)).toBe(0);
+    expect(seabedShelfHeight(5)).toBe(5);
+  });
+  it("softens deep ocean floors to a bounded shelf", () => {
+    expect(seabedShelfHeight(-4000)).toBeGreaterThan(-13.01);
+    expect(seabedShelfHeight(-4000)).toBeLessThan(-12.9);
+  });
+  it("is monotonic and continuous at the shoreline", () => {
+    expect(seabedShelfHeight(-10)).toBeLessThan(seabedShelfHeight(-2));
+    expect(Math.abs(seabedShelfHeight(-0.01) + 0.01)).toBeLessThan(0.01);
   });
 });

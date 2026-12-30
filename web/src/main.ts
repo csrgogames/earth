@@ -17,6 +17,7 @@ import {
   Engine,
   FreeCamera,
   HemisphericLight,
+  ImageProcessingConfiguration,
   Node,
   PointerEventTypes,
   Scene,
@@ -34,6 +35,7 @@ import {
 import {
   LANDCOVER_NAMES,
   TerrainSampler,
+  seabedShelfHeight,
 } from "./geo/terrainSampler";
 import {
   babylonToLatLon,
@@ -123,6 +125,9 @@ interface EarthDebugHandle {
   getCameraPosition: () => Vector3 | null;
   getGroundHeightAt: (x: number, z: number) => number;
   getGroundScene: () => Scene | null;
+  getControls: () => GroundControls | null;
+  getPlayer: () => Player | null;
+  getTimeControl: () => TimeControl;
   getAnchor: () => { latitude: number; longitude: number } | null;
 }
 
@@ -220,6 +225,15 @@ class EarthApp {
     this.engine.setHardwareScalingLevel(1 / this.quality.pixelRatio);
     this.scene = new Scene(this.engine);
     this.scene.clearColor = new Color4(0.008, 0.016, 0.04, 1);
+    // ACES tonemapping + exposure: the shaded-relief imagery is muted by
+    // design; this keeps the terminator modelling without washing to grey.
+    const globeIpc = this.scene.imageProcessingConfiguration;
+    globeIpc.toneMappingEnabled = true;
+    globeIpc.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
+    globeIpc.exposure = 1.25;
+    // NOTE: Babylon contrast is a multiplier around 0.5 (1.0 = neutral);
+    // 0.04 would crush the whole frame to flat mid-grey (bisected live).
+    globeIpc.contrast = 1.06;
 
     this.camera = new ArcRotateCamera(
       "globe-camera",
@@ -324,6 +338,9 @@ class EarthApp {
       getCameraPosition: () => (this.groundCamera ? this.groundCamera.position.clone() : null),
       getGroundHeightAt: (x, z) => this.groundHeightAtENU(x, z),
       getGroundScene: () => this.groundScene,
+      getControls: () => this.controls,
+      getPlayer: () => this.player,
+      getTimeControl: () => this.timeControl,
       getAnchor: () =>
         this.mode === "ground" || this.mode === "to-ground"
           ? { latitude: this.anchorLat, longitude: this.anchorLon }
@@ -444,8 +461,8 @@ class EarthApp {
     const dir = globeSunDirection(now);
     this.globeSunLight.direction = dir.scale(-1);
     this.globeSunLight.diffuse = state.palette.sunColor;
-    this.globeSunLight.intensity = clamp(state.palette.sunIntensity, 0.1, 1.5) * 0.72;
-    this.globeHemi.intensity = clamp(state.palette.hemiIntensity, 0.34, 0.92);
+    this.globeSunLight.intensity = clamp(state.palette.sunIntensity, 0.1, 1.5) * 0.95;
+    this.globeHemi.intensity = clamp(state.palette.hemiIntensity, 0.5, 1.1);
     this.globeHemi.diffuse = state.palette.hemiSky;
     this.globeHemi.groundColor = state.palette.hemiGround;
   }
@@ -458,6 +475,11 @@ class EarthApp {
     }
     const scene = new Scene(this.engine);
     scene.clearColor = new Color4(0.35, 0.55, 0.8, 1);
+    const ipc = scene.imageProcessingConfiguration;
+    ipc.toneMappingEnabled = true;
+    ipc.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
+    ipc.exposure = 1.12;
+    ipc.contrast = 1.04; // multiplier around 0.5; 1.0 = neutral
     this.groundScene = scene;
     this.groundCamera = new FreeCamera("ground-camera", new Vector3(0, 4, 9), scene);
     this.groundCamera.maxZ = 9000;
@@ -500,8 +522,10 @@ class EarthApp {
     }
     const sg = new ShadowGenerator(this.quality.shadowSize, this.envLighting.sun);
     sg.useBlurExponentialShadowMap = true;
-    sg.blurKernel = 8;
-    sg.setDarkness(0.35);
+    sg.blurKernel = 4;
+    sg.setDarkness(0.55);
+    sg.bias = -0.0002;
+    sg.normalBias = 0.4;
     this.shadowGen = sg;
     this.registerShadowCasters();
   }
@@ -541,7 +565,9 @@ class EarthApp {
     const gh = this.sampler.groundHeightAt(geo.latitude, geo.longitude);
     const bh = this.sampler.baseHeightAt(geo.latitude, geo.longitude);
     const sea = !Number.isNaN(bh) && bh < -0.3;
-    return sea ? Math.max(gh, 0) : gh;
+    // At sea the player wades: feet stay within ~1 m of the surface over
+     // the visual shelf floor, so the figure is always grounded in view.
+    return sea ? Math.max(seabedShelfHeight(gh), -1.05) : gh;
   }
 
   private inWaterAtENU(x: number, z: number): boolean {
@@ -580,7 +606,10 @@ class EarthApp {
     this.anchorLon = lon;
 
     const groundH = this.sampler.groundHeightAt(lat, lon);
-    this.sky?.anchorClouds(new Vector3(0, groundH, 0));
+    // Clouds anchor to the sea-level datum, never the seabed: anchored at
+    // groundH they sat kilometres under water over oceans (the floating
+    // dark smears in the baseline audit, D1).
+    this.sky?.anchorClouds(new Vector3(0, Math.max(groundH, 0), 0));
 
     if (this.player) {
       let pos: Vector3;

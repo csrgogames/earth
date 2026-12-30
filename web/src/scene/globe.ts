@@ -66,6 +66,14 @@ export async function buildGlobeCanvas(
   const total = nx * ny;
   let done = 0;
   const jobs: Promise<void>[] = [];
+  // The Natural Earth shaded-relief pack is deliberately muted; a baked
+  // saturation lift (canvas filter, ignored where unsupported) restores
+  // blue oceans / warm land without touching geography. Appearance only.
+  try {
+    ctx.filter = "saturate(1.32) contrast(1.04)";
+  } catch {
+    // ctx.filter unsupported: stitch unfiltered.
+  }
 
   for (let y = 0; y < ny; y++) {
     for (let x = 0; x < nx; x++) {
@@ -86,6 +94,11 @@ export async function buildGlobeCanvas(
   }
 
   await Promise.all(jobs);
+  try {
+    ctx.filter = "none";
+  } catch {
+    // ignore
+  }
   return canvas;
 }
 
@@ -193,7 +206,7 @@ export function createGlobeMesh(scene: Scene, canvas: HTMLCanvasElement): Mesh {
 
   const material = new StandardMaterial("globe-material", scene);
   material.diffuseTexture = texture;
-  material.specularColor = new Color3(0.03, 0.03, 0.035);
+  material.specularColor = new Color3(0.09, 0.1, 0.11);
   material.backFaceCulling = false;
 
   const mesh = new Mesh("globe", scene);

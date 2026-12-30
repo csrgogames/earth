@@ -54,20 +54,17 @@
     <application android:enabled="true">
 
         <!--
-          The launcher entry.  This is what makes the installed app
-          appear on the home screen and in the app drawer; without a
-          MAIN/LAUNCHER intent-filter Android treats the package as
-          having no icon to show anywhere.
+          NOTE: no explicit <activity> is declared here any more.  The
+          previous explicit declaration (enabled=true with
+          tools:replace) still merged as enabled="false" - Unity's
+          generated activity wins that fight - and tapping the alias
+          entry then closed the app instantly, consistent with
+          launching into the disabled target.  The player activity is
+          therefore left entirely to Unity's generation; only the
+          alias below is ours.  VerifyApk logs a one-line summary per
+          component and fails the build if no enabled MAIN/LAUNCHER
+          component (ideally the activity itself) survives merging.
         -->
-        <activity android:name="com.unity3d.player.UnityPlayerActivity"
-                  android:enabled="true"
-                  android:exported="true"
-                  tools:replace="android:enabled,android:exported">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
 
         <!--
           The enabled launcher entry actually used by the drawer.

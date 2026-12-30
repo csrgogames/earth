@@ -1,8 +1,13 @@
 // EARTH (web) - third-person explorer character + locomotion.
 //
-// A stylised but fully articulated figure (capsule limbs with hip/shoulder
-// pivots, knee/elbow bends) animated procedurally: walk/run limb swing,
-// body bob, forward lean, idle breathing, jump tuck. Physics is simple and
+// M3 rebuild: original stylised-realistic explorer built procedurally
+// (no external model assets — see ASSET_CREDITS.md): tapered jacket torso
+// with collar/shoulders/belt, rolled-sleeve arms with hands, khaki legs
+// with boots, neck/head/ears/nose, hair + cap, and a framed backpack with
+// lid, pocket, bedroll and straps. Fully articulated rig (hip/shoulder
+// pivots, knee/elbow bends) animated procedurally: walk/run limb swing
+// with stride-length-matched phase, body bob, forward lean, idle
+// breathing, jump tuck / fall pose, and a landing dip on touchdown. Physics is simple and
 // robust: gravity, ground clamp from the terrain sampler, slope-step limit
 // (no climbing cliffs), circle push-out from trees/rocks, and wading at
 // sea level when the ground is below the water plane.
@@ -68,7 +73,7 @@ export class Player {
   yaw = 0; // facing, Babylon rotation.y (0 = facing -Z = north)
 
   private readonly hips: TransformNode;
-  private readonly torso: Mesh;
+  private readonly torso: TransformNode;
   private readonly headPivot: TransformNode;
   private readonly armL: TransformNode;
   private readonly armR: TransformNode;
@@ -87,32 +92,44 @@ export class Player {
   private speedSmooth = 0;
   private time = 0;
   private wasInWater = false;
+  private landTimer = 0;
+  private landStrength = 0;
 
   constructor(scene: Scene, textures: ProceduralTextures, spawn: Vector3) {
-    const mat = (name: string, rgb: [number, number, number], cloth = false): StandardMaterial => {
+    const mat = (
+      name: string,
+      rgb: [number, number, number],
+      opts: { cloth?: boolean; specular?: number } = {},
+    ): StandardMaterial => {
       const m = new StandardMaterial(name, scene);
       m.diffuseColor = new Color3(rgb[0], rgb[1], rgb[2]);
-      m.specularColor = new Color3(0.08, 0.08, 0.08);
-      if (cloth) {
+      const sp = opts.specular ?? 0.08;
+      m.specularColor = new Color3(sp, sp, sp);
+      if (opts.cloth) {
         m.bumpTexture = textures.groundDetail;
       }
       return m;
     };
-    const skin = mat("earth-skin", [0.85, 0.62, 0.42]);
-    const shirt = mat("earth-shirt", [0.16, 0.56, 0.52], true);
-    const pants = mat("earth-pants", [0.22, 0.32, 0.45], true);
-    const shoe = mat("earth-shoes", [0.9, 0.88, 0.84]);
-    const capMat = mat("earth-cap", [0.89, 0.34, 0.28], true);
-    const hair = mat("earth-hair", [0.23, 0.16, 0.12]);
+    const skin = mat("earth-skin", [0.85, 0.62, 0.44], { specular: 0.18 });
+    const shirt = mat("earth-shirt", [0.13, 0.46, 0.42], { cloth: true });
+    const shirtDark = mat("earth-shirt-dark", [0.09, 0.33, 0.30], { cloth: true });
+    const pants = mat("earth-pants", [0.45, 0.38, 0.27], { cloth: true });
+    const boots = mat("earth-boots", [0.32, 0.20, 0.12], { specular: 0.28 });
+    const capMat = mat("earth-cap", [0.72, 0.30, 0.20], { cloth: true });
+    const hair = mat("earth-hair", [0.16, 0.11, 0.08], { specular: 0.22 });
+    const pack = mat("earth-pack", [0.38, 0.42, 0.26], { cloth: true });
+    const packDark = mat("earth-pack-dark", [0.27, 0.31, 0.19], { cloth: true });
+    const strap = mat("earth-strap", [0.25, 0.18, 0.12]);
 
     this.root = new TransformNode("earth-player", scene);
     this.position = spawn.clone();
     this.root.position = spawn;
 
-    // Hips group (bobs and leans).
+    // Hips group (bobs, leans, dips on landing). Hip height 0.95 m gives
+    // ~1.83 m overall with the head below.
     this.hips = new TransformNode("earth-player-hips", scene);
     this.hips.parent = this.root;
-    this.hips.position.y = 0.98;
+    this.hips.position.y = 0.95;
 
     const pelvis = MeshBuilder.CreateCapsule(
       "earth-pelvis",
@@ -121,57 +138,185 @@ export class Player {
     );
     pelvis.material = pants;
     pelvis.parent = this.hips;
-    pelvis.position.y = 0.02;
+    pelvis.position.y = 0.03;
     pelvis.rotation.z = Math.PI / 2;
     pelvis.scaling = new Vector3(1, 0.82, 0.9);
 
-    this.torso = MeshBuilder.CreateCapsule(
-      "earth-torso",
-      { radius: 0.175, height: 0.62, tessellation: 14 },
+    const belt = MeshBuilder.CreateCylinder(
+      "earth-belt",
+      { diameterTop: 0.34, diameterBottom: 0.35, height: 0.06, tessellation: 18 },
       scene,
     );
-    this.torso.material = shirt;
-    this.torso.parent = this.hips;
-    this.torso.position.y = 0.42;
+    belt.material = boots;
+    belt.parent = this.hips;
+    belt.position.y = 0.115;
+    belt.scaling = new Vector3(1.02, 1, 0.82);
 
-    // Head.
+    // Torso group: tapered jacket, shoulder bar, collar, backpack, straps.
+    this.torso = new TransformNode("earth-torso-group", scene);
+    this.torso.parent = this.hips;
+
+    const jacketSkirt = MeshBuilder.CreateCylinder(
+      "earth-jacket-skirt",
+      { diameterTop: 0.32, diameterBottom: 0.38, height: 0.20, tessellation: 18 },
+      scene,
+    );
+    jacketSkirt.material = shirt;
+    jacketSkirt.parent = this.torso;
+    jacketSkirt.position.y = 0.22;
+    jacketSkirt.scaling = new Vector3(1.06, 1, 0.78);
+
+    const chest = MeshBuilder.CreateCapsule(
+      "earth-torso",
+      { radius: 0.175, height: 0.52, tessellation: 16 },
+      scene,
+    );
+    chest.material = shirt;
+    chest.parent = this.torso;
+    chest.position.y = 0.42;
+    chest.scaling = new Vector3(1.08, 1, 0.78);
+
+    const shoulderBar = MeshBuilder.CreateCapsule(
+      "earth-shoulders",
+      { radius: 0.082, height: 0.44, tessellation: 12 },
+      scene,
+    );
+    shoulderBar.material = shirt;
+    shoulderBar.parent = this.torso;
+    shoulderBar.position.y = 0.585;
+    shoulderBar.rotation.z = Math.PI / 2;
+    shoulderBar.scaling = new Vector3(1, 1, 0.8);
+
+    const collar = MeshBuilder.CreateCylinder(
+      "earth-collar",
+      { diameterTop: 0.15, diameterBottom: 0.17, height: 0.07, tessellation: 14 },
+      scene,
+    );
+    collar.material = shirtDark;
+    collar.parent = this.torso;
+    collar.position.y = 0.645;
+    collar.scaling = new Vector3(1, 1, 0.85);
+
+    // Backpack (character faces -Z, so the pack sits on +Z).
+    const packGroup = new TransformNode("earth-backpack", scene);
+    packGroup.parent = this.torso;
+    packGroup.position = new Vector3(0, 0.40, 0.215);
+    const packBody = MeshBuilder.CreateBox("earth-pack-body", { width: 0.33, height: 0.44, depth: 0.17 }, scene);
+    packBody.material = pack;
+    packBody.parent = packGroup;
+    const packLid = MeshBuilder.CreateBox("earth-pack-lid", { width: 0.35, height: 0.10, depth: 0.19 }, scene);
+    packLid.material = packDark;
+    packLid.parent = packGroup;
+    packLid.position.y = 0.26;
+    const packPocket = MeshBuilder.CreateBox("earth-pack-pocket", { width: 0.22, height: 0.20, depth: 0.06 }, scene);
+    packPocket.material = packDark;
+    packPocket.parent = packGroup;
+    packPocket.position = new Vector3(0, -0.04, 0.115);
+    const bedroll = MeshBuilder.CreateCylinder(
+      "earth-bedroll",
+      { diameter: 0.11, height: 0.37, tessellation: 12 },
+      scene,
+    );
+    bedroll.material = packDark;
+    bedroll.parent = packGroup;
+    bedroll.position.y = 0.345;
+    bedroll.rotation.z = Math.PI / 2;
+    for (const side of [-1, 1] as const) {
+      const pouch = MeshBuilder.CreateBox(
+        side < 0 ? "earth-pack-pouch-l" : "earth-pack-pouch-r",
+        { width: 0.07, height: 0.16, depth: 0.12 },
+        scene,
+      );
+      pouch.material = packDark;
+      pouch.parent = packGroup;
+      pouch.position = new Vector3(side * 0.20, -0.08, 0);
+    }
+    // Chest straps over the jacket front.
+    for (const side of [-1, 1] as const) {
+      const st = MeshBuilder.CreateBox(
+        side < 0 ? "earth-strap-l" : "earth-strap-r",
+        { width: 0.055, height: 0.32, depth: 0.018 },
+        scene,
+      );
+      st.material = strap;
+      st.parent = this.torso;
+      st.position = new Vector3(side * 0.105, 0.42, -0.14);
+      st.rotation.x = -0.08;
+    }
+
+    // Head: neck, shaped head, nose, ears, hair, cap with brim.
     this.headPivot = new TransformNode("earth-head-pivot", scene);
     this.headPivot.parent = this.hips;
-    this.headPivot.position.y = 0.78;
-    const head = MeshBuilder.CreateSphere("earth-head", { diameter: 0.235, segments: 18 }, scene);
+    this.headPivot.position.y = 0.62;
+    const neck = MeshBuilder.CreateCylinder(
+      "earth-neck",
+      { diameter: 0.095, height: 0.09, tessellation: 12 },
+      scene,
+    );
+    neck.material = skin;
+    neck.parent = this.headPivot;
+    neck.position.y = 0.03;
+    const head = MeshBuilder.CreateSphere("earth-head", { diameter: 0.235, segments: 20 }, scene);
     head.material = skin;
     head.parent = this.headPivot;
-    head.position.y = 0.1;
-    const hairCap = MeshBuilder.CreateSphere("earth-hair", { diameter: 0.245, segments: 18 }, scene);
+    head.position.y = 0.145;
+    head.scaling = new Vector3(0.92, 1.12, 0.98);
+    const nose = MeshBuilder.CreateBox("earth-nose", { width: 0.032, height: 0.05, depth: 0.035 }, scene);
+    nose.material = skin;
+    nose.parent = this.headPivot;
+    nose.position = new Vector3(0, 0.115, -0.108);
+    nose.rotation.x = 0.2;
+    for (const side of [-1, 1] as const) {
+      const ear = MeshBuilder.CreateSphere(
+        side < 0 ? "earth-ear-l" : "earth-ear-r",
+        { diameter: 0.045, segments: 10 },
+        scene,
+      );
+      ear.material = skin;
+      ear.parent = this.headPivot;
+      ear.position = new Vector3(side * 0.104, 0.13, 0);
+      ear.scaling = new Vector3(0.5, 1, 0.7);
+    }
+    const hairCap = MeshBuilder.CreateSphere("earth-hair", { diameter: 0.252, segments: 20 }, scene);
     hairCap.material = hair;
     hairCap.parent = this.headPivot;
-    hairCap.position = new Vector3(0, 0.13, 0.018);
-    hairCap.scaling = new Vector3(1, 0.82, 1);
-    const cap = MeshBuilder.CreateSphere("earth-cap", { diameter: 0.26, segments: 18 }, scene);
+    hairCap.position = new Vector3(0, 0.185, 0.028);
+    hairCap.scaling = new Vector3(1.0, 0.98, 1.0);
+    const cap = MeshBuilder.CreateCylinder(
+      "earth-cap",
+      { diameterTop: 0.20, diameterBottom: 0.245, height: 0.085, tessellation: 18 },
+      scene,
+    );
     cap.material = capMat;
     cap.parent = this.headPivot;
-    cap.position = new Vector3(0, 0.16, 0.01);
-    cap.scaling = new Vector3(1, 0.55, 1);
-    const brim = MeshBuilder.CreateDisc("earth-cap-brim", { radius: 0.11, tessellation: 18 }, scene);
+    cap.position.y = 0.25;
+    const brim = MeshBuilder.CreateDisc("earth-cap-brim", { radius: 0.115, tessellation: 18 }, scene);
     brim.material = capMat;
     brim.parent = this.headPivot;
-    brim.position = new Vector3(0, 0.185, -0.16);
-    brim.rotation.x = Math.PI / 2 - 0.18;
+    brim.position = new Vector3(0, 0.215, -0.155);
+    brim.rotation.x = Math.PI / 2 - 0.15;
+    brim.scaling = new Vector3(1.25, 1, 1);
 
-    // Arms: shoulder pivot -> upper arm -> elbow pivot -> forearm (+hand).
+    // Arms: shoulder pivot -> sleeved upper arm -> elbow pivot ->
+    // rolled sleeve + skin forearm + hand.
     const mkArm = (side: 1 | -1, name: string): [TransformNode, TransformNode] => {
-      const shoulder = limb(scene, `${name}-upper`, this.hips, new Vector3(side * 0.235, 0.62, 0), 0.055, 0.34, shirt);
+      const shoulder = limb(scene, `${name}-upper`, this.hips, new Vector3(side * 0.24, 0.57, 0), 0.056, 0.34, shirt);
       const elbow = new TransformNode(`${name}-elbow`, scene);
       elbow.parent = shoulder;
-      elbow.position.y = -0.32;
-      const fore = MeshBuilder.CreateCapsule(`${name}-fore`, { radius: 0.045, height: 0.3, tessellation: 10 }, scene);
-      fore.material = skin;
-      fore.parent = elbow;
-      fore.position.y = -0.14;
-      const hand = MeshBuilder.CreateSphere(`${name}-hand`, { diameter: 0.085, segments: 10 }, scene);
+      elbow.position.y = -0.30;
+      const sleeve = MeshBuilder.CreateCapsule(`${name}-sleeve`, { radius: 0.048, height: 0.20, tessellation: 10 }, scene);
+      sleeve.material = shirt;
+      sleeve.parent = elbow;
+      sleeve.position.y = -0.09;
+      const foreSkin = MeshBuilder.CreateCapsule(`${name}-fore`, { radius: 0.040, height: 0.17, tessellation: 10 }, scene);
+      foreSkin.material = skin;
+      foreSkin.parent = elbow;
+      foreSkin.position.y = -0.235;
+      const hand = MeshBuilder.CreateBox(`${name}-hand`, { width: 0.05, height: 0.095, depth: 0.03 }, scene);
       hand.material = skin;
       hand.parent = elbow;
-      hand.position.y = -0.3;
+      hand.position.y = -0.355;
+      hand.rotation.x = 0.15;
       return [shoulder, elbow];
     };
     const [aL, eL] = mkArm(-1, "arm-l");
@@ -181,20 +326,33 @@ export class Player {
     this.foreL = eL;
     this.foreR = eR;
 
-    // Legs: hip pivot -> thigh -> knee pivot -> shin (+shoe).
+    // Legs: hip pivot -> thigh -> knee pivot -> shin + boot (shaft/foot/toe).
     const mkLeg = (side: 1 | -1, name: string): [TransformNode, TransformNode] => {
-      const hip = limb(scene, `${name}-thigh`, this.hips, new Vector3(side * 0.105, -0.02, 0), 0.07, 0.46, pants);
+      const hip = limb(scene, `${name}-thigh`, this.hips, new Vector3(side * 0.105, -0.02, 0), 0.072, 0.46, pants);
       const knee = new TransformNode(`${name}-knee`, scene);
       knee.parent = hip;
       knee.position.y = -0.44;
-      const shin = MeshBuilder.CreateCapsule(`${name}-shin`, { radius: 0.052, height: 0.42, tessellation: 10 }, scene);
+      const shin = MeshBuilder.CreateCapsule(`${name}-shin`, { radius: 0.055, height: 0.40, tessellation: 10 }, scene);
       shin.material = pants;
       shin.parent = knee;
-      shin.position.y = -0.2;
-      const shoeMesh = MeshBuilder.CreateBox(`${name}-shoe`, { width: 0.09, height: 0.06, depth: 0.24 }, scene);
-      shoeMesh.material = shoe;
-      shoeMesh.parent = knee;
-      shoeMesh.position = new Vector3(0, -0.44, -0.045);
+      shin.position.y = -0.19;
+      const bootShaft = MeshBuilder.CreateCylinder(
+        `${name}-boot-shaft`,
+        { diameterTop: 0.125, diameterBottom: 0.14, height: 0.13, tessellation: 12 },
+        scene,
+      );
+      bootShaft.material = boots;
+      bootShaft.parent = knee;
+      bootShaft.position.y = -0.38;
+      const foot = MeshBuilder.CreateBox(`${name}-boot-foot`, { width: 0.095, height: 0.07, depth: 0.25 }, scene);
+      foot.material = boots;
+      foot.parent = knee;
+      foot.position = new Vector3(0, -0.455, -0.045);
+      const toe = MeshBuilder.CreateSphere(`${name}-boot-toe`, { diameter: 0.09, segments: 12 }, scene);
+      toe.material = boots;
+      toe.parent = knee;
+      toe.position = new Vector3(0, -0.462, -0.16);
+      toe.scaling = new Vector3(1.0, 0.55, 1.1);
       return [hip, knee];
     };
     const [lL, kL] = mkLeg(-1, "leg-l");
@@ -289,6 +447,11 @@ export class Player {
     this.position.y += this.velY * step;
     const groundHere = groundHeightAt(this.position.x, this.position.z);
     if (this.position.y <= groundHere) {
+      if (!this.grounded && this.velY < -0.5) {
+        // Touchdown: brief landing dip, scaled by impact speed.
+        this.landTimer = 0.22;
+        this.landStrength = clamp(-this.velY / 13, 0.25, 1);
+      }
       this.position.y = groundHere;
       this.velY = 0;
       this.grounded = true;
@@ -329,7 +492,8 @@ export class Player {
     const airborne = !this.grounded;
 
     // Stride phase advances with distance travelled.
-    this.phase += dt * (2.2 + this.speedSmooth * 1.55) * (airborne ? 0.25 : 1);
+    const strideLen = 0.85 + runFactor * 1.15;
+    this.phase += (dt * Math.PI * this.speedSmooth) / strideLen * (airborne ? 0.25 : 1);
     const ph = this.phase;
     const swing = Math.sin(ph);
     const swingOpp = Math.sin(ph + Math.PI);
@@ -338,17 +502,19 @@ export class Player {
     const armAmp = airborne ? 0.25 : 0.24 + runFactor * 0.42;
 
     if (airborne) {
-      // Jump tuck.
-      this.legL.rotation.x = 0.55;
-      this.legR.rotation.x = -0.25;
-      this.shinL.rotation.x = -0.95;
-      this.shinR.rotation.x = -0.35;
-      this.armL.rotation.x = -0.7;
-      this.armR.rotation.x = 0.5;
-      this.armL.rotation.z = 0.35;
-      this.armR.rotation.z = -0.35;
-      this.foreL.rotation.x = -0.5;
-      this.foreR.rotation.x = -0.4;
+      // Rise: jump tuck. Fall: limbs trail, arms spread for balance.
+      const falling = clamp((-this.velY - 1) / 6, 0, 1);
+      const lerp = (a: number, b: number) => a + (b - a) * falling;
+      this.legL.rotation.x = lerp(0.55, -0.2);
+      this.legR.rotation.x = lerp(-0.25, 0.3);
+      this.shinL.rotation.x = lerp(-0.95, -0.25);
+      this.shinR.rotation.x = lerp(-0.35, -0.55);
+      this.armL.rotation.x = lerp(-0.7, -0.35);
+      this.armR.rotation.x = lerp(0.5, 0.35);
+      this.armL.rotation.z = lerp(0.35, 0.95);
+      this.armR.rotation.z = lerp(-0.35, -0.95);
+      this.foreL.rotation.x = lerp(-0.5, -0.25);
+      this.foreR.rotation.x = lerp(-0.4, -0.25);
     } else if (moveFactor > 0.04) {
       this.legL.rotation.x = swing * legAmp;
       this.legR.rotation.x = swingOpp * legAmp;
@@ -378,8 +544,15 @@ export class Player {
 
     // Hips bob + forward lean with speed; slight sway.
     const bob = airborne ? 0 : Math.abs(Math.cos(ph)) * 0.045 * moveFactor + Math.sin(this.time * 1.7) * 0.008 * (1 - moveFactor);
-    this.hips.position.y = 0.98 + bob + (inWater ? Math.sin(this.time * 2.2) * 0.03 : 0);
-    this.hips.rotation.x = clamp(moveFactor * 0.1 + runFactor * 0.12, 0, 0.26) * (airborne ? 0.4 : 1);
+    let landDip = 0;
+    if (this.landTimer > 0) {
+      this.landTimer = Math.max(0, this.landTimer - dt);
+      const k = this.landTimer / 0.22;
+      landDip = Math.sin((1 - k) * Math.PI) * 0.09 * this.landStrength;
+    }
+    this.hips.position.y = 0.95 + bob - landDip + (inWater ? Math.sin(this.time * 2.2) * 0.03 : 0);
+    this.hips.rotation.x =
+      clamp(moveFactor * 0.1 + runFactor * 0.12, 0, 0.26) * (airborne ? 0.4 : 1) + landDip * 1.4;
     this.hips.rotation.z = airborne ? 0 : Math.sin(ph) * 0.045 * moveFactor;
     this.hips.rotation.y = airborne ? 0 : Math.sin(ph) * 0.06 * moveFactor;
 

@@ -828,7 +828,9 @@ namespace EARTH.Editor
         {
             try
             {
-                using var archive = ZipArchive.OpenRead(apkPath);
+                using var fileStream = File.OpenRead(apkPath);
+                using var archive =
+                    new ZipArchive(fileStream, ZipArchiveMode.Read);
                 foreach (ZipArchiveEntry entry in archive.Entries)
                 {
                     if (!entry.FullName.StartsWith("lib/") ||

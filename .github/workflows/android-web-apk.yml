@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       # Explicit SDK install (the setup-android action failed on this repo;
       # pinned cmdline-tools + platform/build-tools 35 is deterministic).

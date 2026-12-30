@@ -87,6 +87,11 @@ namespace EARTH.Editor
             ConfigurePlayerSettings(versionName, versionCode);
             ConfigureSigning();
 
+            // The playable scene is generated from code and is not
+            // committed; make sure it exists before BuildPlayer looks
+            // for it by path.
+            EarthSceneBuilder.EnsureMainScene();
+
             try
             {
                 var options = new BuildPlayerOptions

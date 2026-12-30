@@ -43,6 +43,13 @@ async function descend(page, lat, lon) {
   await page.waitForTimeout(2600);
 }
 
+
+async function clickTime(page, kind) {
+  // Evaluate-click: Playwright's actionability waits time out on this
+  // software-rendered sandbox (page busy at ~1 fps); DOM click is enough.
+  await page.evaluate((k) => document.querySelector(`[data-time="${k}"]`)?.click(), kind);
+}
+
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 page.on("pageerror", (e) => console.log("PAGE-ERR:", String(e).slice(0, 200)));
 await page.goto("http://127.0.0.1:4173/earth/");
@@ -60,7 +67,7 @@ await shot(page, "globe-close");
 // Reset globe view, then ground scenes (local noon for day shots).
 await page.evaluate(() => { const c = window.__earth.camera; c.alpha = 0; c.beta = 1.22; c.radius = 235; c.setTarget(c.position.clone().multiplyByFloats(0, 0, 0)); });
 await descend(page, 17.385, 78.487);
-await page.click('[data-time="noon"]');
+await clickTime(page, "noon");
 await page.waitForTimeout(2200);
 await shot(page, "hyderabad-noon");
 
@@ -81,7 +88,7 @@ await shot(page, "character-run");
 await page.keyboard.up("KeyW");
 
 // Night (local midnight jump).
-await page.click('[data-time="midnight"]');
+await clickTime(page, "midnight");
 await page.waitForTimeout(2200);
 await shot(page, "hyderabad-night");
 
@@ -93,7 +100,7 @@ for (const [name, lat, lon] of [
 ]) {
   if (!want(name)) continue;
   await descend(page, lat, lon);
-  await page.click('[data-time="noon"]');
+  await clickTime(page, "noon");
   await page.waitForTimeout(2200);
   await shot(page, name);
 }
@@ -111,7 +118,7 @@ for (const [name, w, h] of [["mobile-portrait", 390, 844], ["mobile-landscape", 
   await mp.goto("http://127.0.0.1:4173/earth/");
   await mp.waitForFunction(() => window.__earth?.ready === true, null, { timeout: 90000 });
   await descend(mp, 17.385, 78.487);
-  await mp.click('[data-time="noon"]');
+  await clickTime(mp, "noon");
   await mp.waitForTimeout(1200);
   const f = fps(mp);
   await mp.screenshot({ path: `${OUT}/${TAG}-${name}.jpg`, type: "jpeg", quality: 82 });

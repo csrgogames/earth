@@ -56,10 +56,10 @@ const STOPS: PaletteStop[] = [
   { alt: -9, zenith: [0.02, 0.035, 0.09], horizon: [0.09, 0.11, 0.2], sun: [0.5, 0.42, 0.5], sunI: 0, hemiSky: [0.21, 0.27, 0.45], hemiGround: [0.09, 0.095, 0.12], hemiI: 2.2, fogD: 0.00018, stars: 0.85 },
   { alt: -4, zenith: [0.03, 0.06, 0.16], horizon: [0.36, 0.18, 0.2], sun: [0.9, 0.45, 0.3], sunI: 0.02, hemiSky: [0.16, 0.2, 0.34], hemiGround: [0.07, 0.06, 0.06], hemiI: 1.9, fogD: 0.00022, stars: 0.4 },
   { alt: -1, zenith: [0.08, 0.16, 0.36], horizon: [0.98, 0.5, 0.28], sun: [1.0, 0.55, 0.3], sunI: 0.35, hemiSky: [0.24, 0.3, 0.46], hemiGround: [0.1, 0.085, 0.075], hemiI: 1.6, fogD: 0.00026, stars: 0.08 },
-  { alt: 1.5, zenith: [0.16, 0.3, 0.58], horizon: [1.0, 0.72, 0.45], sun: [1.0, 0.68, 0.42], sunI: 0.9, hemiSky: [0.34, 0.44, 0.62], hemiGround: [0.14, 0.12, 0.1], hemiI: 0.95, fogD: 0.00024, stars: 0 },
-  { alt: 6, zenith: [0.25, 0.45, 0.78], horizon: [0.82, 0.85, 0.92], sun: [1.0, 0.82, 0.6], sunI: 1.5, hemiSky: [0.45, 0.58, 0.78], hemiGround: [0.18, 0.16, 0.13], hemiI: 0.85, fogD: 0.0002, stars: 0 },
-  { alt: 15, zenith: [0.2, 0.42, 0.8], horizon: [0.72, 0.82, 0.95], sun: [1.0, 0.92, 0.78], sunI: 1.9, hemiSky: [0.5, 0.64, 0.84], hemiGround: [0.2, 0.19, 0.15], hemiI: 0.72, fogD: 0.00017, stars: 0 },
-  { alt: 40, zenith: [0.15, 0.38, 0.82], horizon: [0.65, 0.8, 0.96], sun: [1.0, 0.97, 0.9], sunI: 2.1, hemiSky: [0.52, 0.66, 0.86], hemiGround: [0.21, 0.2, 0.16], hemiI: 0.75, fogD: 0.00015, stars: 0 },
+  { alt: 1.5, zenith: [0.16, 0.3, 0.58], horizon: [1.0, 0.72, 0.45], sun: [1.0, 0.68, 0.42], sunI: 0.9, hemiSky: [0.34, 0.44, 0.62], hemiGround: [0.14, 0.12, 0.1], hemiI: 0.95, fogD: 0.0003, stars: 0 },
+  { alt: 6, zenith: [0.25, 0.45, 0.78], horizon: [0.82, 0.85, 0.92], sun: [1.0, 0.82, 0.6], sunI: 1.5, hemiSky: [0.45, 0.58, 0.78], hemiGround: [0.18, 0.16, 0.13], hemiI: 0.85, fogD: 0.00026, stars: 0 },
+  { alt: 15, zenith: [0.2, 0.42, 0.8], horizon: [0.72, 0.82, 0.95], sun: [1.0, 0.92, 0.78], sunI: 1.9, hemiSky: [0.5, 0.64, 0.84], hemiGround: [0.2, 0.19, 0.15], hemiI: 0.72, fogD: 0.00022, stars: 0 },
+  { alt: 40, zenith: [0.15, 0.38, 0.82], horizon: [0.65, 0.8, 0.96], sun: [1.0, 0.97, 0.9], sunI: 2.1, hemiSky: [0.52, 0.66, 0.86], hemiGround: [0.21, 0.2, 0.16], hemiI: 0.75, fogD: 0.0002, stars: 0 },
 ];
 
 function mix3(a: [number, number, number], b: [number, number, number], t: number): Color3 {
@@ -149,7 +149,9 @@ export function approximateMoonPosition(
   const illumination = (1 - Math.cos((2 * Math.PI * age) / 29.53058867)) / 2;
   return {
     altitudeDegrees: (alt * 180) / Math.PI,
-    azimuthDegrees: mod((az * 180) / Math.PI + 180, 360),
+    // atan2 form above already yields from-north azimuth (verified against
+    // moonrise/transit cases); an earlier +180 flipped it east<->west.
+    azimuthDegrees: mod((az * 180) / Math.PI, 360),
     illumination,
   };
 }
@@ -221,6 +223,21 @@ export class TimeControl {
   }
 }
 
+/**
+ * Convert solarPosition().azimuthDegrees (shared Unity/golden convention,
+ * NOT from-north — see geodesy.ts) to the standard from-north azimuth.
+ * The ported formula computes acos(-cos(A_true)) with an afternoon flip,
+ * so: cos(A_true) = -cos(A_ported), reflected back when hourAngle > 0.
+ * Verified against known cases in tests (equinox noon lat 40 -> 180,
+ * equinox 15:00 -> ~237). Without this the ground sun/shadows sat mirrored
+ * (e.g. noon shadows falling south) — QA round m2.
+ */
+export function azimuthFromNorth(azimuthDegrees: number, hourAngleDegrees: number): number {
+  const cosTrue = -Math.cos((azimuthDegrees * Math.PI) / 180);
+  const base = (Math.acos(Math.min(1, Math.max(-1, cosTrue))) * 180) / Math.PI;
+  return hourAngleDegrees > 0 ? 360 - base : base;
+}
+
 /** Live environment state for one simulation instant at one location. */
 export interface EnvironmentState {
   date: Date;
@@ -239,8 +256,14 @@ export function environmentAt(date: Date, latDeg: number, lonDeg: number): Envir
   return {
     date,
     sunAltitude: sun.altitudeDegrees,
-    sunAzimuth: sun.azimuthDegrees,
-    sunDirection: sunDirectionBabylon(sun.altitudeDegrees, sun.azimuthDegrees),
+    sunAzimuth: azimuthFromNorth(sun.azimuthDegrees, sun.hourAngleDegrees),
+    // NOTE: sunDirectionBabylon takes the FROM-NORTH azimuth. Passing the
+    // raw geodesy-convention azimuth here N-S-mirrors the sun (noon shadows
+    // fell south; QA round m2d readback az=0.8 deg at Hyderabad noon).
+    sunDirection: sunDirectionBabylon(
+      sun.altitudeDegrees,
+      azimuthFromNorth(sun.azimuthDegrees, sun.hourAngleDegrees),
+    ),
     moon,
     moonDirection: sunDirectionBabylon(moon.altitudeDegrees, moon.azimuthDegrees),
     palette: skyPalette(sun.altitudeDegrees),
@@ -274,6 +297,13 @@ export class EnvironmentLighting {
   constructor(scene: Scene) {
     this.hemi = new HemisphericLight("env-hemi", new Vector3(0, 1, 0), scene);
     this.sun = new DirectionalLight("env-sun", new Vector3(-0.5, -1, -0.3), scene);
+    // Shadows use a CascadedShadowGenerator (see main.ts): a single fixed
+    // ortho box either spans the whole spawn radius (~940 m here, making
+    // character shadows sub-texel) or, via shadowFrustumSize, empirically
+    // produced no shadow map for southern sun azimuths (QA round m2d —
+    // pools appeared with a mirrored northern sun only). Cascades split
+    // the camera frustum, giving density near the player. Keep the light's
+    // own fixed frustum disabled so the cascades own it.
     this.sun.specular = new Color3(0.25, 0.25, 0.25);
     // Dim fill from the moon so nights are readable but still night.
     this.moonLight = new DirectionalLight("env-moon", new Vector3(0.3, -1, 0.4), scene);
@@ -290,10 +320,9 @@ export class EnvironmentLighting {
     const dist = 260;
     this.sun.position = focus.add(state.sunDirection.scale(dist));
     this.sun.setDirectionToTarget(focus);
-    this.sun.orthoLeft = -110;
-    this.sun.orthoRight = 110;
-    this.sun.orthoTop = 110;
-    this.sun.orthoBottom = -110;
+    // CascadedShadowGenerator owns the shadow frusta (see constructor);
+    // keep the directional fixed-frustum path disabled.
+    this.sun.shadowFrustumSize = 0;
 
     const moonUp = clamp(state.moon.altitudeDegrees / 8, 0, 1);
     this.moonLight.intensity = 1.35 * moonUp * (0.3 + 0.7 * state.moon.illumination) * (1 - sunUp);

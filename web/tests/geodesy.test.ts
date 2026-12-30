@@ -19,6 +19,7 @@ import {
   solarPosition,
   wrapLongitude,
 } from "../src/geo/geodesy";
+import { azimuthFromNorth, environmentAt } from "../src/scene/environment";
 
 interface GoldenLocation {
   name: string;
@@ -223,5 +224,59 @@ describe("longitude wrapping and edge cases", () => {
     const frame = new LocalTangentFrame(0, 180, 0);
     const east = frame.localToGeodetic(1000, 0, 0);
     expectAngleClose(east.longitude, -179.99102, 1e-4, "east of antimeridian wraps west");
+  });
+});
+
+
+describe("azimuthFromNorth (geodesy convention conversion)", () => {
+  const cases: Array<{ label: string; date: Date; lat: number; lon: number; azMin: number; azMax: number }> = [
+    // Northern summer solstice, solar noon at lat 40: sun due south.
+    { label: "solstice noon lat40", date: new Date(Date.UTC(2026, 5, 21, 12, 0, 0)), lat: 40, lon: 0, azMin: 174, azMax: 186 },
+    // Equinox afternoon 15:00 UTC at lat 40 lon 0: sun WSW (~237 deg).
+    { label: "equinox 15:00 lat40", date: new Date(Date.UTC(2026, 2, 20, 15, 0, 0)), lat: 40, lon: 0, azMin: 228, azMax: 246 },
+    // Equinox morning 09:00 UTC at lat 40 lon 0: sun ESE/SE (~115 deg).
+    { label: "equinox 09:00 lat40", date: new Date(Date.UTC(2026, 2, 20, 9, 0, 0)), lat: 40, lon: 0, azMin: 104, azMax: 128 },
+  ];
+  for (const c of cases) {
+    it(c.label, () => {
+      const julian = julianDayFromDate(c.date);
+      const sun = solarPosition(julian, c.lat, c.lon);
+      const az = azimuthFromNorth(sun.azimuthDegrees, sun.hourAngleDegrees);
+      expect(az).toBeGreaterThanOrEqual(c.azMin);
+      expect(az).toBeLessThanOrEqual(c.azMax);
+    });
+  }
+});
+
+
+describe("environmentAt sunDirection (Babylon ENU vector)", () => {
+  // Recompute alt/az from the scene vector (x=east, y=up, z=-north) and
+  // check against known solar geometry. This locks the convention that
+  // QA round m2d found flipped: noon sun must sit due SOUTH (az ~180),
+  // so shadows fall north.
+  const azAltFromVector = (date: Date, lat: number, lon: number) => {
+    const st = environmentAt(date, lat, lon);
+    const v = st.sunDirection;
+    const alt = (Math.asin(v.y) * 180) / Math.PI;
+    let az = (Math.atan2(v.x, -v.z) * 180) / Math.PI;
+    if (az < 0) az += 360;
+    return { alt, az, stateAz: st.sunAzimuth };
+  };
+  it("summer solstice noon lat 40: sun due south, alt ~73", () => {
+    const { alt, az } = azAltFromVector(new Date(Date.UTC(2026, 5, 21, 12, 0, 0)), 40, 0);
+    expect(az).toBeGreaterThanOrEqual(174);
+    expect(az).toBeLessThanOrEqual(186);
+    expect(alt).toBeGreaterThanOrEqual(70);
+    expect(alt).toBeLessThanOrEqual(77);
+  });
+  it("equinox 09:00 lat 40: sun ESE/SE", () => {
+    const { az } = azAltFromVector(new Date(Date.UTC(2026, 2, 20, 9, 0, 0)), 40, 0);
+    expect(az).toBeGreaterThanOrEqual(104);
+    expect(az).toBeLessThanOrEqual(128);
+  });
+  it("equinox 15:00 lat 40: sun WSW", () => {
+    const { az } = azAltFromVector(new Date(Date.UTC(2026, 2, 20, 15, 0, 0)), 40, 0);
+    expect(az).toBeGreaterThanOrEqual(228);
+    expect(az).toBeLessThanOrEqual(246);
   });
 });

@@ -118,8 +118,14 @@ export class SkyRig {
     for (let m = 0; m < 3; m++) {
       const mat = new StandardMaterial(`earth-cloud-mat-${m}`, scene);
       mat.disableLighting = true;
+      // Colour via the EMISSIVE path, alpha via diffuse. Bisected live in
+      // QA round m2: the unlit diffuse path renders ~5x darker than the
+      // emissive path for the same texture/diffuseColor in this Babylon
+      // version (dome + sun billboards already use emissive, correctly).
       mat.diffuseTexture = textures.cloudPuff;
-      mat.diffuseColor = new Color3(1, 1, 1);
+      mat.diffuseColor = Color3.Black();
+      mat.emissiveTexture = textures.cloudPuff;
+      mat.emissiveColor = new Color3(1, 1, 1);
       mat.specularColor = Color3.Black();
       mat.disableDepthWrite = true;
       mat.alphaMode = Engine.ALPHA_COMBINE;
@@ -219,10 +225,7 @@ export class SkyRig {
     this.cloudGroup.metadata.tint = tint;
     for (const mesh of this.cloudMeshes) {
       const mat = mesh.material as StandardMaterial;
-      // Mild over-brightening compensates the premultiplied-alpha upload
-      // (see proceduralTextures cloud note) without blowing out the sky.
-      mat.diffuseColor = tint.clone().scale(1.3);
-      mat.emissiveColor = tint.clone().scale(0.22);
+      mat.emissiveColor = tint.clone().scale(1.25);
     }
   }
 
@@ -249,7 +252,7 @@ export class SkyRig {
     const grad = ctx.createLinearGradient(0, 0, 0, h);
     const zen = p.zenith;
     const hor = p.horizon;
-    const below = hor.scale(0.55);
+    const below = hor.scale(0.78); // close to fogged distant terrain: no hard seam
     grad.addColorStop(0, css(zen));
     grad.addColorStop(0.4, css(zen.clone().add(hor).scale(0.5)));
     grad.addColorStop(0.52, css(hor));

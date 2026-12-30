@@ -427,6 +427,12 @@ export function solarPosition(julian: number, latDeg: number, lonDeg: number): S
   const altitude = 90.0 - zenith * RAD_TO_DEG;
 
   const sinZenith = Math.sin(zenith);
+  // NOTE: the azimuth computed here uses the shared Unity/golden-vector
+  // convention (cosAz numerator sign as ported from the C# reference), which
+  // is NOT the standard from-north azimuth. Consumers needing a true
+  // from-north azimuth must convert — see azimuthFromNorth() in
+  // scene/environment.ts. Do not "fix" this formula without regenerating
+  // GeospatialGoldenVectors.json and updating the Unity code together.
   let azimuth: number;
   if (Math.abs(sinZenith) < 1e-9) {
     azimuth = 180.0;

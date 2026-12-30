@@ -170,6 +170,8 @@ namespace EARTH.Editor
             PlayerSettings.bundleVersion = versionName;
             PlayerSettings.Android.bundleVersionCode = versionCode;
 
+            ConfigureIcons();
+
             PlayerSettings.SetScriptingBackend(
                 UnityEditor.Build.NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetIl2CppCompilerConfiguration(
@@ -203,6 +205,46 @@ namespace EARTH.Editor
             // The updater downloads an APK into app-private storage and hands
             // it to the installer, which needs the package-archive intent.
             PlayerSettings.Android.androidTVCompatibility = false;
+        }
+
+        /// <summary>
+        /// Apply the committed app icon so the installed application shows
+        /// EARTH's globe on the launcher instead of the editor's default
+        /// icon.  The number of icon slots differs between Unity versions,
+        /// so it is read back and filled with the same texture rather than
+        /// hard-coded.  A failure here is not fatal: the build continues
+        /// with the default icon and the problem is logged.
+        /// </summary>
+        private static void ConfigureIcons()
+        {
+            Texture2D icon = AssetDatabase.LoadAssetAtPath<Texture2D>(
+                "Assets/Icons/EARTH-AppIcon.png");
+            if (icon == null)
+            {
+                Debug.LogWarning(
+                    "EARTH: Assets/Icons/EARTH-AppIcon.png was not found; " +
+                    "the APK will use the default editor icon.");
+                return;
+            }
+
+            try
+            {
+                Texture2D[] current =
+                    PlayerSettings.GetIconsForTargetGroup(BuildTargetGroup.Android);
+                int count = current != null && current.Length > 0 ? current.Length : 1;
+                Texture2D[] icons = new Texture2D[count];
+                for (int i = 0; i < icons.Length; i++)
+                {
+                    icons[i] = icon;
+                }
+
+                PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Android, icons);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning(
+                    $"EARTH: could not apply the application icon: {exception.Message}");
+            }
         }
 
         /// <summary>

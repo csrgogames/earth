@@ -45,7 +45,7 @@ These claims are backed by output that was produced in this repository.
 |---|---|
 | **Unity compilation** | Done in CI (see Verified).  The fixes that got there — the unresolvable `com.unity.collab-proxy` package, a batch of Unity 6 API/type mismatches, the `JsonUtility` test-model mismatch and a C# negative-modulo bug — are recorded in the commit history. |
 | **APK build** | Built in CI (see Verified), currently debug-signed because no release keystore secret is configured yet. |
-| **Signed release** | No keystore exists yet.  The owner must generate one and store it as a GitHub secret; until then the release workflow fail-closes and only the debug-signed build runs. |
+| **Signed release** | No keystore exists yet.  The owner must generate one and store it as a GitHub secret; until then the release workflow fail-closes, and the `main` branch build instead publishes a clearly-labelled debug-signed **test prerelease** (`main-test`) that the in-app updater ignores (it follows `/releases/latest/`, which excludes prereleases). |
 | **Installation and launch** | Nothing has been installed on a device. |
 | **Rendering verification** | Nothing has been rendered.  No screenshot of EARTH exists. |
 | **Updater end to end** | `EarthUpdateManager` is written but the check → download → verify → install path has never run against a real GitHub release. |

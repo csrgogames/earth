@@ -27,6 +27,8 @@ jobs:
     name: build the android application
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: write
 
     steps:
       - name: check out the repository
@@ -169,3 +171,30 @@ jobs:
             Build/Android/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
+
+      # On main, also publish the APK as a downloadable prerelease
+      # (tag "main-test", replaced on every main build) so it can be
+      # installed straight from a phone.  This is a debug-signed TEST
+      # build: the in-app updater follows /releases/latest/, which
+      # never returns prereleases, and the signed release workflow
+      # remains the only path to a real release.
+      - name: publish the main test release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK="$(ls Build/Android/*.apk | head -n 1)"
+          echo "publishing $APK as the main-test prerelease"
+          gh release delete main-test --yes --cleanup-tag || true
+          {
+            echo "TEST BUILD - debug-signed, for on-device testing only. Not an official release."
+            echo ""
+            echo "Install: download the APK, allow installs from your browser or Files app, then tap the APK."
+            echo "If Android says the app cannot be installed over the previous test build, uninstall the old EARTH test build first (debug and release signatures differ)."
+            echo "The signed release will be published here once the release keystore secret is configured."
+          } > release-notes.txt
+          gh release create main-test "$APK" Build/Android/SHA256SUMS.txt Build/Android/release-manifest.json \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "EARTH main test build" \
+            --notes-file release-notes.txt

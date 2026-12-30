@@ -20,6 +20,7 @@ using Process = System.Diagnostics.Process;
 using ProcessStartInfo = System.Diagnostics.ProcessStartInfo;
 using System.Globalization;
 using System.IO;
+using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using UnityEditor;
@@ -197,16 +198,17 @@ namespace EARTH.Editor
             // (graphics jobs on for Android, no VR) are what we want.
 
             PlayerSettings.colorSpace = ColorSpace.Linear;
-            // OpenGL ES 3 first, Vulkan second.  The first device build
-            // (realme GT 6T, ColorOS 17) closed immediately on launch
-            // with Vulkan first; ES3 is the conservative choice for this
-            // scene and every device that supports Vulkan also supports
-            // ES3, so nothing is lost by trying it first.
+            // OpenGL ES 3 only while the launch crash is isolated.
+            // Vulkan-first and ES3-first builds both closed instantly
+            // after rotating to landscape on the realme GT 6T, so
+            // Vulkan is removed from the list entirely: if the app
+            // still dies, graphics-API selection is eliminated as the
+            // cause in the same step.  Vulkan can be re-added once the
+            // app demonstrably launches.
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[]
             {
-                UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3,
-                UnityEngine.Rendering.GraphicsDeviceType.Vulkan
+                UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3
             });
 
             // The updater downloads an APK into app-private storage and hands
@@ -258,52 +260,92 @@ namespace EARTH.Editor
         /// Android 15+ devices may run with 16 KB pages, on which
         /// misaligned libraries fail to load and the app closes
         /// immediately on launch - the symptom of the first device
-        /// install.  The setting does not exist in every Unity version,
-        /// so it is set by reflection and the outcome is logged; a
-        /// missing property is a warning, never a build failure.
+        /// installs.  The setting's exact name and host type vary
+        /// between Unity versions, so every nested PlayerSettings type
+        /// is searched for a writable boolean whose name mentions a
+        /// page size; candidates and the outcome are logged with the
+        /// "EARTH page16:".  Finding nothing is a warning, never a
+        /// build failure; VerifyApk separately logs the actual ELF
+        /// LOAD alignment of the shipped libraries.
         /// </summary>
         private static void Configure16KbPageSize()
         {
             try
             {
-                Type androidSettings =
-                    typeof(PlayerSettings).GetNestedType("AndroidSettings");
-                System.Reflection.PropertyInfo property =
-                    androidSettings?.GetProperty("use16KBPageSize");
-                if (property == null)
+                const System.Reflection.BindingFlags flags =
+                    System.Reflection.BindingFlags.Public |
+                    System.Reflection.BindingFlags.NonPublic |
+                    System.Reflection.BindingFlags.Instance |
+                    System.Reflection.BindingFlags.Static;
+                bool applied = false;
+
+                var searched = new List<Type> { typeof(PlayerSettings) };
+                searched.AddRange(typeof(PlayerSettings).GetNestedTypes(flags));
+
+                foreach (Type type in searched)
+                {
+                    foreach (System.Reflection.PropertyInfo property in type.GetProperties(flags))
+                    {
+                        string name = property.Name;
+                        if (name.IndexOf("16", StringComparison.OrdinalIgnoreCase) < 0 ||
+                            name.IndexOf("page", StringComparison.OrdinalIgnoreCase) < 0)
+                        {
+                            continue;
+                        }
+
+                        bool isStatic =
+                            property.GetMethod != null && property.GetMethod.IsStatic;
+                        Debug.Log(
+                            $"EARTH page16: candidate {type.FullName}.{name} " +
+                            $"type={property.PropertyType.Name} " +
+                            $"canWrite={property.CanWrite} static={isStatic}");
+                        if (!property.CanWrite ||
+                            property.PropertyType != typeof(bool))
+                        {
+                            continue;
+                        }
+
+                        object target = null;
+                        try
+                        {
+                            if (!isStatic)
+                            {
+                                target = typeof(PlayerSettings)
+                                    .GetProperty("Android", flags)?.GetValue(null);
+                            }
+                        }
+                        catch (Exception)
+                        {
+                            target = null;
+                        }
+
+                        try
+                        {
+                            property.SetValue(target, true);
+                            applied = true;
+                            Debug.Log(
+                                $"EARTH page16: applied {type.FullName}.{name}=true");
+                        }
+                        catch (Exception exception)
+                        {
+                            Debug.LogWarning(
+                                $"EARTH page16: could not set " +
+                                $"{type.FullName}.{name}: {exception.Message}");
+                        }
+                    }
+                }
+
+                if (!applied)
                 {
                     Debug.LogWarning(
-                        "EARTH: use16KBPageSize is not present in this Unity " +
-                        "version; native library alignment is unchanged.");
-                    return;
+                        "EARTH page16: no writable 16KB page-size setting " +
+                        "found in this Unity version.");
                 }
-
-                object target = null;
-                try
-                {
-                    target = typeof(PlayerSettings)
-                        .GetProperty("Android")?.GetValue(null);
-                }
-                catch (Exception)
-                {
-                    target = null;
-                }
-
-                try
-                {
-                    property.SetValue(target, true);
-                }
-                catch (Exception)
-                {
-                    property.SetValue(null, true);
-                }
-
-                Debug.Log("EARTH: use16KBPageSize=true requested.");
             }
             catch (Exception exception)
             {
                 Debug.LogWarning(
-                    $"EARTH: could not set use16KBPageSize: {exception.Message}");
+                    $"EARTH page16: settings search failed: {exception.Message}");
             }
         }
 
@@ -480,6 +522,8 @@ namespace EARTH.Editor
                     "EARTH: apksigner was not found; skipping the signature " +
                     "verification step.");
             }
+
+            LogNativeLibraries(apkPath);
 
             string aapt = Path.Combine(toolDirectory, "aapt");
             if (!File.Exists(aapt))
@@ -769,6 +813,106 @@ namespace EARTH.Editor
             }
 
             return "-";
+        }
+
+        /// <summary>
+        /// Log every native library in the APK and the ELF LOAD segment
+        /// alignment of the Unity engine libraries.  On a 16 KB-page
+        /// Android 15+ device, libraries whose LOAD segments are only
+        /// 4 KB aligned fail to load and the app closes immediately on
+        /// launch, before any managed code runs - which matches the
+        /// observed symptom (window rotates to landscape, then the
+        /// process is gone) exactly.
+        /// </summary>
+        private static void LogNativeLibraries(string apkPath)
+        {
+            try
+            {
+                using var archive = ZipArchive.OpenRead(apkPath);
+                foreach (ZipArchiveEntry entry in archive.Entries)
+                {
+                    if (!entry.FullName.StartsWith("lib/") ||
+                        !entry.FullName.EndsWith(".so"))
+                    {
+                        continue;
+                    }
+
+                    Debug.Log(
+                        $"EARTH apk: {entry.FullName} ({entry.Length} bytes)");
+                    if (entry.FullName.Contains("libunity") ||
+                        entry.FullName.Contains("libil2cpp") ||
+                        entry.FullName.Contains("libmain"))
+                    {
+                        LogElfAlignments(entry);
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning(
+                    $"EARTH elf: could not inspect the APK libraries: " +
+                    $"{exception.Message}");
+            }
+        }
+
+        /// <summary>Log the PT_LOAD segment alignments of one ELF library.</summary>
+        private static void LogElfAlignments(ZipArchiveEntry entry)
+        {
+            byte[] buffer = new byte[65536];
+            int read = 0;
+            using (Stream stream = entry.Open())
+            {
+                int chunk;
+                while (read < buffer.Length &&
+                       (chunk = stream.Read(
+                           buffer, read, buffer.Length - read)) > 0)
+                {
+                    read += chunk;
+                }
+            }
+
+            if (read < 64 || buffer[0] != 0x7f || buffer[1] != (byte)'E' ||
+                buffer[2] != (byte)'L' || buffer[3] != (byte)'F')
+            {
+                Debug.Log(
+                    $"EARTH elf: {entry.FullName} is not an ELF file " +
+                    $"(bytes read: {read}).");
+                return;
+            }
+
+            // 64-bit little-endian ELF header: e_phoff at 32,
+            // e_phentsize at 54, e_phnum at 56.  Elf64_Phdr: p_type at
+            // +0 (PT_LOAD is 1), p_align at +48.
+            uint phOff = BitConverter.ToUInt32(buffer, 32);
+            ushort phEntSize = BitConverter.ToUInt16(buffer, 54);
+            ushort phNum = BitConverter.ToUInt16(buffer, 56);
+            var aligns = new List<string>();
+            ulong maxAlign = 0;
+            for (int i = 0; i < phNum; i++)
+            {
+                int at = (int)phOff + i * phEntSize;
+                if (at + 56 > read)
+                {
+                    break;
+                }
+
+                if (BitConverter.ToUInt32(buffer, at) != 1)
+                {
+                    continue;
+                }
+
+                ulong align = BitConverter.ToUInt64(buffer, at + 48);
+                aligns.Add(align.ToString());
+                if (align > maxAlign)
+                {
+                    maxAlign = align;
+                }
+            }
+
+            Debug.Log(
+                $"EARTH elf: {entry.FullName} " +
+                $"LOADaligns=[{string.Join(",", aligns)}] " +
+                $"maxAlign={maxAlign} aligned16kb={maxAlign >= 16384}");
         }
 
         /// <summary>Run a tool and return its output; failures are fatal.</summary>

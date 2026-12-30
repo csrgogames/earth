@@ -133,6 +133,19 @@ jobs:
           tail -60 cli-build.log
           exit $code
 
+      # Surface the APK badging / merged-manifest lines even on success,
+      # so launcher problems are visible in the run summary instead of
+      # buried in the downloadable build log.
+      - name: surface launcher diagnostics
+        if: always()
+        run: |
+          set +e
+          if [ -f cli-build.log ]; then
+            tr -d '\r' < cli-build.log | cut -c1-300 > /tmp/cli-build-clean2.log
+            { grep -E "EARTH manifest:|EARTH badging:|EARTH: aapt|launchable-activity|Android SDK build-tools|merged manifest launcher" /tmp/cli-build-clean2.log | head -60; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/diag-msg.txt
+            if [ -s /tmp/diag-msg.txt ]; then echo "::warning::APK launcher diagnostics: $(cat /tmp/diag-msg.txt)"; fi
+          fi
+
       - name: surface build errors as annotations
         if: failure()
         run: |

@@ -172,6 +172,7 @@ namespace EARTH.Editor
 
             ConfigureIcons();
             Configure16KbPageSize();
+            ConfigureSplashScreen();
 
             PlayerSettings.SetScriptingBackend(
                 UnityEditor.Build.NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
@@ -211,6 +212,45 @@ namespace EARTH.Editor
             // The updater downloads an APK into app-private storage and hands
             // it to the installer, which needs the package-archive intent.
             PlayerSettings.Android.androidTVCompatibility = false;
+        }
+
+        /// <summary>
+        /// Disable the Unity splash screen.  Unity 6's generated
+        /// launcher activity ships with android:enabled="false" and
+        /// relies on an activity-alias for the splash hand-off; with
+        /// small template differences that machinery can leave no
+        /// enabled entry at all - the merged-manifest evidence showed
+        /// exactly a disabled activity with a MAIN/LAUNCHER filter.
+        /// Turning the splash off removes that whole pattern from the
+        /// generated manifest.  Set by reflection and logged, like the
+        /// page-size setting, so an API difference degrades to a
+        /// warning instead of a compile error.
+        /// </summary>
+        private static void ConfigureSplashScreen()
+        {
+            try
+            {
+                Type splashScreen =
+                    typeof(PlayerSettings).GetNestedType("SplashScreen");
+                System.Reflection.PropertyInfo show =
+                    splashScreen?.GetProperty("show");
+                if (show == null)
+                {
+                    Debug.LogWarning(
+                        "EARTH splash: SplashScreen.show not found; " +
+                        "splash settings unchanged.");
+                    return;
+                }
+
+                show.SetValue(null, false);
+                Debug.Log("EARTH splash: SplashScreen.show=false requested.");
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning(
+                    $"EARTH splash: could not disable the splash screen: " +
+                    $"{exception.Message}");
+            }
         }
 
         /// <summary>
@@ -477,6 +517,14 @@ namespace EARTH.Editor
             string xmltree = RunToolCapturingOutput(
                 aapt, $"dump xmltree \"{apkPath}\" AndroidManifest.xml");
             List<List<string>> windows = LogManifestWindows(xmltree);
+            LogComponentSummaries(windows);
+            foreach (List<string> window in windows)
+            {
+                foreach (string line in window)
+                {
+                    Debug.Log("EARTH manifest: " + line);
+                }
+            }
 
             // A launcher entry only counts if its own component is
             // enabled: Unity's generated player activity ships with
@@ -616,13 +664,104 @@ namespace EARTH.Editor
 
                     string entry = lines[j].Trim();
                     window.Add(entry);
-                    Debug.Log("EARTH manifest: " + entry);
                 }
 
                 windows.Add(window);
             }
 
             return windows;
+        }
+
+        /// <summary>
+        /// Log one compact line per manifest window: element, name,
+        /// enabled, exported, alias target and whether the window
+        /// contains a LAUNCHER category.  These lines are short enough
+        /// to survive CI annotation truncation, unlike the full
+        /// windows, and they state the merged result unambiguously.
+        /// </summary>
+        private static void LogComponentSummaries(List<List<string>> windows)
+        {
+            foreach (List<string> window in windows)
+            {
+                if (window.Count == 0)
+                {
+                    continue;
+                }
+
+                string text = string.Join("\n", window);
+                Debug.Log(
+                    $"EARTH component: {window[0]} " +
+                    $"name={ManifestAttributeValue(window, "android:name")} " +
+                    $"enabled={ManifestBoolValue(window, "android:enabled")} " +
+                    $"exported={ManifestBoolValue(window, "android:exported")} " +
+                    $"target={ManifestAttributeValue(window, "android:targetActivity")} " +
+                    $"launcher={text.Contains("android.intent.category.LAUNCHER")}");
+            }
+        }
+
+        /// <summary>The first quoted attribute value in a window, or "-".</summary>
+        private static string ManifestAttributeValue(
+            List<string> window, string attribute)
+        {
+            foreach (string line in window)
+            {
+                if (!line.Contains(attribute))
+                {
+                    continue;
+                }
+
+                int equals = line.IndexOf('=');
+                if (equals < 0)
+                {
+                    continue;
+                }
+
+                string rest = line.Substring(equals + 1);
+                int firstQuote = rest.IndexOf('"');
+                if (firstQuote < 0)
+                {
+                    continue;
+                }
+
+                int secondQuote = rest.IndexOf('"', firstQuote + 1);
+                if (secondQuote < 0)
+                {
+                    continue;
+                }
+
+                return rest.Substring(
+                    firstQuote + 1, secondQuote - firstQuote - 1);
+            }
+
+            return "-";
+        }
+
+        /// <summary>The boolean attribute value in a window: true/false/-.</summary>
+        private static string ManifestBoolValue(
+            List<string> window, string attribute)
+        {
+            foreach (string line in window)
+            {
+                if (!line.Contains(attribute))
+                {
+                    continue;
+                }
+
+                string trimmed = line.Trim();
+                if (trimmed.EndsWith("0xffffffff"))
+                {
+                    return "true";
+                }
+
+                if (trimmed.EndsWith("0x0"))
+                {
+                    return "false";
+                }
+
+                return "?";
+            }
+
+            return "-";
         }
 
         /// <summary>Run a tool and return its output; failures are fatal.</summary>

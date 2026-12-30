@@ -171,6 +171,7 @@ namespace EARTH.Editor
             PlayerSettings.Android.bundleVersionCode = versionCode;
 
             ConfigureIcons();
+            Configure16KbPageSize();
 
             PlayerSettings.SetScriptingBackend(
                 UnityEditor.Build.NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
@@ -195,16 +196,75 @@ namespace EARTH.Editor
             // (graphics jobs on for Android, no VR) are what we want.
 
             PlayerSettings.colorSpace = ColorSpace.Linear;
+            // OpenGL ES 3 first, Vulkan second.  The first device build
+            // (realme GT 6T, ColorOS 17) closed immediately on launch
+            // with Vulkan first; ES3 is the conservative choice for this
+            // scene and every device that supports Vulkan also supports
+            // ES3, so nothing is lost by trying it first.
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[]
             {
-                UnityEngine.Rendering.GraphicsDeviceType.Vulkan,
-                UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3
+                UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3,
+                UnityEngine.Rendering.GraphicsDeviceType.Vulkan
             });
 
             // The updater downloads an APK into app-private storage and hands
             // it to the installer, which needs the package-archive intent.
             PlayerSettings.Android.androidTVCompatibility = false;
+        }
+
+        /// <summary>
+        /// Request 16 KB page-size alignment for the native libraries.
+        /// Android 15+ devices may run with 16 KB pages, on which
+        /// misaligned libraries fail to load and the app closes
+        /// immediately on launch - the symptom of the first device
+        /// install.  The setting does not exist in every Unity version,
+        /// so it is set by reflection and the outcome is logged; a
+        /// missing property is a warning, never a build failure.
+        /// </summary>
+        private static void Configure16KbPageSize()
+        {
+            try
+            {
+                Type androidSettings =
+                    typeof(PlayerSettings).GetNestedType("AndroidSettings");
+                System.Reflection.PropertyInfo property =
+                    androidSettings?.GetProperty("use16KBPageSize");
+                if (property == null)
+                {
+                    Debug.LogWarning(
+                        "EARTH: use16KBPageSize is not present in this Unity " +
+                        "version; native library alignment is unchanged.");
+                    return;
+                }
+
+                object target = null;
+                try
+                {
+                    target = typeof(PlayerSettings)
+                        .GetProperty("Android")?.GetValue(null);
+                }
+                catch (Exception)
+                {
+                    target = null;
+                }
+
+                try
+                {
+                    property.SetValue(target, true);
+                }
+                catch (Exception)
+                {
+                    property.SetValue(null, true);
+                }
+
+                Debug.Log("EARTH: use16KBPageSize=true requested.");
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning(
+                    $"EARTH: could not set use16KBPageSize: {exception.Message}");
+            }
         }
 
         /// <summary>

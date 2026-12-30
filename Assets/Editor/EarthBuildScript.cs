@@ -416,27 +416,43 @@ namespace EARTH.Editor
 
             string xmltree = RunToolCapturingOutput(
                 aapt, $"dump xmltree \"{apkPath}\" AndroidManifest.xml");
-            List<string> windows = LogManifestWindows(xmltree);
-            string joined = string.Join("\n", windows);
-            bool hasLauncher =
-                joined.Contains("android.intent.category.LAUNCHER");
-            bool anyDisabled = false;
-            foreach (string line in windows)
+            List<List<string>> windows = LogManifestWindows(xmltree);
+
+            // A launcher entry only counts if its own component is
+            // enabled: Unity's generated player activity ships with
+            // android:enabled="false" in the merged manifest, so the
+            // entry the drawer can use is the enabled activity-alias
+            // declared in the plugin manifest.  The application window
+            // contains the activity's lines (including its disabled
+            // flag), so it correctly does not count either.
+            bool hasEnabledLauncher = false;
+            foreach (List<string> window in windows)
             {
-                if (line.Contains("android:enabled") &&
-                    line.Trim().EndsWith("0x0"))
+                bool disabled = false;
+                foreach (string line in window)
                 {
-                    anyDisabled = true;
+                    if (line.Contains("android:enabled") &&
+                        line.Trim().EndsWith("0x0"))
+                    {
+                        disabled = true;
+                    }
+                }
+
+                string text = string.Join("\n", window);
+                if (text.Contains("android.intent.category.LAUNCHER") &&
+                    !disabled)
+                {
+                    hasEnabledLauncher = true;
                 }
             }
 
-            if (!hasLauncher || anyDisabled)
+            if (!hasEnabledLauncher)
             {
                 throw new BuildFailedException(
-                    "EARTH: the merged manifest launcher entry is unusable " +
-                    $"(launcherIntent={hasLauncher}, disabledComponent={anyDisabled}); " +
-                    "the app would install but not appear in the launcher.  " +
-                    "See the EARTH manifest log lines.");
+                    "EARTH: no enabled MAIN/LAUNCHER component in the " +
+                    "merged manifest; the app would install but not " +
+                    "appear in the launcher.  See the EARTH manifest " +
+                    "log lines.");
             }
 
             Debug.Log(
@@ -514,9 +530,9 @@ namespace EARTH.Editor
         /// aapt's xmltree dump marks nesting, so a window runs until
         /// the next element at the same or a lower indent.
         /// </summary>
-        private static List<string> LogManifestWindows(string xmltree)
+        private static List<List<string>> LogManifestWindows(string xmltree)
         {
-            var collected = new List<string>();
+            var windows = new List<List<string>>();
             string[] lines = xmltree.Split('\n');
             for (int i = 0; i < lines.Length; i++)
             {
@@ -528,6 +544,7 @@ namespace EARTH.Editor
                 }
 
                 int indent = lines[i].Length - start.Length;
+                var window = new List<string>();
                 for (int j = i; j < lines.Length; j++)
                 {
                     string trimmed = lines[j].TrimStart();
@@ -538,12 +555,14 @@ namespace EARTH.Editor
                     }
 
                     string entry = lines[j].Trim();
-                    collected.Add(entry);
+                    window.Add(entry);
                     Debug.Log("EARTH manifest: " + entry);
                 }
+
+                windows.Add(window);
             }
 
-            return collected;
+            return windows;
         }
 
         /// <summary>Run a tool and return its output; failures are fatal.</summary>

@@ -111,6 +111,22 @@ namespace EARTH.Editor
                           $"time={summary.totalTime}, " +
                           $"errors={summary.totalErrors}, warnings={summary.totalWarnings}");
 
+                // Surface the failing step's own messages: the summary
+                // counts alone never say what actually went wrong, and
+                // in CI the step messages are the only copy of the
+                // underlying editor/Gradle error.
+                foreach (BuildStep step in report.steps)
+                {
+                    foreach (BuildMessage message in step.messages)
+                    {
+                        if (message.type == LogType.Error)
+                        {
+                            Debug.LogError(
+                                $"EARTH build step '{step.name}': {message.content}");
+                        }
+                    }
+                }
+
                 if (summary.result != BuildResult.Succeeded)
                 {
                     throw new BuildFailedException(

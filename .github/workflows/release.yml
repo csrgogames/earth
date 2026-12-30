@@ -136,7 +136,7 @@ jobs:
             tr -d '\r' < cli-build.log | cut -c1-200 > /tmp/cli-build-clean.log
             { echo "=== cli-build.log (tail) ==="; tail -40 /tmp/cli-build-clean.log; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/build-msg.txt
             echo "::error::$(cat /tmp/build-msg.txt)"
-            { echo "=== cli-build.log (verdict lines) ==="; grep -Ei 'error CS|Build succeeded|Build failed|Aborting batchmode|BuildFailedException|FAILURE:|error:|Exception|unexpected|exit code|unknown argument|signing|keystore' /tmp/cli-build-clean.log | head -30; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/build-msg.txt
+            { echo "=== cli-build.log (verdict lines) ==="; grep -vEi 'validationexceptions|start importing|licensing::' /tmp/cli-build-clean.log | grep -Ei 'error CS|Build succeeded|Build failed|Aborting batchmode|BuildFailedException|FAILURE|error:|Error |exception|unexpected|exit code|unknown argument|signing|keystore|gradle|manifest|Il2Cpp|bee_backend.*error' | head -40; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/build-msg.txt
             echo "::error::$(cat /tmp/build-msg.txt)"
           fi
 

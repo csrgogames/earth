@@ -1,0 +1,92 @@
+name: Android APK (Capacitor web build)
+
+# Builds the same web bundle (served at the app root, VITE_BASE=/) into a
+# debug-signed, installable APK (com.csrgo.earth) and publishes it as a
+# prerelease asset named web-<short-sha>. Debug-signed = test build; the
+# world data pack is bundled so the app works fully offline.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - ".github/workflows/android-web-apk.yml"
+
+permissions:
+  contents: write # publish the APK prerelease asset
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install dependencies (exact lockfile)
+        working-directory: web
+        run: npm ci
+
+      - name: Build web bundle for the app root
+        working-directory: web
+        env:
+          VITE_BASE: "/"
+        run: npm run build
+
+      - name: Sync Capacitor Android project
+        working-directory: web
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: web/android
+        run: ./gradlew :app:assembleDebug
+
+      - name: Verify APK (package id + size)
+        working-directory: web/android
+        run: |
+          ls -lh app/build/outputs/apk/debug/
+          AAPT2=$(ls "$ANDROID_SDK_ROOT"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
+          if [ -n "$AAPT2" ]; then
+            "$AAPT2" dump badging app/build/outputs/apk/debug/app-debug.apk | head -6 || true
+          fi
+
+      - name: Name the APK
+        id: apk
+        run: |
+          SHA=$(git rev-parse --short HEAD)
+          OUT="EARTH-web-${SHA}-debug.apk"
+          cp "web/android/app/build/outputs/apk/debug/app-debug.apk" "$OUT"
+          echo "path=$OUT" >> "$GITHUB_OUTPUT"
+          echo "tag=web-$SHA" >> "$GITHUB_OUTPUT"
+          ls -lh "$OUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk.outputs.path }}
+          path: ${{ steps.apk.outputs.path }}
+
+      - name: Publish prerelease with APK asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.apk.outputs.tag }}"
+          FILE="${{ steps.apk.outputs.path }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$FILE" --clobber
+          else
+            gh release create "$TAG" "$FILE" \
+              --prerelease \
+              --title "EARTH web APK (debug, $TAG)" \
+              --notes "Debug-signed Capacitor build of the EARTH web app (com.csrgo.earth) from the same bundle that deploys to GitHub Pages. Test build: installable on Android 8+; enable 'install via unknown apps' if prompted. The world data pack is bundled, so it explores fully offline. Not a store release."
+          fi

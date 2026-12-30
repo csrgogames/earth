@@ -27,6 +27,16 @@ export default defineConfig({
   },
   build: {
     sourcemap: false,
-    chunkSizeWarningLimit: 1500,
+    // Babylon is one large vendor chunk (~6 MB minified, mostly engine code
+    // we do not use page-by-page). Splitting it lets returning web visitors
+    // keep the vendor cache across small app updates; the APK ships both.
+    chunkSizeWarningLimit: 7000,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          babylon: ["@babylonjs/core"],
+        },
+      },
+    },
   },
 });

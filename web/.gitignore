@@ -4,4 +4,15 @@ public/data/
 test-results/
 playwright-report/
 *.tsbuildinfo
-android/
+
+# Capacitor: the generated Android project IS committed (reproducible CI
+# builds), but build outputs and `cap sync` products are not.
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/native-bridge.js
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/main/res/xml/config.xml
+android/local.properties

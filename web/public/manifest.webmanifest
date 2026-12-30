@@ -1,0 +1,17 @@
+{
+  "name": "EARTH — One Planet. Infinite Possibilities.",
+  "short_name": "EARTH",
+  "description": "A real, interactive, geographically grounded exploration game in the browser. Descend anywhere on Earth and walk around in 3D.",
+  "id": ".",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#04070f",
+  "theme_color": "#04070f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

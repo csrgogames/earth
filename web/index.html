@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#04070f" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta
       name="description"
       content="EARTH — a real, interactive, geographically grounded exploration game in the browser. One Planet. Infinite Possibilities."
@@ -49,6 +53,7 @@
     <div id="statusbar">
       <span id="coordsChip" class="chip">Centre: —</span>
       <span id="selectedChip" class="chip chip-accent">Selected: —</span>
+      <button id="btnDescend" type="button" class="btn btn-primary" disabled>Explore on the ground ▼</button>
       <span id="clockChip" class="chip">--:--:-- UTC</span>
     </div>
 
@@ -65,9 +70,19 @@
         <dt>Terrain</dt>
         <dd>
           Natural Earth 1:10m base model at 0.25° (about 28 km). Land elevation is a
-          coarse base surface (0 m) and ocean depth comes from published depth-class
-          polygons. <strong>This is not a measured high-resolution DEM</strong> — no
+          flat 0 m base surface in this pack and ocean depth comes from published
+          depth-class polygons, so the globe's coastline and seafloor are real pack
+          data. <strong>This is not a measured high-resolution DEM</strong> — no
           measured elevation model has been ingested yet.
+        </dd>
+        <dt>Ground scenery (procedural)</dt>
+        <dd>
+          On the ground, hills, mountains, dunes and ice sheets are
+          <strong>procedurally generated</strong> from deterministic noise shaped by
+          the land-cover region — they make walking possible where the pack has no
+          elevation at all. They are scenery, labelled as such here; they are not
+          measured terrain and must not be read as survey data. Trees, rocks and
+          grass are likewise procedural placement by region class.
         </dd>
         <dt>Globe imagery</dt>
         <dd>
@@ -79,7 +94,9 @@
         <dt>Hydrology</dt>
         <dd>
           Rivers and lake centrelines from Natural Earth 1:10m physical vectors.
-          Water surfaces on the ground layer arrive with Milestone 4.
+          On the ground, the sea is a plane at charted sea level and inland-water
+          cells are depressed to form lakes. River ribbons are in the pack but not
+          yet rendered as geometry.
         </dd>
         <dt>Land cover</dt>
         <dd>
@@ -110,6 +127,65 @@
         and the last error. Useful when reporting a problem.
       </p>
     </aside>
+
+
+    <div id="groundHud">
+      <div id="groundTopLeft">
+        <button id="btnGlobe" type="button" class="btn btn-primary">🌍 Globe</button>
+        <span id="groundCoordsChip" class="chip">—</span>
+        <button id="btnGroundData" type="button" class="btn">Data &amp; accuracy</button>
+        <button id="btnGroundSettings" type="button" class="btn btn-icon" aria-label="Touch and quality settings">⚙</button>
+      </div>
+      <div id="groundTopRight">
+        <span id="groundClock" class="chip">--:--:-- UTC</span>
+        <div id="timeButtons" role="group" aria-label="Time controls">
+          <button type="button" class="btn btn-icon time-btn" data-time="paused" title="Pause time">⏸</button>
+          <button type="button" class="btn btn-icon time-btn active" data-time="real" title="Real time">▶</button>
+          <button type="button" class="btn btn-icon time-btn" data-time="fast60" title="60× speed">60×</button>
+          <button type="button" class="btn btn-icon time-btn" data-time="fast300" title="300× speed">300×</button>
+          <button type="button" class="btn btn-icon time-btn" data-time="noon" title="Jump to local noon">☀</button>
+          <button type="button" class="btn btn-icon time-btn" data-time="midnight" title="Jump to local midnight">🌙</button>
+        </div>
+      </div>
+      <div id="joystick" aria-label="Movement joystick"><div id="joystickKnob"></div></div>
+      <div id="groundButtons">
+        <button id="btnCam" type="button" class="round-btn" aria-label="Toggle camera distance">📷</button>
+        <button id="btnRun" type="button" class="round-btn" aria-label="Toggle run">🏃</button>
+        <button id="btnJump" type="button" class="round-btn round-btn-big" aria-label="Jump">⬆</button>
+      </div>
+      <div id="groundHint" class="chip">WASD move · Shift run · Space jump · drag to look · wheel zoom · Esc back to globe</div>
+    </div>
+
+    <aside id="panelSettings" class="panel" aria-label="Ground settings">
+      <div class="panel-head">
+        <h2>Ground settings</h2>
+        <button id="btnCloseSettings" type="button" class="btn btn-icon" aria-label="Close">✕</button>
+      </div>
+      <p class="panel-intro">Touch and camera settings, saved on this device.</p>
+      <label class="setting-row" for="setSensitivity">
+        <span>Look sensitivity <strong id="setSensitivityVal">1.00×</strong></span>
+        <input id="setSensitivity" type="range" min="0.4" max="2.2" step="0.05" value="1" />
+      </label>
+      <label class="setting-row" for="setOpacity">
+        <span>Joystick opacity</span>
+        <input id="setOpacity" type="range" min="0.25" max="1" step="0.05" value="0.85" />
+      </label>
+      <label class="setting-row" for="setQuality">
+        <span>Quality preset</span>
+        <select id="setQuality" class="btn">
+          <option value="low">Low — light, for older phones</option>
+          <option value="medium">Medium — balanced</option>
+          <option value="high">High — richest detail</option>
+        </select>
+      </label>
+      <p class="panel-foot">
+        Quality adjusts pixel density, ground detail, vegetation and shadows.
+        Changing it rebuilds the local ground around you; your position is kept.
+      </p>
+    </aside>
+
+    <div id="transitionVeil"><div id="veilStatus">Descending…</div></div>
+    <div id="toast" role="status"></div>
 
     <div id="loadingScreen" role="status" aria-live="polite">
       <div class="brand">EARTH</div>

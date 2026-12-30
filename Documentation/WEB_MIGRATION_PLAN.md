@@ -1,6 +1,6 @@
 # EARTH Web Migration Plan
 
-**Status: Milestone 0 complete; Milestone 1 PASS in sandbox browser tests (see `BUILD_STATUS_WEB.md`). Milestone 2 is next.**
+**Status: Milestones 0–4 PASS and M7 implemented in sandbox browser tests (see BUILD_STATUS_WEB.md); M5 Pages workflow and M6 Capacitor APK workflow added — Pages URL/APK claimed only after their CI runs verify. Unity remains frozen during migration.
 Base commit: `dbd095f` (merge of PR #12). Branch: `arena/8dca3d7c-earth`.
 Authority: `EARTH_WEB_MIGRATION_MASTER_PROMPT.md` (spec v1.0), priority order
 §20: reliable browser startup → real globe → geographic ground scene →

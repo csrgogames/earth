@@ -125,3 +125,136 @@ test("Data & accuracy and Diagnostics panels open with honest content", async ({
   await page.waitForTimeout(450);
   await page.screenshot({ path: `${SHOTS}/${testInfo.project.name}-diagnostics.png` });
 });
+
+interface EarthHandleShape {
+  ready: boolean;
+  getMode: () => string;
+  descendTo: (lat: number, lon: number) => Promise<void>;
+  getPlayerPosition: () => { x: number; y: number; z: number } | null;
+  getAnchor: () => { latitude: number; longitude: number } | null;
+}
+
+async function handle(page: Page): Promise<EarthHandleShape> {
+  const h = await page.evaluate(() => (window as { __earth?: EarthHandleShape }).__earth ?? null);
+  expect(h).not.toBeNull();
+  return h as EarthHandleShape;
+}
+
+test("ground mode: descend to Hyderabad, explore on foot, return to globe", async ({ page }, testInfo) => {
+  test.setTimeout(240_000);
+  const isMobile = (testInfo.project.name ?? "").includes("mobile");
+  const errors = collectConsoleErrors(page);
+  await gotoReadyGlobe(page);
+  void handle;
+  await page.evaluate(
+    ([lat, lon]) => (window as { __earth?: EarthHandleShape }).__earth?.descendTo(lat, lon),
+    [17.385, 78.487],
+  );
+  await expect
+    .poll(async () => page.evaluate(() => (window as { __earth?: EarthHandleShape }).__earth?.getMode() ?? ""), {
+      timeout: 90_000,
+    })
+    .toBe("ground");
+
+  await expect(page.locator("body")).toHaveClass(/mode-ground/);
+  await expect(page.locator("#groundCoordsChip")).toContainText("17.");
+  const anchor = await page.evaluate(() => (window as { __earth?: EarthHandleShape }).__earth?.getAnchor());
+  expect(anchor?.latitude).toBeCloseTo(17.385, 2);
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `${SHOTS}/${testInfo.project.name}-ground-hyderabad.png` });
+
+  const spawnPos = await page.evaluate(() => {
+    const p = (window as { __earth?: EarthHandleShape }).__earth?.getPlayerPosition();
+    return p ? { x: p.x, y: p.y, z: p.z } : null;
+  });
+  expect(spawnPos).not.toBeNull();
+
+  if (!isMobile) {
+    await page.keyboard.down("KeyW");
+    await expect
+      .poll(
+        async () => {
+          const p = await page.evaluate(() => {
+            const pos = (window as { __earth?: EarthHandleShape }).__earth?.getPlayerPosition();
+            return pos ? { x: pos.x, z: pos.z } : null;
+          });
+          if (!p || !spawnPos) return 0;
+          return Math.hypot(p.x - spawnPos.x, p.z - spawnPos.z);
+        },
+        { timeout: 30_000 },
+      )
+      .toBeGreaterThan(0.8);
+    await page.keyboard.up("KeyW");
+  } else {
+    const box = await page.locator("#joystick").boundingBox();
+    expect(box).not.toBeNull();
+    const cx = box!.x + box!.width / 2;
+    const cy = box!.y + box!.height / 2;
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    await page.mouse.move(cx, cy - box!.height * 0.3, { steps: 6 });
+    await expect
+      .poll(
+        async () => {
+          const p = await page.evaluate(() => {
+            const pos = (window as { __earth?: EarthHandleShape }).__earth?.getPlayerPosition();
+            return pos ? { x: pos.x, z: pos.z } : null;
+          });
+          if (!p || !spawnPos) return 0;
+          return Math.hypot(p.x - spawnPos.x, p.z - spawnPos.z);
+        },
+        { timeout: 30_000 },
+      )
+      .toBeGreaterThan(0.8);
+    await page.mouse.up();
+  }
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/${testInfo.project.name}-ground-walk.png` });
+
+  if (!isMobile) {
+    await page.keyboard.press("Escape");
+  } else {
+    await page.click("#btnGlobe");
+  }
+  await expect
+    .poll(async () => page.evaluate(() => (window as { __earth?: EarthHandleShape }).__earth?.getMode() ?? ""), {
+      timeout: 30_000,
+    })
+    .toBe("globe");
+  expect(errors, `console errors in ground mode: ${errors.join(" | ")}`).toEqual([]);
+});
+
+test("ground mode: desert and ocean descents render water and dunes", async ({ page }, testInfo) => {
+  test.setTimeout(240_000);
+  const errors = collectConsoleErrors(page);
+  await gotoReadyGlobe(page);
+
+  await page.evaluate(
+    ([lat, lon]) => (window as { __earth?: EarthHandleShape }).__earth?.descendTo(lat, lon),
+    [23.0, 10.0],
+  );
+  await expect
+    .poll(async () => page.evaluate(() => (window as { __earth?: EarthHandleShape }).__earth?.getMode() ?? ""), {
+      timeout: 90_000,
+    })
+    .toBe("ground");
+  await expect(page.locator("#groundCoordsChip")).toContainText("desert");
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `${SHOTS}/${testInfo.project.name}-ground-sahara.png` });
+
+  // Relocate straight to open ocean: the player should stand at sea level.
+  await page.evaluate(
+    ([lat, lon]) => (window as { __earth?: EarthHandleShape }).__earth?.descendTo(lat, lon),
+    [0.0, -150.0],
+  );
+  await expect
+    .poll(async () => page.evaluate(() => (window as { __earth?: EarthHandleShape }).__earth?.getMode() ?? ""), {
+      timeout: 90_000,
+    })
+    .toBe("ground");
+  await page.waitForTimeout(600);
+  const oceanY = await page.evaluate(() => (window as { __earth?: EarthHandleShape }).__earth?.getPlayerPosition()?.y ?? Number.NaN);
+  expect(Math.abs(oceanY)).toBeLessThan(1.5);
+  await page.screenshot({ path: `${SHOTS}/${testInfo.project.name}-ground-pacific.png` });
+  expect(errors, `console errors in desert/ocean mode: ${errors.join(" | ")}`).toEqual([]);
+});

@@ -1,40 +1,109 @@
 // EARTH (web) - application entry point.
 //
-// Boot sequence: WebGL2 check -> Babylon engine/scene -> globe imagery tiles
-// (streamed, per-tile) -> ellipsoid globe mesh -> interactive picking.
-// Every failure path lands in a readable error panel; the loading screen is
-// always resolved one way or the other (never a blank page).
+// Boot: WebGL2 check -> Babylon engine -> globe scene (streamed imagery) ->
+// interactive globe. From the globe the player picks a point and descends
+// (animated flight to the surface, then a ground scene: ENU patch, walker,
+// sun/sky/water/vegetation). Both scenes share one engine; ground mode uses
+// a free camera driven by GroundControls. Every failure path lands in a
+// readable panel/toast — never a blank page.
 
 import "./style.css";
 import {
   AbstractMesh,
   ArcRotateCamera,
   Color4,
+  Color3,
   DirectionalLight,
   Engine,
+  FreeCamera,
   HemisphericLight,
+  Node,
   PointerEventTypes,
   Scene,
+  ShadowGenerator,
   Vector3,
 } from "@babylonjs/core";
-import { TileClient } from "./data/tileClient";
+import { Capacitor } from "@capacitor/core";
+import { TileClient, dataUrl } from "./data/tileClient";
 import { Diagnostics } from "./diagnostics";
-import type { GeodeticPosition } from "./geo/geodesy";
+import {
+  LocalTangentFrame,
+  clamp,
+  type GeodeticPosition,
+} from "./geo/geodesy";
+import {
+  LANDCOVER_NAMES,
+  TerrainSampler,
+} from "./geo/terrainSampler";
 import {
   babylonToLatLon,
   buildGlobeCanvas,
   createGlobeMesh,
   createMarker,
+  ecefToBabylon,
   formatLatLon,
   GLOBE_RADIUS,
 } from "./scene/globe";
+import { geodeticToEcef } from "./geo/geodesy";
+import { GroundPatch, buildGroundPatch, animateWater } from "./scene/ground";
+import { VegetationField } from "./scene/vegetation";
+import { SkyRig } from "./scene/sky";
+import { ProceduralTextures, createProceduralTextures } from "./scene/proceduralTextures";
+import {
+  EnvironmentLighting,
+  TimeControl,
+  environmentAt,
+  globeSunDirection,
+} from "./scene/environment";
+import { Player } from "./player/player";
+import {
+  GroundControls,
+  GroundSettings,
+  cameraOffset,
+  loadSettings,
+} from "./player/controls";
 
 const BUILD_SHA: string = __BUILD_SHA__;
 const APP_VERSION: string = __APP_VERSION__;
 
-const INIT_ALPHA = 0; // Babylon ArcRotate alpha 0 puts the camera on +X: looking at lon 0 (verified in browser: alpha=PI/2 centred lon -90)
-const INIT_BETA = 1.22; // ~20 deg north of the equator
+const INIT_ALPHA = 0;
+const INIT_BETA = 1.22;
 const INIT_RADIUS = 235;
+
+type AppMode = "globe" | "to-ground" | "ground" | "to-globe";
+type QualityName = "low" | "medium" | "high";
+
+interface QualityPreset {
+  pixelRatio: number;
+  segments: number;
+  extentHalf: number;
+  vegRadius: number;
+  trees: number;
+  rocks: number;
+  bushes: number;
+  grassRadius: number;
+  grassCap: number;
+  shadows: boolean;
+  shadowSize: number;
+}
+
+const QUALITY: Record<QualityName, QualityPreset> = {
+  low: {
+    pixelRatio: 1, segments: 112, extentHalf: 1800, vegRadius: 210,
+    trees: 200, rocks: 140, bushes: 180, grassRadius: 55, grassCap: 800,
+    shadows: false, shadowSize: 512,
+  },
+  medium: {
+    pixelRatio: 1.5, segments: 160, extentHalf: 2200, vegRadius: 330,
+    trees: 430, rocks: 240, bushes: 330, grassRadius: 78, grassCap: 1700,
+    shadows: true, shadowSize: 1024,
+  },
+  high: {
+    pixelRatio: 2, segments: 224, extentHalf: 2600, vegRadius: 470,
+    trees: 720, rocks: 380, bushes: 540, grassRadius: 98, grassCap: 2800,
+    shadows: true, shadowSize: 2048,
+  },
+};
 
 interface EarthDebugHandle {
   version: string;
@@ -47,6 +116,14 @@ interface EarthDebugHandle {
   diagnostics: Diagnostics;
   getSelected: () => GeodeticPosition | null;
   getCenterLatLon: () => GeodeticPosition;
+  getMode: () => AppMode;
+  descendTo: (lat: number, lon: number) => Promise<void>;
+  returnToGlobe: () => Promise<void>;
+  getPlayerPosition: () => Vector3 | null;
+  getCameraPosition: () => Vector3 | null;
+  getGroundHeightAt: (x: number, z: number) => number;
+  getGroundScene: () => Scene | null;
+  getAnchor: () => { latitude: number; longitude: number } | null;
 }
 
 type DomWindow = Window & { __earth?: EarthDebugHandle };
@@ -57,6 +134,17 @@ function el<T extends HTMLElement>(id: string): T {
     throw new Error(`Missing required DOM element #${id}`);
   }
   return node as T;
+}
+
+function easeInOutCubic(k: number): number {
+  return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+}
+
+function angleLerp(a: number, b: number, t: number): number {
+  let d = b - a;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return a + d * t;
 }
 
 class EarthApp {
@@ -72,9 +160,44 @@ class EarthApp {
   private lastCenterText = "";
   private downX = 0;
   private downY = 0;
+  private mode: AppMode = "globe";
+
+  // Globe sun (real terminator).
+  private globeHemi: HemisphericLight | null = null;
+  private globeSunLight: DirectionalLight | null = null;
+
+  // Ground world.
+  private sampler!: TerrainSampler;
+  private landcoverPromise: Promise<boolean> = Promise.resolve(false);
+  private timeControl = new TimeControl();
+  private settings: GroundSettings;
+  private quality: QualityPreset;
+  private groundScene: Scene | null = null;
+  private groundCamera: FreeCamera | null = null;
+  private envLighting: EnvironmentLighting | null = null;
+  private sky: SkyRig | null = null;
+  private textures: ProceduralTextures | null = null;
+  private patch: GroundPatch | null = null;
+  private vegetation: VegetationField | null = null;
+  private player: Player | null = null;
+  private controls: GroundControls | null = null;
+  private shadowGen: ShadowGenerator | null = null;
+  private frame: LocalTangentFrame | null = null;
+  private anchorLat = 0;
+  private anchorLon = 0;
+  private recentering = false;
+  private elapsed = 0;
+  private smoothTarget = Vector3.Zero();
+  private smoothCamPos = new Vector3(0, 4, 8);
+  private cameraSnapped = true;
+  private lastGroundHudText = "";
+  private toastTimer = 0;
 
   constructor() {
     this.canvas = el<HTMLCanvasElement>("renderCanvas");
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    this.settings = loadSettings(coarse);
+    this.quality = QUALITY[this.settings.quality];
   }
 
   async boot(): Promise<void> {
@@ -90,9 +213,11 @@ class EarthApp {
       );
     }
     this.diagnostics.probeRenderer(this.canvas);
+    this.diagnostics.qualityPreset = this.settings.quality;
 
     this.setLoading(0.1, "Creating the Babylon.js engine…");
     this.engine = new Engine(this.canvas, true, { adaptToDeviceRatio: true }, true);
+    this.engine.setHardwareScalingLevel(1 / this.quality.pixelRatio);
     this.scene = new Scene(this.engine);
     this.scene.clearColor = new Color4(0.008, 0.016, 0.04, 1);
 
@@ -111,18 +236,21 @@ class EarthApp {
     this.camera.upperRadiusLimit = GLOBE_RADIUS * 5.2;
     this.camera.lowerBetaLimit = 0.12;
     this.camera.upperBetaLimit = Math.PI - 0.12;
-    this.camera.panningSensibility = 0; // globe mode: orbit + zoom only
+    this.camera.panningSensibility = 0;
     this.camera.wheelPrecision = 60;
     this.camera.pinchPrecision = 80;
 
-    // Milestone 1 lighting: viewer-friendly key light. Milestone 4 replaces
-    // this with the real solar direction from date/time/location.
-    const hemi = new HemisphericLight("hemi", new Vector3(0, 1, 0), this.scene);
-    hemi.intensity = 0.85;
-    const sun = new DirectionalLight("key", new Vector3(-0.72, -0.4, -0.55), this.scene);
-    sun.intensity = 1.15;
+    this.globeHemi = new HemisphericLight("hemi", new Vector3(0, 1, 0), this.scene);
+    this.globeHemi.intensity = 0.85;
+    this.globeSunLight = new DirectionalLight("key", new Vector3(-0.72, -0.4, -0.55), this.scene);
+    this.globeSunLight.intensity = 1.15;
 
     this.tileClient = new TileClient(import.meta.env.BASE_URL);
+    this.sampler = new TerrainSampler(this.tileClient);
+    // Land cover loads in the background; descend awaits it before building.
+    this.landcoverPromise = this.sampler.loadLandcover(
+      dataUrl(this.tileClient.baseUrl, "landcover/landcover.png"),
+    );
 
     this.startRenderLoop();
     this.installLifecycleHandlers();
@@ -137,6 +265,14 @@ class EarthApp {
     this.setLoading(0.97, "Building the globe…");
     const globe = createGlobeMesh(this.scene, canvas);
     this.installPickingTarget(globe);
+    this.canvas.addEventListener("dblclick", () => {
+      if (this.mode === "globe" && this.selected) {
+        void this.descendTo(this.selected.latitude, this.selected.longitude).catch((e) => {
+          this.diagnostics.recordError(e instanceof Error ? e.message : String(e));
+          this.toast("Could not descend there — try another point.");
+        });
+      }
+    });
 
     this.exposeDebugHandle();
     this.ready = true;
@@ -147,9 +283,27 @@ class EarthApp {
       loading.style.display = "none";
     }, 500);
     this.updateDiagnosticsPanel();
+    this.maybeRegisterServiceWorker();
   }
 
-  // -- boot plumbing -------------------------------------------------------
+  // -- boot plumbing ---------------------------------------------------------
+
+  private maybeRegisterServiceWorker(): void {
+    try {
+      if (!("serviceWorker" in navigator) || !import.meta.env.PROD) {
+        return;
+      }
+      if (Capacitor.isNativePlatform()) {
+        return; // the APK serves the bundle itself; no SW needed
+      }
+      const swUrl = `${import.meta.env.BASE_URL}sw.js`;
+      void navigator.serviceWorker
+        .register(swUrl)
+        .catch(() => undefined); // offline is a bonus, never a boot blocker
+    } catch {
+      // ignore: PWA is progressive enhancement only
+    }
+  }
 
   private exposeDebugHandle(): void {
     (window as DomWindow).__earth = {
@@ -163,6 +317,17 @@ class EarthApp {
       diagnostics: this.diagnostics,
       getSelected: () => this.selected,
       getCenterLatLon: () => this.centerLatLon(),
+      getMode: () => this.mode,
+      descendTo: (lat, lon) => this.descendTo(lat, lon),
+      returnToGlobe: () => this.returnToGlobe(),
+      getPlayerPosition: () => (this.player ? this.player.position.clone() : null),
+      getCameraPosition: () => (this.groundCamera ? this.groundCamera.position.clone() : null),
+      getGroundHeightAt: (x, z) => this.groundHeightAtENU(x, z),
+      getGroundScene: () => this.groundScene,
+      getAnchor: () =>
+        this.mode === "ground" || this.mode === "to-ground"
+          ? { latitude: this.anchorLat, longitude: this.anchorLon }
+          : null,
     };
   }
 
@@ -179,8 +344,19 @@ class EarthApp {
     }
     this.renderLoopRunning = true;
     this.engine.runRenderLoop(() => {
-      this.scene.render();
-      this.updateCenterChip();
+      const dt = Math.min(0.1, this.engine.getDeltaTime() / 1000);
+      this.elapsed += dt;
+      this.timeControl.tick();
+      if (this.mode === "ground" && this.groundScene) {
+        this.updateGround(dt);
+        this.groundScene.render();
+      } else {
+        this.updateGlobeSun();
+        this.scene.render();
+        if (this.mode === "globe") {
+          this.updateCenterChip();
+        }
+      }
     });
   }
 
@@ -192,7 +368,7 @@ class EarthApp {
     this.engine.stopRenderLoop();
   }
 
-  // -- picking -------------------------------------------------------------
+  // -- picking ---------------------------------------------------------------
 
   private marker: ReturnType<typeof createMarker> | null = null;
   private globeMesh: AbstractMesh | null = null;
@@ -203,9 +379,10 @@ class EarthApp {
 
   private installPickingTarget(globe: AbstractMesh): void {
     this.globeMesh = globe;
-    // Babylon 8 removed onPointerDown/UpObservable; onPointerObservable
-    // carries the event type in info.type.
     this.scene.onPointerObservable.add((info) => {
+      if (this.mode !== "globe") {
+        return;
+      }
       if (info.type === PointerEventTypes.POINTERDOWN) {
         const evt = info.event as PointerEvent;
         this.downX = evt.offsetX;
@@ -236,6 +413,7 @@ class EarthApp {
     const chip = el("selectedChip");
     chip.textContent = `Selected: ${formatLatLon(this.selected.latitude, this.selected.longitude)}`;
     chip.classList.add("visible");
+    el<HTMLButtonElement>("btnDescend").disabled = false;
   }
 
   private centerLatLon(): GeodeticPosition {
@@ -256,7 +434,423 @@ class EarthApp {
     }
   }
 
-  // -- lifecycle -----------------------------------------------------------
+  private updateGlobeSun(): void {
+    if (!this.globeSunLight || !this.globeHemi) {
+      return;
+    }
+    const now = this.timeControl.now();
+    const center = this.centerLatLon();
+    const state = environmentAt(now, center.latitude, center.longitude);
+    const dir = globeSunDirection(now);
+    this.globeSunLight.direction = dir.scale(-1);
+    this.globeSunLight.diffuse = state.palette.sunColor;
+    this.globeSunLight.intensity = clamp(state.palette.sunIntensity, 0.1, 1.5) * 0.72;
+    this.globeHemi.intensity = clamp(state.palette.hemiIntensity, 0.34, 0.92);
+    this.globeHemi.diffuse = state.palette.hemiSky;
+    this.globeHemi.groundColor = state.palette.hemiGround;
+  }
+
+  // -- ground world ----------------------------------------------------------
+
+  private ensureGroundScene(): void {
+    if (this.groundScene) {
+      return;
+    }
+    const scene = new Scene(this.engine);
+    scene.clearColor = new Color4(0.35, 0.55, 0.8, 1);
+    this.groundScene = scene;
+    this.groundCamera = new FreeCamera("ground-camera", new Vector3(0, 4, 9), scene);
+    this.groundCamera.maxZ = 9000;
+    this.groundCamera.minZ = 0.1;
+    this.textures = createProceduralTextures(scene);
+    this.envLighting = new EnvironmentLighting(scene);
+    this.sky = new SkyRig(scene, this.textures, 30);
+    this.vegetation = new VegetationField(scene, this.textures, this.sampler);
+    this.controls = new GroundControls(
+      this.canvas,
+      {
+        joystickBase: el("joystick"),
+        joystickKnob: el("joystickKnob"),
+        btnJump: el("btnJump"),
+        btnRun: el("btnRun"),
+        btnCam: el("btnCam"),
+      },
+      {
+        onSettingsChanged: (s) => {
+          this.settings = s;
+          if (s.quality !== this.diagnostics.qualityPreset) {
+            this.applyQuality(s.quality, true);
+          }
+        },
+      },
+    );
+    this.controls.settings = this.settings;
+    this.controls.installSettingsPanel();
+    this.rebuildShadowGenerator();
+  }
+
+  private rebuildShadowGenerator(): void {
+    if (!this.groundScene || !this.envLighting) {
+      return;
+    }
+    this.shadowGen?.dispose();
+    this.shadowGen = null;
+    if (!this.quality.shadows) {
+      return;
+    }
+    const sg = new ShadowGenerator(this.quality.shadowSize, this.envLighting.sun);
+    sg.useBlurExponentialShadowMap = true;
+    sg.blurKernel = 8;
+    sg.setDarkness(0.35);
+    this.shadowGen = sg;
+    this.registerShadowCasters();
+  }
+
+  private registerShadowCasters(): void {
+    if (!this.shadowGen || !this.vegetation || !this.player || !this.groundScene) {
+      return;
+    }
+    for (const mesh of this.vegetation.getSpawnedMeshes()) {
+      this.shadowGen.addShadowCaster(mesh);
+    }
+    const root: Node = this.player.root;
+    const isDescendant = (node: Node): boolean => {
+      let cur: Node | null = node;
+      while (cur) {
+        if (cur === root) return true;
+        cur = cur.parent;
+      }
+      return false;
+    };
+    for (const mesh of this.groundScene.meshes) {
+      if (isDescendant(mesh)) {
+        this.shadowGen.addShadowCaster(mesh);
+      }
+    }
+  }
+
+  /** ENU (x=east, z=-north) -> geodetic, via the current frame. */
+  private enuToGeo(x: number, z: number, up = 0): GeodeticPosition {
+    const f = this.frame as LocalTangentFrame;
+    return f.localToGeodetic(x, -z, up);
+  }
+
+  /** Effective walkable ground height at an ENU position (wading-aware). */
+  private groundHeightAtENU(x: number, z: number): number {
+    const geo = this.enuToGeo(x, z);
+    const gh = this.sampler.groundHeightAt(geo.latitude, geo.longitude);
+    const bh = this.sampler.baseHeightAt(geo.latitude, geo.longitude);
+    const sea = !Number.isNaN(bh) && bh < -0.3;
+    return sea ? Math.max(gh, 0) : gh;
+  }
+
+  private inWaterAtENU(x: number, z: number): boolean {
+    const geo = this.enuToGeo(x, z);
+    const bh = this.sampler.baseHeightAt(geo.latitude, geo.longitude);
+    return !Number.isNaN(bh) && bh < -0.3;
+  }
+
+  /**
+   * (Re)build patch + vegetation centred at lat/lon. When `keepPlayerGeo`
+   * is given, the player is re-placed at that geographic position in the
+   * new frame (used on recentre/quality change).
+   */
+  private buildWorldAt(
+    lat: number,
+    lon: number,
+    keepPlayerGeo: GeodeticPosition | null,
+  ): void {
+    const scene = this.groundScene as Scene;
+    const textures = this.textures as ProceduralTextures;
+    const q = this.quality;
+    this.patch?.dispose();
+    const frame = new LocalTangentFrame(lat, lon, 0);
+    this.patch = buildGroundPatch(scene, textures, this.sampler, lat, lon, {
+      extentHalf: q.extentHalf,
+      segments: q.segments,
+    });
+    const veg = this.vegetation as VegetationField;
+    veg.rebuild(lat, lon, frame, q.vegRadius, {
+      trees: q.trees,
+      rocks: q.rocks,
+      bushes: q.bushes,
+    });
+    this.frame = frame;
+    this.anchorLat = lat;
+    this.anchorLon = lon;
+
+    const groundH = this.sampler.groundHeightAt(lat, lon);
+    this.sky?.anchorClouds(new Vector3(0, groundH, 0));
+
+    if (this.player) {
+      let pos: Vector3;
+      if (keepPlayerGeo) {
+        const enu = frame.geodeticToLocal(
+          keepPlayerGeo.latitude,
+          keepPlayerGeo.longitude,
+          keepPlayerGeo.height,
+        );
+        pos = new Vector3(enu.x, enu.z, -enu.y);
+      } else {
+        pos = new Vector3(0, this.groundHeightAtENU(0, 0), 0);
+      }
+      this.player.placeAt(pos, keepPlayerGeo ? this.player.yaw : 0);
+      veg.refreshGrass(
+        keepPlayerGeo ? keepPlayerGeo.latitude : lat,
+        keepPlayerGeo ? keepPlayerGeo.longitude : lon,
+        frame,
+        q.grassRadius,
+        q.grassCap,
+      );
+      this.cameraSnapped = true;
+    }
+    this.registerShadowCasters();
+  }
+
+  private anchorBabylon(lat: number, lon: number): { position: Vector3; alpha: number; beta: number } {
+    const ecef = geodeticToEcef(lat, lon, 0);
+    const pos = ecefToBabylon(ecef.x, ecef.y, ecef.z);
+    pos.normalize().scaleInPlace(GLOBE_RADIUS);
+    const alpha = Math.atan2(pos.z, pos.x);
+    const beta = Math.acos(clamp(pos.y / GLOBE_RADIUS, -1, 1));
+    return { position: pos, alpha, beta };
+  }
+
+  private tweenCamera(durationMs: number, apply: (k: number) => void): Promise<void> {
+    return new Promise((resolve) => {
+      const t0 = performance.now();
+      const step = (t: number): void => {
+        const k = clamp((t - t0) / durationMs, 0, 1);
+        apply(easeInOutCubic(k));
+        if (k < 1) {
+          requestAnimationFrame(step);
+        } else {
+          resolve();
+        }
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  async descendTo(lat: number, lon: number): Promise<void> {
+    if (this.mode === "to-ground" || this.mode === "to-globe") {
+      return;
+    }
+    const fromGround = this.mode === "ground";
+    this.mode = "to-ground";
+    this.controls?.setEnabled(false);
+    this.setVeil(true, `Descending to ${formatLatLon(lat, lon)}…`);
+    try {
+      await this.landcoverPromise;
+      await this.sampler.preloadAround(lat, lon);
+      this.ensureGroundScene();
+      const scene = this.groundScene as Scene;
+      if (!this.player) {
+        const spawnH = this.sampler.groundHeightAt(lat, lon);
+        this.player = new Player(scene, this.textures as ProceduralTextures, new Vector3(0, spawnH, 0));
+        this.registerShadowCasters();
+      }
+      this.buildWorldAt(lat, lon, null);
+      if (this.controls) {
+        this.controls.yaw = 0;
+        this.controls.elevation = 0.34;
+        this.controls.distance = 7.5;
+        this.controls.settings = this.settings;
+      }
+      this.smoothTarget = this.player.position.add(new Vector3(0, 1.55, 0));
+      this.cameraSnapped = true;
+
+      if (!fromGround) {
+        // Animated flight: current globe view -> hover over the anchor.
+        this.camera.detachControl();
+        const start = {
+          alpha: this.camera.alpha,
+          beta: this.camera.beta,
+          radius: this.camera.radius,
+          target: this.camera.getTarget().clone(),
+        };
+        const anchor = this.anchorBabylon(lat, lon);
+        const endAlpha = anchor.alpha + Math.PI * 2 *
+          Math.round((start.alpha - anchor.alpha) / (Math.PI * 2));
+        const endBeta = clamp(anchor.beta, 0.18, Math.PI - 0.18);
+        const endRadius = GLOBE_RADIUS * 1.02;
+        await this.tweenCamera(2300, (k) => {
+          this.camera.alpha = start.alpha + (endAlpha - start.alpha) * k;
+          this.camera.beta = start.beta + (endBeta - start.beta) * k;
+          this.camera.radius = start.radius + (endRadius - start.radius) * k;
+          this.camera.setTarget(
+            Vector3.Lerp(start.target, anchor.position, k),
+          );
+        });
+      }
+    } catch (error) {
+      this.mode = fromGround ? "ground" : "globe";
+      this.setVeil(false);
+      if (!fromGround) {
+        this.camera.attachControl(this.canvas, true);
+      }
+      throw error;
+    }
+    this.mode = "ground";
+    document.body.classList.add("mode-ground");
+    this.controls?.setEnabled(true);
+    this.setVeil(false);
+    this.lastGroundHudText = "";
+  }
+
+  async returnToGlobe(): Promise<void> {
+    if (this.mode !== "ground") {
+      return;
+    }
+    this.mode = "to-globe";
+    this.controls?.setEnabled(false);
+    this.setVeil(true, "Returning to orbit…");
+    document.body.classList.remove("mode-ground");
+    const anchor = this.anchorBabylon(this.anchorLat, this.anchorLon);
+    this.camera.alpha = anchor.alpha;
+    this.camera.beta = clamp(anchor.beta, 0.18, Math.PI - 0.18);
+    this.camera.radius = GLOBE_RADIUS * 1.02;
+    this.camera.setTarget(anchor.position);
+    this.mode = "globe";
+    this.setVeil(false);
+    const endAlpha = INIT_ALPHA + Math.PI * 2 *
+      Math.round((this.camera.alpha - INIT_ALPHA) / (Math.PI * 2));
+    const start = {
+      alpha: this.camera.alpha,
+      beta: this.camera.beta,
+      radius: this.camera.radius,
+      target: this.camera.getTarget().clone(),
+    };
+    await this.tweenCamera(1700, (k) => {
+      this.camera.alpha = start.alpha + (endAlpha - start.alpha) * k;
+      this.camera.beta = start.beta + (INIT_BETA - start.beta) * k;
+      this.camera.radius = start.radius + (INIT_RADIUS - start.radius) * k;
+      this.camera.setTarget(Vector3.Lerp(start.target, Vector3.Zero(), k));
+    });
+    this.camera.attachControl(this.canvas, true);
+  }
+
+  private applyQuality(name: QualityName, rebuild: boolean): void {
+    this.quality = QUALITY[name];
+    this.settings.quality = name;
+    this.diagnostics.qualityPreset = name;
+    this.engine.setHardwareScalingLevel(1 / this.quality.pixelRatio);
+    if (!this.groundScene) {
+      return;
+    }
+    this.rebuildShadowGenerator();
+    if (rebuild && this.player && this.frame) {
+      const geo = this.enuToGeo(this.player.position.x, this.player.position.z, this.player.position.y);
+      this.buildWorldAt(geo.latitude, geo.longitude, geo);
+    }
+  }
+
+  private updateGround(dt: number): void {
+    if (
+      !this.player || !this.frame || !this.controls || !this.envLighting ||
+      !this.sky || !this.groundCamera || !this.textures
+    ) {
+      return;
+    }
+    const player = this.player;
+    const frame = this.controls.poll();
+    const wish = this.controls.wishDirection(frame);
+
+    player.update(
+      dt,
+      {
+        wishDirX: wish.x,
+        wishDirZ: wish.z,
+        run: frame.run,
+        jumpPressed: frame.jumpPressed,
+      },
+      (x, z) => this.groundHeightAtENU(x, z),
+      this.vegetation?.obstacles ?? [],
+      this.controls.yaw,
+      (x, z) => this.inWaterAtENU(x, z),
+    );
+
+    const playerGeo = this.enuToGeo(player.position.x, player.position.z, player.position.y);
+    const state = environmentAt(this.timeControl.now(), playerGeo.latitude, playerGeo.longitude);
+    this.envLighting.apply(this.groundScene as Scene, state, player.position);
+    this.sky.update(state, player.position, Math.min(dt, 0.1));
+    animateWater(this.textures, this.elapsed);
+
+    // Camera rig: smoothed chase target + orbit offset, ground-clamped.
+    const target = player.position.add(new Vector3(0, 1.55, 0));
+    if (this.cameraSnapped) {
+      this.smoothTarget.copyFrom(target);
+      const off0 = cameraOffset(this.controls.yaw, this.controls.elevation);
+      this.smoothCamPos.copyFrom(
+        target.add(new Vector3(off0.x, off0.y, off0.z).scale(this.controls.distance)),
+      );
+      this.cameraSnapped = false;
+    }
+    const kt = 1 - Math.exp(-22 * dt);
+    this.smoothTarget.copyFrom(Vector3.Lerp(this.smoothTarget, target, kt));
+    const off = cameraOffset(this.controls.yaw, this.controls.elevation);
+    const desired = this.smoothTarget.add(
+      new Vector3(off.x, off.y, off.z).scale(this.controls.distance),
+    );
+    const minY = this.groundHeightAtENU(desired.x, desired.z) + 0.45;
+    if (desired.y < minY) {
+      desired.y = minY;
+    }
+    const kc = 1 - Math.exp(-18 * dt);
+    this.smoothCamPos.copyFrom(Vector3.Lerp(this.smoothCamPos, desired, kc));
+    const floorY = this.groundHeightAtENU(this.smoothCamPos.x, this.smoothCamPos.z) + 0.35;
+    if (this.smoothCamPos.y < floorY) {
+      this.smoothCamPos.y = floorY;
+    }
+    this.groundCamera.position.copyFrom(this.smoothCamPos);
+    this.groundCamera.setTarget(this.smoothTarget);
+
+    // Patch recentring when the player strays from the anchor.
+    const distFromAnchor = Math.hypot(player.position.x, player.position.z);
+    if (distFromAnchor > 650 && !this.recentering) {
+      this.recenter(playerGeo).catch((e) => {
+        this.diagnostics.recordError(e instanceof Error ? e.message : String(e));
+      });
+    }
+
+    // Grass carpet follows the player.
+    if (
+      this.vegetation &&
+      this.vegetation.grassStale(playerGeo.latitude, playerGeo.longitude)
+    ) {
+      this.vegetation.refreshGrass(
+        playerGeo.latitude,
+        playerGeo.longitude,
+        this.frame,
+        this.quality.grassRadius,
+        this.quality.grassCap,
+      );
+    }
+
+    this.updateGroundHud(playerGeo);
+  }
+
+  private async recenter(playerGeo: GeodeticPosition): Promise<void> {
+    this.recentering = true;
+    try {
+      await this.sampler.preloadAround(playerGeo.latitude, playerGeo.longitude);
+      this.buildWorldAt(playerGeo.latitude, playerGeo.longitude, playerGeo);
+    } finally {
+      this.recentering = false;
+    }
+  }
+
+  private updateGroundHud(playerGeo: GeodeticPosition): void {
+    const cls = this.sampler.classAt(playerGeo.latitude, playerGeo.longitude);
+    const h = Math.round(this.groundHeightAtENU(this.player?.position.x ?? 0, this.player?.position.z ?? 0));
+    const text = `${formatLatLon(playerGeo.latitude, playerGeo.longitude)} · ${h} m · ${LANDCOVER_NAMES[cls] ?? "terrain"}`;
+    if (text !== this.lastGroundHudText) {
+      this.lastGroundHudText = text;
+      el("groundCoordsChip").textContent = text;
+    }
+  }
+
+  // -- lifecycle -------------------------------------------------------------
 
   private installLifecycleHandlers(): void {
     window.addEventListener("resize", () => {
@@ -302,53 +896,133 @@ class EarthApp {
     });
   }
 
-  // -- UI ------------------------------------------------------------------
+  // -- UI --------------------------------------------------------------------
+
+  private panels(): HTMLElement[] {
+    return [el("panelData"), el("panelDiag"), el("panelSettings")];
+  }
+
+  private closeAllPanels(): void {
+    for (const p of this.panels()) {
+      p.classList.remove("open");
+    }
+  }
+
+  private togglePanel(panel: HTMLElement): void {
+    const opening = !panel.classList.contains("open");
+    this.closeAllPanels();
+    if (opening) {
+      panel.classList.add("open");
+      if (panel === el("panelDiag")) {
+        this.updateDiagnosticsPanel();
+      }
+    }
+  }
+
+  private setVeil(on: boolean, text?: string): void {
+    const veil = el("transitionVeil");
+    if (text) {
+      el("veilStatus").textContent = text;
+    }
+    veil.classList.toggle("on", on);
+  }
+
+  private toast(message: string): void {
+    const node = el("toast");
+    node.textContent = message;
+    node.classList.add("on");
+    window.clearTimeout(this.toastTimer);
+    this.toastTimer = window.setTimeout(() => node.classList.remove("on"), 4200);
+  }
 
   private wireUi(): void {
     const panelData = el("panelData");
     const panelDiag = el("panelDiag");
-    const toggle = (panel: HTMLElement): void => {
-      const opening = !panel.classList.contains("open");
-      panelData.classList.remove("open");
-      panelDiag.classList.remove("open");
-      if (opening) {
-        panel.classList.add("open");
-        if (panel === panelDiag) {
-          this.updateDiagnosticsPanel();
-        }
-      }
-    };
+    const panelSettings = el("panelSettings");
 
-    el("btnData").addEventListener("click", () => toggle(panelData));
-    el("btnDiag").addEventListener("click", () => toggle(panelDiag));
+    el("btnData").addEventListener("click", () => this.togglePanel(panelData));
+    el("btnDiag").addEventListener("click", () => this.togglePanel(panelDiag));
     el("btnCloseData").addEventListener("click", () => panelData.classList.remove("open"));
     el("btnCloseDiag").addEventListener("click", () => panelDiag.classList.remove("open"));
+    el("btnCloseSettings").addEventListener("click", () => panelSettings.classList.remove("open"));
+    el("btnGroundData").addEventListener("click", () => this.togglePanel(panelData));
+    el("btnGroundSettings").addEventListener("click", () => this.togglePanel(panelSettings));
+    el("btnGlobe").addEventListener("click", () => {
+      void this.returnToGlobe().catch(() => undefined);
+    });
     el("btnReset").addEventListener("click", () => {
       this.camera.alpha = INIT_ALPHA;
       this.camera.beta = INIT_BETA;
       this.camera.radius = INIT_RADIUS;
       this.camera.setTarget(Vector3.Zero());
     });
+    el("btnDescend").addEventListener("click", () => {
+      if (this.selected && this.mode === "globe") {
+        void this.descendTo(this.selected.latitude, this.selected.longitude).catch((e) => {
+          this.diagnostics.recordError(e instanceof Error ? e.message : String(e));
+          this.toast("Could not descend there — try another point.");
+          this.camera.attachControl(this.canvas, true);
+        });
+      }
+    });
     el("errorReloadBtn").addEventListener("click", () => window.location.reload());
+
+    // Time controls (ground HUD).
+    const timeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>(".time-btn"));
+    for (const btn of timeButtons) {
+      btn.addEventListener("click", () => {
+        const kind = btn.dataset.time;
+        switch (kind) {
+          case "paused":
+            this.timeControl.setMode("paused");
+            break;
+          case "real":
+            this.timeControl.setMode("real");
+            break;
+          case "fast60":
+            this.timeControl.setMode("fast", 60);
+            break;
+          case "fast300":
+            this.timeControl.setMode("fast", 300);
+            break;
+          case "noon":
+            this.timeControl.setLocalTime(12, this.anchorLon);
+            break;
+          case "midnight":
+            this.timeControl.setLocalTime(0, this.anchorLon);
+            break;
+        }
+        if (kind && kind !== "noon" && kind !== "midnight") {
+          for (const b of timeButtons) {
+            b.classList.toggle("active", b === btn);
+          }
+        }
+      });
+    }
 
     document.addEventListener("keydown", (evt) => {
       if (evt.key === "Escape") {
-        panelData.classList.remove("open");
-        panelDiag.classList.remove("open");
+        const anyOpen = this.panels().some((p) => p.classList.contains("open"));
+        if (anyOpen) {
+          this.closeAllPanels();
+        } else if (this.mode === "ground") {
+          void this.returnToGlobe().catch(() => undefined);
+        }
       }
     });
 
-    // UTC clock chip (real time control arrives in Milestone 4).
-    const clock = el("clockChip");
+    // UTC clock chips (simulated time in ground mode, real time on globe).
     const tick = (): void => {
-      const now = new Date();
       const pad = (v: number): string => String(v).padStart(2, "0");
-      clock.textContent = `${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}:${pad(now.getUTCSeconds())} UTC`;
+      const fmt = (d: Date): string =>
+        `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())} UTC`;
+      const inGround = this.mode === "ground" || this.mode === "to-ground";
+      el("clockChip").textContent = fmt(inGround ? this.timeControl.now() : new Date());
+      el("groundClock").textContent = fmt(this.timeControl.now());
     };
     tick();
     window.setInterval(tick, 1000);
 
-    // Keep the diagnostics panel fresh while it is open.
     window.setInterval(() => {
       if (panelDiag.classList.contains("open")) {
         this.updateDiagnosticsPanel();
@@ -366,6 +1040,7 @@ class EarthApp {
     const stats = this.tileClient?.stats;
     const babylonVersion =
       (Engine as unknown as { Version?: string }).Version ?? "8.49.7 (pinned in package.json)";
+    const veg = this.vegetation?.counts;
     const lines = [
       `EARTH web ${APP_VERSION}`,
       `Build SHA: ${BUILD_SHA}`,
@@ -375,6 +1050,12 @@ class EarthApp {
       `Device pixel ratio: ${window.devicePixelRatio}`,
       `Canvas: ${this.canvas.width} x ${this.canvas.height}`,
       `Quality preset: ${this.diagnostics.qualityPreset}`,
+      `Mode: ${this.mode}`,
+      `Simulated time: ${this.timeControl.now().toISOString()}`,
+      this.player
+        ? `Anchor: ${this.anchorLat.toFixed(4)}, ${this.anchorLon.toFixed(4)}`
+        : "Anchor: — (globe)",
+      veg ? `Vegetation: trees=${veg.trees} rocks=${veg.rocks} bushes=${veg.bushes} grass=${veg.grassBlades}` : "Vegetation: —",
       `Base URL: ${import.meta.env.BASE_URL}`,
       "Tiles:",
       stats

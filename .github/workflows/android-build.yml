@@ -115,7 +115,7 @@ jobs:
             --buildMethod=EARTH.Editor.EarthBuildScript.BuildReleaseAndroid \
             --buildsPath=Build \
             --buildName=EARTH-${{ steps.version.outputs.name }}-arm64 \
-            --customParameters="-buildOutput Build/Android -buildVersion ${{ steps.version.outputs.name }} -buildVersionCode ${{ steps.version.outputs.code }}" \
+            --customParameters="-buildOutput Build/Android -buildVersion ${{ steps.version.outputs.name }} -buildVersionCode ${{ steps.version.outputs.code }} -earthAllowDebugSigning 1" \
             --androidExportType=androidPackage \
             --androidVersionCode=${{ steps.version.outputs.code }} \
             --androidKeystoreBase64="$ANDROID_KEYSTORE_BASE64" \

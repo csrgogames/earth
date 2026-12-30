@@ -202,9 +202,19 @@ namespace EARTH.Editor
             string keyPassword = FirstEnvironmentVariable(
                 "ANDROID_KEY_PASSWORD", "ANDROID_KEYALIAS_PASS");
 
-            bool allowDebugSigning = string.Equals(
-                Environment.GetEnvironmentVariable("EARTH_ALLOW_DEBUG_SIGNING"),
-                "1", StringComparison.Ordinal);
+            // The environment variable is the documented switch, but in
+            // CI the value passed through the CLI's --dockerEnv did not
+            // reach the editor process, while custom editor parameters
+            // demonstrably do (the version arguments arrive through the
+            // same channel).  Accept the -earthAllowDebugSigning editor
+            // argument as an equivalent, explicit opt-in.
+            bool allowDebugSigning =
+                string.Equals(
+                    Environment.GetEnvironmentVariable("EARTH_ALLOW_DEBUG_SIGNING"),
+                    "1", StringComparison.Ordinal) ||
+                string.Equals(
+                    ArgumentValue("-earthAllowDebugSigning"),
+                    "1", StringComparison.Ordinal);
 
             if (string.IsNullOrEmpty(keystoreBase64) || string.IsNullOrEmpty(keystorePassword) ||
                 string.IsNullOrEmpty(keyAlias) || string.IsNullOrEmpty(keyPassword))

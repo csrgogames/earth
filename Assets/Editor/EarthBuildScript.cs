@@ -507,12 +507,19 @@ namespace EARTH.Editor
 
             if (!badging.Contains("launchable-activity:"))
             {
-                throw new BuildFailedException(
-                    "EARTH: aapt reports no launchable activity in the APK; " +
-                    "the app would install but not appear in the launcher.");
+                // aapt badging only reports launchable *activities*, not
+                // activity-alias entries, so its absence is not fatal by
+                // itself; the merged-manifest component check below is
+                // authoritative.  Logged here so the badging shape is
+                // visible in CI either way.
+                Debug.Log(
+                    "EARTH badging: no launchable-activity line " +
+                    "(activity-alias entries are not reported by aapt).");
             }
-
-            Debug.Log("EARTH: aapt confirmed a launchable activity.");
+            else
+            {
+                Debug.Log("EARTH: aapt confirmed a launchable activity.");
+            }
 
             string xmltree = RunToolCapturingOutput(
                 aapt, $"dump xmltree \"{apkPath}\" AndroidManifest.xml");

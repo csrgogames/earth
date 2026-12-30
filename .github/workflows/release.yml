@@ -1,0 +1,170 @@
+name: release
+
+# Publishes a signed Android release.
+#
+# The release assets are the APK, its checksum and the release manifest that
+# the in-app updater reads.  The manifest carries the SHA-256 of the APK and
+# the release tag, so the client can verify what it downloads before it
+# hands it to Android's installer.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The release tag, for example v1.0.1"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: build and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: check out the repository
+        uses: actions/checkout@v4
+
+      - name: set up python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: run the geospatial test suite
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r DataPipeline/requirements.txt
+          python -m pip install -r Tools/requirements.txt
+          python -m pytest Tests/Geospatial -q
+
+      - name: stage the offline data packs
+        run: python Tools/stage_unity_data.py
+
+      - name: check the unity credentials are configured
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        run: |
+          configured() { [ -n "$1" ] && echo yes || echo no; }
+          echo "UNITY_LICENSE configured: $(configured "$UNITY_LICENSE")"
+          echo "UNITY_EMAIL configured: $(configured "$UNITY_EMAIL")"
+          echo "UNITY_PASSWORD configured: $(configured "$UNITY_PASSWORD")"
+          echo "UNITY_SERIAL configured: $(configured "$UNITY_SERIAL")"
+          if [ -z "$UNITY_LICENSE" ] && [ -z "$UNITY_SERIAL" ] && { [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; }; then
+            echo "::error::No usable Unity licence strategy is configured. Set UNITY_EMAIL and UNITY_PASSWORD for a Personal licence, UNITY_SERIAL with them for a Professional licence, or UNITY_LICENSE to a valid Enterprise/Industry .ulf contents. See Documentation/RELEASE_PROCESS.md."
+            exit 1
+          fi
+
+      - name: activate the unity licence
+        uses: game-ci/unity-activate@v3.0.0-beta.1
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          unityVersion: "6000.0.40f1"
+
+      - name: resolve the release metadata
+        id: meta
+        run: |
+          TAG="${{ github.event.inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          fi
+          VERSION="${TAG#v}"
+          CODE="$(git rev-list --count HEAD)"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+
+      - name: download the game-ci cli
+        run: |
+          mkdir -p "$RUNNER_TEMP/game-ci-cli"
+          curl -fsSL "https://github.com/game-ci/cli/releases/download/v0.1.86/game-ci-linux-x64.tar.gz" -o "$RUNNER_TEMP/game-ci-cli/cli.tar.gz"
+          tar -xzf "$RUNNER_TEMP/game-ci-cli/cli.tar.gz" -C "$RUNNER_TEMP/game-ci-cli"
+
+      - name: build the application
+        id: build
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set +e
+          "$RUNNER_TEMP/game-ci-cli/game-ci" build --engine=unity . \
+            --engineVersion=6000.0.40f1 \
+            --targetPlatform=Android \
+            --buildMethod=EARTH.Editor.EarthBuildScript.BuildReleaseAndroid \
+            --buildsPath=Build \
+            --buildName=EARTH-${{ steps.meta.outputs.version }}-arm64 \
+            --customParameters="-buildOutput Build/Android -buildVersion ${{ steps.meta.outputs.version }} -buildVersionCode ${{ steps.meta.outputs.code }}" \
+            --androidExportType=androidPackage \
+            --androidVersionCode=${{ steps.meta.outputs.code }} \
+            --androidKeystoreBase64="$ANDROID_KEYSTORE_BASE64" \
+            --androidKeystorePassword="$ANDROID_KEYSTORE_PASSWORD" \
+            --androidKeyAlias="$ANDROID_KEY_ALIAS" \
+            --androidKeyAliasPassword="$ANDROID_KEY_PASSWORD" \
+            --dockerShmSize=1025m \
+            --dockerEnv "EARTH_REPOSITORY=${{ github.repository }}" \
+            > cli-build.log 2>&1
+          code=$?
+          echo "game-ci cli exit code: $code" >> cli-build.log
+          tail -60 cli-build.log
+          exit $code
+
+      - name: surface build errors as annotations
+        if: failure()
+        run: |
+          set +e
+          if [ -f cli-build.log ]; then
+            # Unity's progress output uses carriage returns and very long
+            # lines, which mangle annotations; normalise first.  Two
+            # small annotations: the log tail carries most of the signal,
+            # and GitHub caps annotation size, so keep them short.
+            tr -d '\r' < cli-build.log | cut -c1-200 > /tmp/cli-build-clean.log
+            { echo "=== cli-build.log (tail) ==="; tail -40 /tmp/cli-build-clean.log; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/build-msg.txt
+            echo "::error::$(cat /tmp/build-msg.txt)"
+            n=$(grep -nEi 'EARTH build step|BuildFailedException|EARTH build: result|FAILURE:|What went wrong|Execution failed|Error building|Aborting batchmode' /tmp/cli-build-clean.log | head -1 | cut -d: -f1)
+            { echo "=== cli-build.log (around the failure, first match line ${n:-none}) ==="; if [ -n "$n" ]; then start=$(( n > 30 ? n - 30 : 1 )); sed -n "${start},$((n + 12))p" /tmp/cli-build-clean.log; else grep -vEi 'validationexceptions|start importing|licensing::' /tmp/cli-build-clean.log | grep -Ei 'error|exception|failed|unexpected|exit code' | head -40; fi; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/build-msg.txt
+            echo "::error::$(cat /tmp/build-msg.txt)"
+          fi
+
+      - name: publish the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: EARTH ${{ steps.meta.outputs.version }}
+          body_path: CHANGELOG.md
+          draft: false
+          prerelease: ${{ contains(steps.meta.outputs.version, '-') }}
+          files: |
+            Build/Android/*.apk
+            Build/Android/release-manifest.json
+            Build/Android/SHA256SUMS.txt
+
+      - name: verify the published assets
+        run: |
+          set -eu
+          gh release download "${{ steps.meta.outputs.tag }}" \
+            --dir release-check --pattern '*.apk' --pattern 'release-manifest.json'
+          sha256sum release-check/*.apk
+          python - <<'PY'
+          import json, pathlib, sys
+          manifest = json.loads(pathlib.Path("release-check/release-manifest.json").read_text())
+          for key in ("schema", "app_id", "version_name", "version_code",
+                      "release_tag", "apk_url", "sha256", "apk_size_bytes"):
+              assert key in manifest, f"the manifest is missing {key}"
+          print("the published manifest is complete")
+          PY

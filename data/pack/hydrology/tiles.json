@@ -1,0 +1,7633 @@
+{
+  "compressed": true,
+  "format": "earth-hydrology-pack/1",
+  "levels": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "licence": "Public domain (Natural Earth terms of use)",
+  "source_dataset": "Natural Earth 1:10m rivers and lakes",
+  "source_resolution": "1:10m",
+  "tile_count": 846,
+  "tiles": [
+    {
+      "byte_size": 1097600,
+      "compressed": true,
+      "feature_count": 1661,
+      "level": 0,
+      "path": "0/0/0.hyd",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "byte_size": 1352191,
+      "compressed": true,
+      "feature_count": 1982,
+      "level": 0,
+      "path": "0/1/0.hyd",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "byte_size": 439418,
+      "compressed": true,
+      "feature_count": 875,
+      "level": 1,
+      "path": "1/0/1.hyd",
+      "x": 0,
+      "y": 1
+    },
+    {
+      "byte_size": 229153,
+      "compressed": true,
+      "feature_count": 241,
+      "level": 1,
+      "path": "1/1/0.hyd",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "byte_size": 425538,
+      "compressed": true,
+      "feature_count": 565,
+      "level": 1,
+      "path": "1/1/1.hyd",
+      "x": 1,
+      "y": 1
+    },
+    {
+      "byte_size": 136455,
+      "compressed": true,
+      "feature_count": 193,
+      "level": 1,
+      "path": "1/2/0.hyd",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "byte_size": 706876,
+      "compressed": true,
+      "feature_count": 1104,
+      "level": 1,
+      "path": "1/2/1.hyd",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "byte_size": 100295,
+      "compressed": true,
+      "feature_count": 179,
+      "level": 1,
+      "path": "1/3/0.hyd",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "byte_size": 404433,
+      "compressed": true,
+      "feature_count": 541,
+      "level": 1,
+      "path": "1/3/1.hyd",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "byte_size": 43965,
+      "compressed": true,
+      "feature_count": 82,
+      "level": 2,
+      "path": "2/0/3.hyd",
+      "x": 0,
+      "y": 3
+    },
+    {
+      "byte_size": 131012,
+      "compressed": true,
+      "feature_count": 284,
+      "level": 2,
+      "path": "2/1/2.hyd",
+      "x": 1,
+      "y": 2
+    },
+    {
+      "byte_size": 262479,
+      "compressed": true,
+      "feature_count": 529,
+      "level": 2,
+      "path": "2/1/3.hyd",
+      "x": 1,
+      "y": 3
+    },
+    {
+      "byte_size": 8881,
+      "compressed": true,
+      "feature_count": 16,
+      "level": 2,
+      "path": "2/2/0.hyd",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "byte_size": 196492,
+      "compressed": true,
+      "feature_count": 210,
+      "level": 2,
+      "path": "2/2/1.hyd",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "byte_size": 139348,
+      "compressed": true,
+      "feature_count": 223,
+      "level": 2,
+      "path": "2/2/2.hyd",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "byte_size": 216799,
+      "compressed": true,
+      "feature_count": 249,
+      "level": 2,
+      "path": "2/2/3.hyd",
+      "x": 2,
+      "y": 3
+    },
+    {
+      "byte_size": 23962,
+      "compressed": true,
+      "feature_count": 24,
+      "level": 2,
+      "path": "2/3/1.hyd",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "byte_size": 61911,
+      "compressed": true,
+      "feature_count": 75,
+      "level": 2,
+      "path": "2/3/2.hyd",
+      "x": 3,
+      "y": 2
+    },
+    {
+      "byte_size": 6152,
+      "compressed": true,
+      "feature_count": 26,
+      "level": 2,
+      "path": "2/3/3.hyd",
+      "x": 3,
+      "y": 3
+    },
+    {
+      "byte_size": 132714,
+      "compressed": true,
+      "feature_count": 185,
+      "level": 2,
+      "path": "2/4/1.hyd",
+      "x": 4,
+      "y": 1
+    },
+    {
+      "byte_size": 156604,
+      "compressed": true,
+      "feature_count": 232,
+      "level": 2,
+      "path": "2/4/2.hyd",
+      "x": 4,
+      "y": 2
+    },
+    {
+      "byte_size": 262403,
+      "compressed": true,
+      "feature_count": 472,
+      "level": 2,
+      "path": "2/4/3.hyd",
+      "x": 4,
+      "y": 3
+    },
+    {
+      "byte_size": 152,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 2,
+      "path": "2/5/0.hyd",
+      "x": 5,
+      "y": 0
+    },
+    {
+      "byte_size": 3661,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 2,
+      "path": "2/5/1.hyd",
+      "x": 5,
+      "y": 1
+    },
+    {
+      "byte_size": 138105,
+      "compressed": true,
+      "feature_count": 217,
+      "level": 2,
+      "path": "2/5/2.hyd",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "byte_size": 146274,
+      "compressed": true,
+      "feature_count": 213,
+      "level": 2,
+      "path": "2/5/3.hyd",
+      "x": 5,
+      "y": 3
+    },
+    {
+      "byte_size": 25986,
+      "compressed": true,
+      "feature_count": 41,
+      "level": 2,
+      "path": "2/6/1.hyd",
+      "x": 6,
+      "y": 1
+    },
+    {
+      "byte_size": 195543,
+      "compressed": true,
+      "feature_count": 306,
+      "level": 2,
+      "path": "2/6/2.hyd",
+      "x": 6,
+      "y": 2
+    },
+    {
+      "byte_size": 160054,
+      "compressed": true,
+      "feature_count": 188,
+      "level": 2,
+      "path": "2/6/3.hyd",
+      "x": 6,
+      "y": 3
+    },
+    {
+      "byte_size": 6451,
+      "compressed": true,
+      "feature_count": 18,
+      "level": 2,
+      "path": "2/7/0.hyd",
+      "x": 7,
+      "y": 0
+    },
+    {
+      "byte_size": 68042,
+      "compressed": true,
+      "feature_count": 127,
+      "level": 2,
+      "path": "2/7/1.hyd",
+      "x": 7,
+      "y": 1
+    },
+    {
+      "byte_size": 1721,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 2,
+      "path": "2/7/2.hyd",
+      "x": 7,
+      "y": 2
+    },
+    {
+      "byte_size": 44643,
+      "compressed": true,
+      "feature_count": 56,
+      "level": 2,
+      "path": "2/7/3.hyd",
+      "x": 7,
+      "y": 3
+    },
+    {
+      "byte_size": 12138,
+      "compressed": true,
+      "feature_count": 37,
+      "level": 3,
+      "path": "3/0/6.hyd",
+      "x": 0,
+      "y": 6
+    },
+    {
+      "byte_size": 778,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 3,
+      "path": "3/0/7.hyd",
+      "x": 0,
+      "y": 7
+    },
+    {
+      "byte_size": 26323,
+      "compressed": true,
+      "feature_count": 44,
+      "level": 3,
+      "path": "3/1/6.hyd",
+      "x": 1,
+      "y": 6
+    },
+    {
+      "byte_size": 4862,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 3,
+      "path": "3/1/7.hyd",
+      "x": 1,
+      "y": 7
+    },
+    {
+      "byte_size": 23816,
+      "compressed": true,
+      "feature_count": 66,
+      "level": 3,
+      "path": "3/2/5.hyd",
+      "x": 2,
+      "y": 5
+    },
+    {
+      "byte_size": 73843,
+      "compressed": true,
+      "feature_count": 118,
+      "level": 3,
+      "path": "3/2/6.hyd",
+      "x": 2,
+      "y": 6
+    },
+    {
+      "byte_size": 4958,
+      "compressed": true,
+      "feature_count": 18,
+      "level": 3,
+      "path": "3/2/7.hyd",
+      "x": 2,
+      "y": 7
+    },
+    {
+      "byte_size": 19646,
+      "compressed": true,
+      "feature_count": 54,
+      "level": 3,
+      "path": "3/3/4.hyd",
+      "x": 3,
+      "y": 4
+    },
+    {
+      "byte_size": 86689,
+      "compressed": true,
+      "feature_count": 170,
+      "level": 3,
+      "path": "3/3/5.hyd",
+      "x": 3,
+      "y": 5
+    },
+    {
+      "byte_size": 177185,
+      "compressed": true,
+      "feature_count": 391,
+      "level": 3,
+      "path": "3/3/6.hyd",
+      "x": 3,
+      "y": 6
+    },
+    {
+      "byte_size": 6237,
+      "compressed": true,
+      "feature_count": 22,
+      "level": 3,
+      "path": "3/3/7.hyd",
+      "x": 3,
+      "y": 7
+    },
+    {
+      "byte_size": 8592,
+      "compressed": true,
+      "feature_count": 16,
+      "level": 3,
+      "path": "3/4/1.hyd",
+      "x": 4,
+      "y": 1
+    },
+    {
+      "byte_size": 9857,
+      "compressed": true,
+      "feature_count": 26,
+      "level": 3,
+      "path": "3/4/2.hyd",
+      "x": 4,
+      "y": 2
+    },
+    {
+      "byte_size": 35399,
+      "compressed": true,
+      "feature_count": 24,
+      "level": 3,
+      "path": "3/4/3.hyd",
+      "x": 4,
+      "y": 3
+    },
+    {
+      "byte_size": 39053,
+      "compressed": true,
+      "feature_count": 48,
+      "level": 3,
+      "path": "3/4/4.hyd",
+      "x": 4,
+      "y": 4
+    },
+    {
+      "byte_size": 72811,
+      "compressed": true,
+      "feature_count": 144,
+      "level": 3,
+      "path": "3/4/5.hyd",
+      "x": 4,
+      "y": 5
+    },
+    {
+      "byte_size": 115017,
+      "compressed": true,
+      "feature_count": 215,
+      "level": 3,
+      "path": "3/4/6.hyd",
+      "x": 4,
+      "y": 6
+    },
+    {
+      "byte_size": 2904,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 3,
+      "path": "3/4/7.hyd",
+      "x": 4,
+      "y": 7
+    },
+    {
+      "byte_size": 381,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 3,
+      "path": "3/5/1.hyd",
+      "x": 5,
+      "y": 1
+    },
+    {
+      "byte_size": 48467,
+      "compressed": true,
+      "feature_count": 59,
+      "level": 3,
+      "path": "3/5/2.hyd",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "byte_size": 102508,
+      "compressed": true,
+      "feature_count": 120,
+      "level": 3,
+      "path": "3/5/3.hyd",
+      "x": 5,
+      "y": 3
+    },
+    {
+      "byte_size": 26364,
+      "compressed": true,
+      "feature_count": 36,
+      "level": 3,
+      "path": "3/5/4.hyd",
+      "x": 5,
+      "y": 4
+    },
+    {
+      "byte_size": 508,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 3,
+      "path": "3/5/5.hyd",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "byte_size": 99001,
+      "compressed": true,
+      "feature_count": 29,
+      "level": 3,
+      "path": "3/5/6.hyd",
+      "x": 5,
+      "y": 6
+    },
+    {
+      "byte_size": 273,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 3,
+      "path": "3/6/2.hyd",
+      "x": 6,
+      "y": 2
+    },
+    {
+      "byte_size": 23785,
+      "compressed": true,
+      "feature_count": 24,
+      "level": 3,
+      "path": "3/6/3.hyd",
+      "x": 6,
+      "y": 3
+    },
+    {
+      "byte_size": 48015,
+      "compressed": true,
+      "feature_count": 43,
+      "level": 3,
+      "path": "3/7/4.hyd",
+      "x": 7,
+      "y": 4
+    },
+    {
+      "byte_size": 13450,
+      "compressed": true,
+      "feature_count": 32,
+      "level": 3,
+      "path": "3/7/5.hyd",
+      "x": 7,
+      "y": 5
+    },
+    {
+      "byte_size": 6152,
+      "compressed": true,
+      "feature_count": 26,
+      "level": 3,
+      "path": "3/7/6.hyd",
+      "x": 7,
+      "y": 6
+    },
+    {
+      "byte_size": 3790,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 3,
+      "path": "3/8/2.hyd",
+      "x": 8,
+      "y": 2
+    },
+    {
+      "byte_size": 33651,
+      "compressed": true,
+      "feature_count": 43,
+      "level": 3,
+      "path": "3/8/3.hyd",
+      "x": 8,
+      "y": 3
+    },
+    {
+      "byte_size": 48624,
+      "compressed": true,
+      "feature_count": 63,
+      "level": 3,
+      "path": "3/8/4.hyd",
+      "x": 8,
+      "y": 4
+    },
+    {
+      "byte_size": 12593,
+      "compressed": true,
+      "feature_count": 30,
+      "level": 3,
+      "path": "3/8/5.hyd",
+      "x": 8,
+      "y": 5
+    },
+    {
+      "byte_size": 92015,
+      "compressed": true,
+      "feature_count": 200,
+      "level": 3,
+      "path": "3/8/6.hyd",
+      "x": 8,
+      "y": 6
+    },
+    {
+      "byte_size": 2748,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 3,
+      "path": "3/8/7.hyd",
+      "x": 8,
+      "y": 7
+    },
+    {
+      "byte_size": 17007,
+      "compressed": true,
+      "feature_count": 32,
+      "level": 3,
+      "path": "3/9/2.hyd",
+      "x": 9,
+      "y": 2
+    },
+    {
+      "byte_size": 78433,
+      "compressed": true,
+      "feature_count": 114,
+      "level": 3,
+      "path": "3/9/3.hyd",
+      "x": 9,
+      "y": 3
+    },
+    {
+      "byte_size": 51133,
+      "compressed": true,
+      "feature_count": 79,
+      "level": 3,
+      "path": "3/9/4.hyd",
+      "x": 9,
+      "y": 4
+    },
+    {
+      "byte_size": 44148,
+      "compressed": true,
+      "feature_count": 70,
+      "level": 3,
+      "path": "3/9/5.hyd",
+      "x": 9,
+      "y": 5
+    },
+    {
+      "byte_size": 154197,
+      "compressed": true,
+      "feature_count": 249,
+      "level": 3,
+      "path": "3/9/6.hyd",
+      "x": 9,
+      "y": 6
+    },
+    {
+      "byte_size": 12575,
+      "compressed": true,
+      "feature_count": 31,
+      "level": 3,
+      "path": "3/9/7.hyd",
+      "x": 9,
+      "y": 7
+    },
+    {
+      "byte_size": 333,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 3,
+      "path": "3/10/2.hyd",
+      "x": 10,
+      "y": 2
+    },
+    {
+      "byte_size": 3406,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 3,
+      "path": "3/10/3.hyd",
+      "x": 10,
+      "y": 3
+    },
+    {
+      "byte_size": 1193,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 3,
+      "path": "3/10/4.hyd",
+      "x": 10,
+      "y": 4
+    },
+    {
+      "byte_size": 24955,
+      "compressed": true,
+      "feature_count": 35,
+      "level": 3,
+      "path": "3/10/5.hyd",
+      "x": 10,
+      "y": 5
+    },
+    {
+      "byte_size": 74372,
+      "compressed": true,
+      "feature_count": 98,
+      "level": 3,
+      "path": "3/10/6.hyd",
+      "x": 10,
+      "y": 6
+    },
+    {
+      "byte_size": 907,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 3,
+      "path": "3/10/7.hyd",
+      "x": 10,
+      "y": 7
+    },
+    {
+      "byte_size": 152,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 3,
+      "path": "3/11/1.hyd",
+      "x": 11,
+      "y": 1
+    },
+    {
+      "byte_size": 27595,
+      "compressed": true,
+      "feature_count": 55,
+      "level": 3,
+      "path": "3/11/4.hyd",
+      "x": 11,
+      "y": 4
+    },
+    {
+      "byte_size": 84289,
+      "compressed": true,
+      "feature_count": 139,
+      "level": 3,
+      "path": "3/11/5.hyd",
+      "x": 11,
+      "y": 5
+    },
+    {
+      "byte_size": 65227,
+      "compressed": true,
+      "feature_count": 104,
+      "level": 3,
+      "path": "3/11/6.hyd",
+      "x": 11,
+      "y": 6
+    },
+    {
+      "byte_size": 6065,
+      "compressed": true,
+      "feature_count": 19,
+      "level": 3,
+      "path": "3/11/7.hyd",
+      "x": 11,
+      "y": 7
+    },
+    {
+      "byte_size": 2979,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 3,
+      "path": "3/12/3.hyd",
+      "x": 12,
+      "y": 3
+    },
+    {
+      "byte_size": 43825,
+      "compressed": true,
+      "feature_count": 74,
+      "level": 3,
+      "path": "3/12/4.hyd",
+      "x": 12,
+      "y": 4
+    },
+    {
+      "byte_size": 90244,
+      "compressed": true,
+      "feature_count": 124,
+      "level": 3,
+      "path": "3/12/5.hyd",
+      "x": 12,
+      "y": 5
+    },
+    {
+      "byte_size": 73655,
+      "compressed": true,
+      "feature_count": 79,
+      "level": 3,
+      "path": "3/12/6.hyd",
+      "x": 12,
+      "y": 6
+    },
+    {
+      "byte_size": 16976,
+      "compressed": true,
+      "feature_count": 34,
+      "level": 3,
+      "path": "3/12/7.hyd",
+      "x": 12,
+      "y": 7
+    },
+    {
+      "byte_size": 9739,
+      "compressed": true,
+      "feature_count": 18,
+      "level": 3,
+      "path": "3/13/2.hyd",
+      "x": 13,
+      "y": 2
+    },
+    {
+      "byte_size": 13249,
+      "compressed": true,
+      "feature_count": 21,
+      "level": 3,
+      "path": "3/13/3.hyd",
+      "x": 13,
+      "y": 3
+    },
+    {
+      "byte_size": 6110,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 3,
+      "path": "3/13/4.hyd",
+      "x": 13,
+      "y": 4
+    },
+    {
+      "byte_size": 55103,
+      "compressed": true,
+      "feature_count": 125,
+      "level": 3,
+      "path": "3/13/5.hyd",
+      "x": 13,
+      "y": 5
+    },
+    {
+      "byte_size": 59468,
+      "compressed": true,
+      "feature_count": 71,
+      "level": 3,
+      "path": "3/13/6.hyd",
+      "x": 13,
+      "y": 6
+    },
+    {
+      "byte_size": 9854,
+      "compressed": true,
+      "feature_count": 20,
+      "level": 3,
+      "path": "3/13/7.hyd",
+      "x": 13,
+      "y": 7
+    },
+    {
+      "byte_size": 27176,
+      "compressed": true,
+      "feature_count": 39,
+      "level": 3,
+      "path": "3/14/2.hyd",
+      "x": 14,
+      "y": 2
+    },
+    {
+      "byte_size": 17149,
+      "compressed": true,
+      "feature_count": 20,
+      "level": 3,
+      "path": "3/14/3.hyd",
+      "x": 14,
+      "y": 3
+    },
+    {
+      "byte_size": 1721,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 3,
+      "path": "3/14/5.hyd",
+      "x": 14,
+      "y": 5
+    },
+    {
+      "byte_size": 22305,
+      "compressed": true,
+      "feature_count": 26,
+      "level": 3,
+      "path": "3/14/6.hyd",
+      "x": 14,
+      "y": 6
+    },
+    {
+      "byte_size": 10411,
+      "compressed": true,
+      "feature_count": 19,
+      "level": 3,
+      "path": "3/14/7.hyd",
+      "x": 14,
+      "y": 7
+    },
+    {
+      "byte_size": 6451,
+      "compressed": true,
+      "feature_count": 18,
+      "level": 3,
+      "path": "3/15/1.hyd",
+      "x": 15,
+      "y": 1
+    },
+    {
+      "byte_size": 23244,
+      "compressed": true,
+      "feature_count": 68,
+      "level": 3,
+      "path": "3/15/2.hyd",
+      "x": 15,
+      "y": 2
+    },
+    {
+      "byte_size": 8427,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 3,
+      "path": "3/15/6.hyd",
+      "x": 15,
+      "y": 6
+    },
+    {
+      "byte_size": 3366,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 3,
+      "path": "3/15/7.hyd",
+      "x": 15,
+      "y": 7
+    },
+    {
+      "byte_size": 12139,
+      "compressed": true,
+      "feature_count": 37,
+      "level": 4,
+      "path": "4/1/13.hyd",
+      "x": 1,
+      "y": 13
+    },
+    {
+      "byte_size": 779,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 4,
+      "path": "4/1/14.hyd",
+      "x": 1,
+      "y": 14
+    },
+    {
+      "byte_size": 14530,
+      "compressed": true,
+      "feature_count": 24,
+      "level": 4,
+      "path": "4/2/13.hyd",
+      "x": 2,
+      "y": 13
+    },
+    {
+      "byte_size": 4270,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 4,
+      "path": "4/2/14.hyd",
+      "x": 2,
+      "y": 14
+    },
+    {
+      "byte_size": 11849,
+      "compressed": true,
+      "feature_count": 22,
+      "level": 4,
+      "path": "4/3/13.hyd",
+      "x": 3,
+      "y": 13
+    },
+    {
+      "byte_size": 677,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 4,
+      "path": "4/3/14.hyd",
+      "x": 3,
+      "y": 14
+    },
+    {
+      "byte_size": 827,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 4,
+      "path": "4/4/11.hyd",
+      "x": 4,
+      "y": 11
+    },
+    {
+      "byte_size": 2544,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 4,
+      "path": "4/4/12.hyd",
+      "x": 4,
+      "y": 12
+    },
+    {
+      "byte_size": 18765,
+      "compressed": true,
+      "feature_count": 36,
+      "level": 4,
+      "path": "4/4/13.hyd",
+      "x": 4,
+      "y": 13
+    },
+    {
+      "byte_size": 3544,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 4,
+      "path": "4/4/14.hyd",
+      "x": 4,
+      "y": 14
+    },
+    {
+      "byte_size": 1693,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 4,
+      "path": "4/5/10.hyd",
+      "x": 5,
+      "y": 10
+    },
+    {
+      "byte_size": 21587,
+      "compressed": true,
+      "feature_count": 60,
+      "level": 4,
+      "path": "4/5/11.hyd",
+      "x": 5,
+      "y": 11
+    },
+    {
+      "byte_size": 23833,
+      "compressed": true,
+      "feature_count": 47,
+      "level": 4,
+      "path": "4/5/12.hyd",
+      "x": 5,
+      "y": 12
+    },
+    {
+      "byte_size": 28706,
+      "compressed": true,
+      "feature_count": 42,
+      "level": 4,
+      "path": "4/5/13.hyd",
+      "x": 5,
+      "y": 13
+    },
+    {
+      "byte_size": 1525,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 4,
+      "path": "4/5/14.hyd",
+      "x": 5,
+      "y": 14
+    },
+    {
+      "byte_size": 5255,
+      "compressed": true,
+      "feature_count": 19,
+      "level": 4,
+      "path": "4/6/9.hyd",
+      "x": 6,
+      "y": 9
+    },
+    {
+      "byte_size": 15061,
+      "compressed": true,
+      "feature_count": 45,
+      "level": 4,
+      "path": "4/6/10.hyd",
+      "x": 6,
+      "y": 10
+    },
+    {
+      "byte_size": 24860,
+      "compressed": true,
+      "feature_count": 70,
+      "level": 4,
+      "path": "4/6/11.hyd",
+      "x": 6,
+      "y": 11
+    },
+    {
+      "byte_size": 30112,
+      "compressed": true,
+      "feature_count": 76,
+      "level": 4,
+      "path": "4/6/12.hyd",
+      "x": 6,
+      "y": 12
+    },
+    {
+      "byte_size": 54442,
+      "compressed": true,
+      "feature_count": 108,
+      "level": 4,
+      "path": "4/6/13.hyd",
+      "x": 6,
+      "y": 13
+    },
+    {
+      "byte_size": 4480,
+      "compressed": true,
+      "feature_count": 17,
+      "level": 4,
+      "path": "4/6/14.hyd",
+      "x": 6,
+      "y": 14
+    },
+    {
+      "byte_size": 14475,
+      "compressed": true,
+      "feature_count": 36,
+      "level": 4,
+      "path": "4/7/9.hyd",
+      "x": 7,
+      "y": 9
+    },
+    {
+      "byte_size": 17888,
+      "compressed": true,
+      "feature_count": 31,
+      "level": 4,
+      "path": "4/7/10.hyd",
+      "x": 7,
+      "y": 10
+    },
+    {
+      "byte_size": 28295,
+      "compressed": true,
+      "feature_count": 39,
+      "level": 4,
+      "path": "4/7/11.hyd",
+      "x": 7,
+      "y": 11
+    },
+    {
+      "byte_size": 52742,
+      "compressed": true,
+      "feature_count": 135,
+      "level": 4,
+      "path": "4/7/12.hyd",
+      "x": 7,
+      "y": 12
+    },
+    {
+      "byte_size": 39332,
+      "compressed": true,
+      "feature_count": 94,
+      "level": 4,
+      "path": "4/7/13.hyd",
+      "x": 7,
+      "y": 13
+    },
+    {
+      "byte_size": 1825,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 4,
+      "path": "4/7/14.hyd",
+      "x": 7,
+      "y": 14
+    },
+    {
+      "byte_size": 645,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 4,
+      "path": "4/8/7.hyd",
+      "x": 8,
+      "y": 7
+    },
+    {
+      "byte_size": 8029,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 4,
+      "path": "4/8/8.hyd",
+      "x": 8,
+      "y": 8
+    },
+    {
+      "byte_size": 8965,
+      "compressed": true,
+      "feature_count": 18,
+      "level": 4,
+      "path": "4/8/9.hyd",
+      "x": 8,
+      "y": 9
+    },
+    {
+      "byte_size": 14115,
+      "compressed": true,
+      "feature_count": 47,
+      "level": 4,
+      "path": "4/8/10.hyd",
+      "x": 8,
+      "y": 10
+    },
+    {
+      "byte_size": 41784,
+      "compressed": true,
+      "feature_count": 77,
+      "level": 4,
+      "path": "4/8/11.hyd",
+      "x": 8,
+      "y": 11
+    },
+    {
+      "byte_size": 28937,
+      "compressed": true,
+      "feature_count": 49,
+      "level": 4,
+      "path": "4/8/12.hyd",
+      "x": 8,
+      "y": 12
+    },
+    {
+      "byte_size": 1482,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 4,
+      "path": "4/8/13.hyd",
+      "x": 8,
+      "y": 13
+    },
+    {
+      "byte_size": 2093,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 4,
+      "path": "4/8/14.hyd",
+      "x": 8,
+      "y": 14
+    },
+    {
+      "byte_size": 8592,
+      "compressed": true,
+      "feature_count": 16,
+      "level": 4,
+      "path": "4/9/3.hyd",
+      "x": 9,
+      "y": 3
+    },
+    {
+      "byte_size": 7934,
+      "compressed": true,
+      "feature_count": 22,
+      "level": 4,
+      "path": "4/9/4.hyd",
+      "x": 9,
+      "y": 4
+    },
+    {
+      "byte_size": 1915,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 4,
+      "path": "4/9/5.hyd",
+      "x": 9,
+      "y": 5
+    },
+    {
+      "byte_size": 7676,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 4,
+      "path": "4/9/6.hyd",
+      "x": 9,
+      "y": 6
+    },
+    {
+      "byte_size": 26924,
+      "compressed": true,
+      "feature_count": 16,
+      "level": 4,
+      "path": "4/9/7.hyd",
+      "x": 9,
+      "y": 7
+    },
+    {
+      "byte_size": 21072,
+      "compressed": true,
+      "feature_count": 20,
+      "level": 4,
+      "path": "4/9/8.hyd",
+      "x": 9,
+      "y": 8
+    },
+    {
+      "byte_size": 1087,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 4,
+      "path": "4/9/9.hyd",
+      "x": 9,
+      "y": 9
+    },
+    {
+      "byte_size": 16942,
+      "compressed": true,
+      "feature_count": 36,
+      "level": 4,
+      "path": "4/9/11.hyd",
+      "x": 9,
+      "y": 11
+    },
+    {
+      "byte_size": 67925,
+      "compressed": true,
+      "feature_count": 149,
+      "level": 4,
+      "path": "4/9/12.hyd",
+      "x": 9,
+      "y": 12
+    },
+    {
+      "byte_size": 16359,
+      "compressed": true,
+      "feature_count": 23,
+      "level": 4,
+      "path": "4/9/13.hyd",
+      "x": 9,
+      "y": 13
+    },
+    {
+      "byte_size": 686,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 4,
+      "path": "4/9/14.hyd",
+      "x": 9,
+      "y": 14
+    },
+    {
+      "byte_size": 288,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 4,
+      "path": "4/9/15.hyd",
+      "x": 9,
+      "y": 15
+    },
+    {
+      "byte_size": 381,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 4,
+      "path": "4/10/3.hyd",
+      "x": 10,
+      "y": 3
+    },
+    {
+      "byte_size": 4779,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 4,
+      "path": "4/10/4.hyd",
+      "x": 10,
+      "y": 4
+    },
+    {
+      "byte_size": 17893,
+      "compressed": true,
+      "feature_count": 22,
+      "level": 4,
+      "path": "4/10/5.hyd",
+      "x": 10,
+      "y": 5
+    },
+    {
+      "byte_size": 18843,
+      "compressed": true,
+      "feature_count": 33,
+      "level": 4,
+      "path": "4/10/6.hyd",
+      "x": 10,
+      "y": 6
+    },
+    {
+      "byte_size": 21708,
+      "compressed": true,
+      "feature_count": 24,
+      "level": 4,
+      "path": "4/10/7.hyd",
+      "x": 10,
+      "y": 7
+    },
+    {
+      "byte_size": 20762,
+      "compressed": true,
+      "feature_count": 29,
+      "level": 4,
+      "path": "4/10/8.hyd",
+      "x": 10,
+      "y": 8
+    },
+    {
+      "byte_size": 509,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 4,
+      "path": "4/10/11.hyd",
+      "x": 10,
+      "y": 11
+    },
+    {
+      "byte_size": 98042,
+      "compressed": true,
+      "feature_count": 27,
+      "level": 4,
+      "path": "4/10/12.hyd",
+      "x": 10,
+      "y": 12
+    },
+    {
+      "byte_size": 666,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 4,
+      "path": "4/10/13.hyd",
+      "x": 10,
+      "y": 13
+    },
+    {
+      "byte_size": 148,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 4,
+      "path": "4/11/4.hyd",
+      "x": 11,
+      "y": 4
+    },
+    {
+      "byte_size": 25805,
+      "compressed": true,
+      "feature_count": 36,
+      "level": 4,
+      "path": "4/11/5.hyd",
+      "x": 11,
+      "y": 5
+    },
+    {
+      "byte_size": 43846,
+      "compressed": true,
+      "feature_count": 60,
+      "level": 4,
+      "path": "4/11/6.hyd",
+      "x": 11,
+      "y": 6
+    },
+    {
+      "byte_size": 17898,
+      "compressed": true,
+      "feature_count": 23,
+      "level": 4,
+      "path": "4/11/7.hyd",
+      "x": 11,
+      "y": 7
+    },
+    {
+      "byte_size": 5567,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 4,
+      "path": "4/11/8.hyd",
+      "x": 11,
+      "y": 8
+    },
+    {
+      "byte_size": 423,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 4,
+      "path": "4/11/12.hyd",
+      "x": 11,
+      "y": 12
+    },
+    {
+      "byte_size": 273,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 4,
+      "path": "4/12/5.hyd",
+      "x": 12,
+      "y": 5
+    },
+    {
+      "byte_size": 10746,
+      "compressed": true,
+      "feature_count": 15,
+      "level": 4,
+      "path": "4/12/6.hyd",
+      "x": 12,
+      "y": 6
+    },
+    {
+      "byte_size": 13180,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 4,
+      "path": "4/12/7.hyd",
+      "x": 12,
+      "y": 7
+    },
+    {
+      "byte_size": 1020,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 4,
+      "path": "4/14/8.hyd",
+      "x": 14,
+      "y": 8
+    },
+    {
+      "byte_size": 5784,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 4,
+      "path": "4/14/9.hyd",
+      "x": 14,
+      "y": 9
+    },
+    {
+      "byte_size": 612,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 4,
+      "path": "4/14/13.hyd",
+      "x": 14,
+      "y": 13
+    },
+    {
+      "byte_size": 27791,
+      "compressed": true,
+      "feature_count": 25,
+      "level": 4,
+      "path": "4/15/8.hyd",
+      "x": 15,
+      "y": 8
+    },
+    {
+      "byte_size": 13601,
+      "compressed": true,
+      "feature_count": 19,
+      "level": 4,
+      "path": "4/15/9.hyd",
+      "x": 15,
+      "y": 9
+    },
+    {
+      "byte_size": 1479,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 4,
+      "path": "4/15/10.hyd",
+      "x": 15,
+      "y": 10
+    },
+    {
+      "byte_size": 12093,
+      "compressed": true,
+      "feature_count": 28,
+      "level": 4,
+      "path": "4/15/11.hyd",
+      "x": 15,
+      "y": 11
+    },
+    {
+      "byte_size": 4909,
+      "compressed": true,
+      "feature_count": 17,
+      "level": 4,
+      "path": "4/15/12.hyd",
+      "x": 15,
+      "y": 12
+    },
+    {
+      "byte_size": 745,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 4,
+      "path": "4/15/13.hyd",
+      "x": 15,
+      "y": 13
+    },
+    {
+      "byte_size": 2046,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 4,
+      "path": "4/16/7.hyd",
+      "x": 16,
+      "y": 7
+    },
+    {
+      "byte_size": 18029,
+      "compressed": true,
+      "feature_count": 27,
+      "level": 4,
+      "path": "4/16/8.hyd",
+      "x": 16,
+      "y": 8
+    },
+    {
+      "byte_size": 4505,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 4,
+      "path": "4/16/9.hyd",
+      "x": 16,
+      "y": 9
+    },
+    {
+      "byte_size": 4406,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 4,
+      "path": "4/16/11.hyd",
+      "x": 16,
+      "y": 11
+    },
+    {
+      "byte_size": 29847,
+      "compressed": true,
+      "feature_count": 51,
+      "level": 4,
+      "path": "4/16/12.hyd",
+      "x": 16,
+      "y": 12
+    },
+    {
+      "byte_size": 3115,
+      "compressed": true,
+      "feature_count": 15,
+      "level": 4,
+      "path": "4/16/13.hyd",
+      "x": 16,
+      "y": 13
+    },
+    {
+      "byte_size": 276,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 4,
+      "path": "4/17/4.hyd",
+      "x": 17,
+      "y": 4
+    },
+    {
+      "byte_size": 3615,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 4,
+      "path": "4/17/5.hyd",
+      "x": 17,
+      "y": 5
+    },
+    {
+      "byte_size": 8339,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 4,
+      "path": "4/17/6.hyd",
+      "x": 17,
+      "y": 6
+    },
+    {
+      "byte_size": 23078,
+      "compressed": true,
+      "feature_count": 27,
+      "level": 4,
+      "path": "4/17/7.hyd",
+      "x": 17,
+      "y": 7
+    },
+    {
+      "byte_size": 22761,
+      "compressed": true,
+      "feature_count": 35,
+      "level": 4,
+      "path": "4/17/8.hyd",
+      "x": 17,
+      "y": 8
+    },
+    {
+      "byte_size": 3382,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 4,
+      "path": "4/17/9.hyd",
+      "x": 17,
+      "y": 9
+    },
+    {
+      "byte_size": 8038,
+      "compressed": true,
+      "feature_count": 18,
+      "level": 4,
+      "path": "4/17/11.hyd",
+      "x": 17,
+      "y": 11
+    },
+    {
+      "byte_size": 26291,
+      "compressed": true,
+      "feature_count": 50,
+      "level": 4,
+      "path": "4/17/12.hyd",
+      "x": 17,
+      "y": 12
+    },
+    {
+      "byte_size": 32629,
+      "compressed": true,
+      "feature_count": 94,
+      "level": 4,
+      "path": "4/17/13.hyd",
+      "x": 17,
+      "y": 13
+    },
+    {
+      "byte_size": 2749,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 4,
+      "path": "4/17/14.hyd",
+      "x": 17,
+      "y": 14
+    },
+    {
+      "byte_size": 268,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 4,
+      "path": "4/18/4.hyd",
+      "x": 18,
+      "y": 4
+    },
+    {
+      "byte_size": 16527,
+      "compressed": true,
+      "feature_count": 31,
+      "level": 4,
+      "path": "4/18/5.hyd",
+      "x": 18,
+      "y": 5
+    },
+    {
+      "byte_size": 22704,
+      "compressed": true,
+      "feature_count": 37,
+      "level": 4,
+      "path": "4/18/6.hyd",
+      "x": 18,
+      "y": 6
+    },
+    {
+      "byte_size": 34942,
+      "compressed": true,
+      "feature_count": 47,
+      "level": 4,
+      "path": "4/18/7.hyd",
+      "x": 18,
+      "y": 7
+    },
+    {
+      "byte_size": 23463,
+      "compressed": true,
+      "feature_count": 36,
+      "level": 4,
+      "path": "4/18/8.hyd",
+      "x": 18,
+      "y": 8
+    },
+    {
+      "byte_size": 5077,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 4,
+      "path": "4/18/9.hyd",
+      "x": 18,
+      "y": 9
+    },
+    {
+      "byte_size": 8325,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 4,
+      "path": "4/18/10.hyd",
+      "x": 18,
+      "y": 10
+    },
+    {
+      "byte_size": 8427,
+      "compressed": true,
+      "feature_count": 17,
+      "level": 4,
+      "path": "4/18/11.hyd",
+      "x": 18,
+      "y": 11
+    },
+    {
+      "byte_size": 26766,
+      "compressed": true,
+      "feature_count": 53,
+      "level": 4,
+      "path": "4/18/12.hyd",
+      "x": 18,
+      "y": 12
+    },
+    {
+      "byte_size": 71607,
+      "compressed": true,
+      "feature_count": 115,
+      "level": 4,
+      "path": "4/18/13.hyd",
+      "x": 18,
+      "y": 13
+    },
+    {
+      "byte_size": 9774,
+      "compressed": true,
+      "feature_count": 23,
+      "level": 4,
+      "path": "4/18/14.hyd",
+      "x": 18,
+      "y": 14
+    },
+    {
+      "byte_size": 371,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 4,
+      "path": "4/19/5.hyd",
+      "x": 19,
+      "y": 5
+    },
+    {
+      "byte_size": 8486,
+      "compressed": true,
+      "feature_count": 18,
+      "level": 4,
+      "path": "4/19/6.hyd",
+      "x": 19,
+      "y": 6
+    },
+    {
+      "byte_size": 12059,
+      "compressed": true,
+      "feature_count": 27,
+      "level": 4,
+      "path": "4/19/7.hyd",
+      "x": 19,
+      "y": 7
+    },
+    {
+      "byte_size": 16515,
+      "compressed": true,
+      "feature_count": 25,
+      "level": 4,
+      "path": "4/19/8.hyd",
+      "x": 19,
+      "y": 8
+    },
+    {
+      "byte_size": 5999,
+      "compressed": true,
+      "feature_count": 25,
+      "level": 4,
+      "path": "4/19/9.hyd",
+      "x": 19,
+      "y": 9
+    },
+    {
+      "byte_size": 5583,
+      "compressed": true,
+      "feature_count": 16,
+      "level": 4,
+      "path": "4/19/10.hyd",
+      "x": 19,
+      "y": 10
+    },
+    {
+      "byte_size": 21545,
+      "compressed": true,
+      "feature_count": 30,
+      "level": 4,
+      "path": "4/19/11.hyd",
+      "x": 19,
+      "y": 11
+    },
+    {
+      "byte_size": 25431,
+      "compressed": true,
+      "feature_count": 30,
+      "level": 4,
+      "path": "4/19/12.hyd",
+      "x": 19,
+      "y": 12
+    },
+    {
+      "byte_size": 30105,
+      "compressed": true,
+      "feature_count": 72,
+      "level": 4,
+      "path": "4/19/13.hyd",
+      "x": 19,
+      "y": 13
+    },
+    {
+      "byte_size": 2810,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 4,
+      "path": "4/19/14.hyd",
+      "x": 19,
+      "y": 14
+    },
+    {
+      "byte_size": 333,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 4,
+      "path": "4/20/5.hyd",
+      "x": 20,
+      "y": 5
+    },
+    {
+      "byte_size": 3406,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 4,
+      "path": "4/20/6.hyd",
+      "x": 20,
+      "y": 6
+    },
+    {
+      "byte_size": 1193,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 4,
+      "path": "4/20/8.hyd",
+      "x": 20,
+      "y": 8
+    },
+    {
+      "byte_size": 6153,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 4,
+      "path": "4/20/10.hyd",
+      "x": 20,
+      "y": 10
+    },
+    {
+      "byte_size": 8120,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 4,
+      "path": "4/20/11.hyd",
+      "x": 20,
+      "y": 11
+    },
+    {
+      "byte_size": 22980,
+      "compressed": true,
+      "feature_count": 32,
+      "level": 4,
+      "path": "4/20/12.hyd",
+      "x": 20,
+      "y": 12
+    },
+    {
+      "byte_size": 16452,
+      "compressed": true,
+      "feature_count": 19,
+      "level": 4,
+      "path": "4/20/13.hyd",
+      "x": 20,
+      "y": 13
+    },
+    {
+      "byte_size": 750,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 4,
+      "path": "4/20/14.hyd",
+      "x": 20,
+      "y": 14
+    },
+    {
+      "byte_size": 1635,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 4,
+      "path": "4/21/10.hyd",
+      "x": 21,
+      "y": 10
+    },
+    {
+      "byte_size": 9164,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 4,
+      "path": "4/21/11.hyd",
+      "x": 21,
+      "y": 11
+    },
+    {
+      "byte_size": 15799,
+      "compressed": true,
+      "feature_count": 29,
+      "level": 4,
+      "path": "4/21/12.hyd",
+      "x": 21,
+      "y": 12
+    },
+    {
+      "byte_size": 19496,
+      "compressed": true,
+      "feature_count": 31,
+      "level": 4,
+      "path": "4/21/13.hyd",
+      "x": 21,
+      "y": 13
+    },
+    {
+      "byte_size": 224,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 4,
+      "path": "4/21/14.hyd",
+      "x": 21,
+      "y": 14
+    },
+    {
+      "byte_size": 152,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 4,
+      "path": "4/22/3.hyd",
+      "x": 22,
+      "y": 3
+    },
+    {
+      "byte_size": 378,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 4,
+      "path": "4/22/8.hyd",
+      "x": 22,
+      "y": 8
+    },
+    {
+      "byte_size": 13660,
+      "compressed": true,
+      "feature_count": 24,
+      "level": 4,
+      "path": "4/22/9.hyd",
+      "x": 22,
+      "y": 9
+    },
+    {
+      "byte_size": 25411,
+      "compressed": true,
+      "feature_count": 39,
+      "level": 4,
+      "path": "4/22/10.hyd",
+      "x": 22,
+      "y": 10
+    },
+    {
+      "byte_size": 16898,
+      "compressed": true,
+      "feature_count": 33,
+      "level": 4,
+      "path": "4/22/11.hyd",
+      "x": 22,
+      "y": 11
+    },
+    {
+      "byte_size": 18568,
+      "compressed": true,
+      "feature_count": 37,
+      "level": 4,
+      "path": "4/22/12.hyd",
+      "x": 22,
+      "y": 12
+    },
+    {
+      "byte_size": 16743,
+      "compressed": true,
+      "feature_count": 26,
+      "level": 4,
+      "path": "4/22/13.hyd",
+      "x": 22,
+      "y": 13
+    },
+    {
+      "byte_size": 1479,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 4,
+      "path": "4/22/14.hyd",
+      "x": 22,
+      "y": 14
+    },
+    {
+      "byte_size": 2289,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 4,
+      "path": "4/23/8.hyd",
+      "x": 23,
+      "y": 8
+    },
+    {
+      "byte_size": 11404,
+      "compressed": true,
+      "feature_count": 23,
+      "level": 4,
+      "path": "4/23/9.hyd",
+      "x": 23,
+      "y": 9
+    },
+    {
+      "byte_size": 31925,
+      "compressed": true,
+      "feature_count": 60,
+      "level": 4,
+      "path": "4/23/10.hyd",
+      "x": 23,
+      "y": 10
+    },
+    {
+      "byte_size": 9785,
+      "compressed": true,
+      "feature_count": 23,
+      "level": 4,
+      "path": "4/23/11.hyd",
+      "x": 23,
+      "y": 11
+    },
+    {
+      "byte_size": 17952,
+      "compressed": true,
+      "feature_count": 37,
+      "level": 4,
+      "path": "4/23/12.hyd",
+      "x": 23,
+      "y": 12
+    },
+    {
+      "byte_size": 12102,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 4,
+      "path": "4/23/13.hyd",
+      "x": 23,
+      "y": 13
+    },
+    {
+      "byte_size": 4675,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 4,
+      "path": "4/23/14.hyd",
+      "x": 23,
+      "y": 14
+    },
+    {
+      "byte_size": 305,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 4,
+      "path": "4/24/7.hyd",
+      "x": 24,
+      "y": 7
+    },
+    {
+      "byte_size": 1654,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 4,
+      "path": "4/24/8.hyd",
+      "x": 24,
+      "y": 8
+    },
+    {
+      "byte_size": 17846,
+      "compressed": true,
+      "feature_count": 35,
+      "level": 4,
+      "path": "4/24/9.hyd",
+      "x": 24,
+      "y": 9
+    },
+    {
+      "byte_size": 37091,
+      "compressed": true,
+      "feature_count": 50,
+      "level": 4,
+      "path": "4/24/10.hyd",
+      "x": 24,
+      "y": 10
+    },
+    {
+      "byte_size": 9263,
+      "compressed": true,
+      "feature_count": 28,
+      "level": 4,
+      "path": "4/24/11.hyd",
+      "x": 24,
+      "y": 11
+    },
+    {
+      "byte_size": 17793,
+      "compressed": true,
+      "feature_count": 31,
+      "level": 4,
+      "path": "4/24/12.hyd",
+      "x": 24,
+      "y": 12
+    },
+    {
+      "byte_size": 10924,
+      "compressed": true,
+      "feature_count": 18,
+      "level": 4,
+      "path": "4/24/13.hyd",
+      "x": 24,
+      "y": 13
+    },
+    {
+      "byte_size": 9282,
+      "compressed": true,
+      "feature_count": 25,
+      "level": 4,
+      "path": "4/24/14.hyd",
+      "x": 24,
+      "y": 14
+    },
+    {
+      "byte_size": 2777,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 4,
+      "path": "4/25/7.hyd",
+      "x": 25,
+      "y": 7
+    },
+    {
+      "byte_size": 4173,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 4,
+      "path": "4/25/8.hyd",
+      "x": 25,
+      "y": 8
+    },
+    {
+      "byte_size": 20119,
+      "compressed": true,
+      "feature_count": 30,
+      "level": 4,
+      "path": "4/25/9.hyd",
+      "x": 25,
+      "y": 9
+    },
+    {
+      "byte_size": 31370,
+      "compressed": true,
+      "feature_count": 36,
+      "level": 4,
+      "path": "4/25/10.hyd",
+      "x": 25,
+      "y": 10
+    },
+    {
+      "byte_size": 12599,
+      "compressed": true,
+      "feature_count": 23,
+      "level": 4,
+      "path": "4/25/11.hyd",
+      "x": 25,
+      "y": 11
+    },
+    {
+      "byte_size": 21748,
+      "compressed": true,
+      "feature_count": 26,
+      "level": 4,
+      "path": "4/25/12.hyd",
+      "x": 25,
+      "y": 12
+    },
+    {
+      "byte_size": 23597,
+      "compressed": true,
+      "feature_count": 19,
+      "level": 4,
+      "path": "4/25/13.hyd",
+      "x": 25,
+      "y": 13
+    },
+    {
+      "byte_size": 7775,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 4,
+      "path": "4/25/14.hyd",
+      "x": 25,
+      "y": 14
+    },
+    {
+      "byte_size": 1002,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 4,
+      "path": "4/26/4.hyd",
+      "x": 26,
+      "y": 4
+    },
+    {
+      "byte_size": 7241,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 4,
+      "path": "4/26/5.hyd",
+      "x": 26,
+      "y": 5
+    },
+    {
+      "byte_size": 286,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 4,
+      "path": "4/26/6.hyd",
+      "x": 26,
+      "y": 6
+    },
+    {
+      "byte_size": 3148,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 4,
+      "path": "4/26/7.hyd",
+      "x": 26,
+      "y": 7
+    },
+    {
+      "byte_size": 3785,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 4,
+      "path": "4/26/8.hyd",
+      "x": 26,
+      "y": 8
+    },
+    {
+      "byte_size": 1787,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 4,
+      "path": "4/26/9.hyd",
+      "x": 26,
+      "y": 9
+    },
+    {
+      "byte_size": 33809,
+      "compressed": true,
+      "feature_count": 86,
+      "level": 4,
+      "path": "4/26/10.hyd",
+      "x": 26,
+      "y": 10
+    },
+    {
+      "byte_size": 11580,
+      "compressed": true,
+      "feature_count": 24,
+      "level": 4,
+      "path": "4/26/11.hyd",
+      "x": 26,
+      "y": 11
+    },
+    {
+      "byte_size": 14057,
+      "compressed": true,
+      "feature_count": 30,
+      "level": 4,
+      "path": "4/26/12.hyd",
+      "x": 26,
+      "y": 12
+    },
+    {
+      "byte_size": 13993,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 4,
+      "path": "4/26/13.hyd",
+      "x": 26,
+      "y": 13
+    },
+    {
+      "byte_size": 5573,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 4,
+      "path": "4/26/14.hyd",
+      "x": 26,
+      "y": 14
+    },
+    {
+      "byte_size": 1495,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 4,
+      "path": "4/27/5.hyd",
+      "x": 27,
+      "y": 5
+    },
+    {
+      "byte_size": 9686,
+      "compressed": true,
+      "feature_count": 16,
+      "level": 4,
+      "path": "4/27/6.hyd",
+      "x": 27,
+      "y": 6
+    },
+    {
+      "byte_size": 617,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 4,
+      "path": "4/27/8.hyd",
+      "x": 27,
+      "y": 8
+    },
+    {
+      "byte_size": 9391,
+      "compressed": true,
+      "feature_count": 17,
+      "level": 4,
+      "path": "4/27/11.hyd",
+      "x": 27,
+      "y": 11
+    },
+    {
+      "byte_size": 21162,
+      "compressed": true,
+      "feature_count": 30,
+      "level": 4,
+      "path": "4/27/12.hyd",
+      "x": 27,
+      "y": 12
+    },
+    {
+      "byte_size": 10006,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 4,
+      "path": "4/27/13.hyd",
+      "x": 27,
+      "y": 13
+    },
+    {
+      "byte_size": 4367,
+      "compressed": true,
+      "feature_count": 15,
+      "level": 4,
+      "path": "4/27/14.hyd",
+      "x": 27,
+      "y": 14
+    },
+    {
+      "byte_size": 5583,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 4,
+      "path": "4/28/4.hyd",
+      "x": 28,
+      "y": 4
+    },
+    {
+      "byte_size": 9060,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 4,
+      "path": "4/28/5.hyd",
+      "x": 28,
+      "y": 5
+    },
+    {
+      "byte_size": 4343,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 4,
+      "path": "4/28/6.hyd",
+      "x": 28,
+      "y": 6
+    },
+    {
+      "byte_size": 11029,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 4,
+      "path": "4/28/7.hyd",
+      "x": 28,
+      "y": 7
+    },
+    {
+      "byte_size": 1722,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 4,
+      "path": "4/28/11.hyd",
+      "x": 28,
+      "y": 11
+    },
+    {
+      "byte_size": 8548,
+      "compressed": true,
+      "feature_count": 17,
+      "level": 4,
+      "path": "4/28/12.hyd",
+      "x": 28,
+      "y": 12
+    },
+    {
+      "byte_size": 7917,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 4,
+      "path": "4/28/13.hyd",
+      "x": 28,
+      "y": 13
+    },
+    {
+      "byte_size": 4535,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 4,
+      "path": "4/28/14.hyd",
+      "x": 28,
+      "y": 14
+    },
+    {
+      "byte_size": 3766,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 4,
+      "path": "4/29/4.hyd",
+      "x": 29,
+      "y": 4
+    },
+    {
+      "byte_size": 8807,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 4,
+      "path": "4/29/5.hyd",
+      "x": 29,
+      "y": 5
+    },
+    {
+      "byte_size": 1383,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 4,
+      "path": "4/29/6.hyd",
+      "x": 29,
+      "y": 6
+    },
+    {
+      "byte_size": 5941,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 4,
+      "path": "4/29/13.hyd",
+      "x": 29,
+      "y": 13
+    },
+    {
+      "byte_size": 5982,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 4,
+      "path": "4/29/14.hyd",
+      "x": 29,
+      "y": 14
+    },
+    {
+      "byte_size": 3903,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 4,
+      "path": "4/30/3.hyd",
+      "x": 30,
+      "y": 3
+    },
+    {
+      "byte_size": 293,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 4,
+      "path": "4/30/4.hyd",
+      "x": 30,
+      "y": 4
+    },
+    {
+      "byte_size": 1483,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 4,
+      "path": "4/30/12.hyd",
+      "x": 30,
+      "y": 12
+    },
+    {
+      "byte_size": 4684,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 4,
+      "path": "4/30/13.hyd",
+      "x": 30,
+      "y": 13
+    },
+    {
+      "byte_size": 2696,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 4,
+      "path": "4/30/14.hyd",
+      "x": 30,
+      "y": 14
+    },
+    {
+      "byte_size": 2721,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 4,
+      "path": "4/31/3.hyd",
+      "x": 31,
+      "y": 3
+    },
+    {
+      "byte_size": 23028,
+      "compressed": true,
+      "feature_count": 66,
+      "level": 4,
+      "path": "4/31/4.hyd",
+      "x": 31,
+      "y": 4
+    },
+    {
+      "byte_size": 2458,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 4,
+      "path": "4/31/13.hyd",
+      "x": 31,
+      "y": 13
+    },
+    {
+      "byte_size": 763,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 4,
+      "path": "4/31/14.hyd",
+      "x": 31,
+      "y": 14
+    },
+    {
+      "byte_size": 2849,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/2/26.hyd",
+      "x": 2,
+      "y": 26
+    },
+    {
+      "byte_size": 1386,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/2/27.hyd",
+      "x": 2,
+      "y": 27
+    },
+    {
+      "byte_size": 4929,
+      "compressed": true,
+      "feature_count": 21,
+      "level": 5,
+      "path": "5/3/26.hyd",
+      "x": 3,
+      "y": 26
+    },
+    {
+      "byte_size": 3238,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/3/27.hyd",
+      "x": 3,
+      "y": 27
+    },
+    {
+      "byte_size": 779,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/3/28.hyd",
+      "x": 3,
+      "y": 28
+    },
+    {
+      "byte_size": 4321,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 5,
+      "path": "5/4/26.hyd",
+      "x": 4,
+      "y": 26
+    },
+    {
+      "byte_size": 5584,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/4/27.hyd",
+      "x": 4,
+      "y": 27
+    },
+    {
+      "byte_size": 2605,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/4/28.hyd",
+      "x": 4,
+      "y": 28
+    },
+    {
+      "byte_size": 906,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/5/26.hyd",
+      "x": 5,
+      "y": 26
+    },
+    {
+      "byte_size": 4001,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/5/27.hyd",
+      "x": 5,
+      "y": 27
+    },
+    {
+      "byte_size": 1791,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/5/28.hyd",
+      "x": 5,
+      "y": 28
+    },
+    {
+      "byte_size": 352,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/6/26.hyd",
+      "x": 6,
+      "y": 26
+    },
+    {
+      "byte_size": 4057,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/6/27.hyd",
+      "x": 6,
+      "y": 27
+    },
+    {
+      "byte_size": 3182,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 5,
+      "path": "5/7/26.hyd",
+      "x": 7,
+      "y": 26
+    },
+    {
+      "byte_size": 4497,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/7/27.hyd",
+      "x": 7,
+      "y": 27
+    },
+    {
+      "byte_size": 677,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/7/28.hyd",
+      "x": 7,
+      "y": 28
+    },
+    {
+      "byte_size": 89,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/8/25.hyd",
+      "x": 8,
+      "y": 25
+    },
+    {
+      "byte_size": 4220,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/8/26.hyd",
+      "x": 8,
+      "y": 26
+    },
+    {
+      "byte_size": 3325,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/8/27.hyd",
+      "x": 8,
+      "y": 27
+    },
+    {
+      "byte_size": 1146,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/8/28.hyd",
+      "x": 8,
+      "y": 28
+    },
+    {
+      "byte_size": 827,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/9/23.hyd",
+      "x": 9,
+      "y": 23
+    },
+    {
+      "byte_size": 2512,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/9/25.hyd",
+      "x": 9,
+      "y": 25
+    },
+    {
+      "byte_size": 4646,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/9/26.hyd",
+      "x": 9,
+      "y": 26
+    },
+    {
+      "byte_size": 6582,
+      "compressed": true,
+      "feature_count": 18,
+      "level": 5,
+      "path": "5/9/27.hyd",
+      "x": 9,
+      "y": 27
+    },
+    {
+      "byte_size": 2462,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/9/28.hyd",
+      "x": 9,
+      "y": 28
+    },
+    {
+      "byte_size": 3706,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/10/22.hyd",
+      "x": 10,
+      "y": 22
+    },
+    {
+      "byte_size": 10020,
+      "compressed": true,
+      "feature_count": 29,
+      "level": 5,
+      "path": "5/10/23.hyd",
+      "x": 10,
+      "y": 23
+    },
+    {
+      "byte_size": 4443,
+      "compressed": true,
+      "feature_count": 15,
+      "level": 5,
+      "path": "5/10/24.hyd",
+      "x": 10,
+      "y": 24
+    },
+    {
+      "byte_size": 5847,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/10/25.hyd",
+      "x": 10,
+      "y": 25
+    },
+    {
+      "byte_size": 2900,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/10/26.hyd",
+      "x": 10,
+      "y": 26
+    },
+    {
+      "byte_size": 8244,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/10/27.hyd",
+      "x": 10,
+      "y": 27
+    },
+    {
+      "byte_size": 926,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/10/28.hyd",
+      "x": 10,
+      "y": 28
+    },
+    {
+      "byte_size": 1693,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/11/21.hyd",
+      "x": 11,
+      "y": 21
+    },
+    {
+      "byte_size": 3622,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/11/22.hyd",
+      "x": 11,
+      "y": 22
+    },
+    {
+      "byte_size": 4347,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/11/23.hyd",
+      "x": 11,
+      "y": 23
+    },
+    {
+      "byte_size": 6449,
+      "compressed": true,
+      "feature_count": 20,
+      "level": 5,
+      "path": "5/11/24.hyd",
+      "x": 11,
+      "y": 24
+    },
+    {
+      "byte_size": 7585,
+      "compressed": true,
+      "feature_count": 15,
+      "level": 5,
+      "path": "5/11/25.hyd",
+      "x": 11,
+      "y": 25
+    },
+    {
+      "byte_size": 6345,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/11/26.hyd",
+      "x": 11,
+      "y": 26
+    },
+    {
+      "byte_size": 11655,
+      "compressed": true,
+      "feature_count": 20,
+      "level": 5,
+      "path": "5/11/27.hyd",
+      "x": 11,
+      "y": 27
+    },
+    {
+      "byte_size": 685,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/11/28.hyd",
+      "x": 11,
+      "y": 28
+    },
+    {
+      "byte_size": 2731,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/12/20.hyd",
+      "x": 12,
+      "y": 20
+    },
+    {
+      "byte_size": 4726,
+      "compressed": true,
+      "feature_count": 19,
+      "level": 5,
+      "path": "5/12/21.hyd",
+      "x": 12,
+      "y": 21
+    },
+    {
+      "byte_size": 5030,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/12/22.hyd",
+      "x": 12,
+      "y": 22
+    },
+    {
+      "byte_size": 9854,
+      "compressed": true,
+      "feature_count": 37,
+      "level": 5,
+      "path": "5/12/23.hyd",
+      "x": 12,
+      "y": 23
+    },
+    {
+      "byte_size": 5629,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 5,
+      "path": "5/12/24.hyd",
+      "x": 12,
+      "y": 24
+    },
+    {
+      "byte_size": 8336,
+      "compressed": true,
+      "feature_count": 22,
+      "level": 5,
+      "path": "5/12/25.hyd",
+      "x": 12,
+      "y": 25
+    },
+    {
+      "byte_size": 8987,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/12/26.hyd",
+      "x": 12,
+      "y": 26
+    },
+    {
+      "byte_size": 17310,
+      "compressed": true,
+      "feature_count": 34,
+      "level": 5,
+      "path": "5/12/27.hyd",
+      "x": 12,
+      "y": 27
+    },
+    {
+      "byte_size": 3066,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 5,
+      "path": "5/12/28.hyd",
+      "x": 12,
+      "y": 28
+    },
+    {
+      "byte_size": 5256,
+      "compressed": true,
+      "feature_count": 19,
+      "level": 5,
+      "path": "5/13/19.hyd",
+      "x": 13,
+      "y": 19
+    },
+    {
+      "byte_size": 1881,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/13/20.hyd",
+      "x": 13,
+      "y": 20
+    },
+    {
+      "byte_size": 6029,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 5,
+      "path": "5/13/21.hyd",
+      "x": 13,
+      "y": 21
+    },
+    {
+      "byte_size": 5505,
+      "compressed": true,
+      "feature_count": 16,
+      "level": 5,
+      "path": "5/13/22.hyd",
+      "x": 13,
+      "y": 22
+    },
+    {
+      "byte_size": 4936,
+      "compressed": true,
+      "feature_count": 20,
+      "level": 5,
+      "path": "5/13/23.hyd",
+      "x": 13,
+      "y": 23
+    },
+    {
+      "byte_size": 5236,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/13/24.hyd",
+      "x": 13,
+      "y": 24
+    },
+    {
+      "byte_size": 11498,
+      "compressed": true,
+      "feature_count": 45,
+      "level": 5,
+      "path": "5/13/25.hyd",
+      "x": 13,
+      "y": 25
+    },
+    {
+      "byte_size": 18546,
+      "compressed": true,
+      "feature_count": 35,
+      "level": 5,
+      "path": "5/13/26.hyd",
+      "x": 13,
+      "y": 26
+    },
+    {
+      "byte_size": 9905,
+      "compressed": true,
+      "feature_count": 37,
+      "level": 5,
+      "path": "5/13/27.hyd",
+      "x": 13,
+      "y": 27
+    },
+    {
+      "byte_size": 1525,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/13/28.hyd",
+      "x": 13,
+      "y": 28
+    },
+    {
+      "byte_size": 600,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/14/18.hyd",
+      "x": 14,
+      "y": 18
+    },
+    {
+      "byte_size": 6604,
+      "compressed": true,
+      "feature_count": 20,
+      "level": 5,
+      "path": "5/14/19.hyd",
+      "x": 14,
+      "y": 19
+    },
+    {
+      "byte_size": 5512,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 5,
+      "path": "5/14/20.hyd",
+      "x": 14,
+      "y": 20
+    },
+    {
+      "byte_size": 4117,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/14/21.hyd",
+      "x": 14,
+      "y": 21
+    },
+    {
+      "byte_size": 5248,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/14/22.hyd",
+      "x": 14,
+      "y": 22
+    },
+    {
+      "byte_size": 6446,
+      "compressed": true,
+      "feature_count": 16,
+      "level": 5,
+      "path": "5/14/23.hyd",
+      "x": 14,
+      "y": 23
+    },
+    {
+      "byte_size": 7656,
+      "compressed": true,
+      "feature_count": 17,
+      "level": 5,
+      "path": "5/14/24.hyd",
+      "x": 14,
+      "y": 24
+    },
+    {
+      "byte_size": 20617,
+      "compressed": true,
+      "feature_count": 40,
+      "level": 5,
+      "path": "5/14/25.hyd",
+      "x": 14,
+      "y": 25
+    },
+    {
+      "byte_size": 11487,
+      "compressed": true,
+      "feature_count": 24,
+      "level": 5,
+      "path": "5/14/26.hyd",
+      "x": 14,
+      "y": 26
+    },
+    {
+      "byte_size": 21190,
+      "compressed": true,
+      "feature_count": 56,
+      "level": 5,
+      "path": "5/14/27.hyd",
+      "x": 14,
+      "y": 27
+    },
+    {
+      "byte_size": 347,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/14/28.hyd",
+      "x": 14,
+      "y": 28
+    },
+    {
+      "byte_size": 3771,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/15/18.hyd",
+      "x": 15,
+      "y": 18
+    },
+    {
+      "byte_size": 3672,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/15/19.hyd",
+      "x": 15,
+      "y": 19
+    },
+    {
+      "byte_size": 8281,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/15/21.hyd",
+      "x": 15,
+      "y": 21
+    },
+    {
+      "byte_size": 10428,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/15/22.hyd",
+      "x": 15,
+      "y": 22
+    },
+    {
+      "byte_size": 6166,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/15/23.hyd",
+      "x": 15,
+      "y": 23
+    },
+    {
+      "byte_size": 15890,
+      "compressed": true,
+      "feature_count": 50,
+      "level": 5,
+      "path": "5/15/24.hyd",
+      "x": 15,
+      "y": 24
+    },
+    {
+      "byte_size": 8914,
+      "compressed": true,
+      "feature_count": 38,
+      "level": 5,
+      "path": "5/15/25.hyd",
+      "x": 15,
+      "y": 25
+    },
+    {
+      "byte_size": 2076,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/15/26.hyd",
+      "x": 15,
+      "y": 26
+    },
+    {
+      "byte_size": 4902,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/15/27.hyd",
+      "x": 15,
+      "y": 27
+    },
+    {
+      "byte_size": 1549,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/15/28.hyd",
+      "x": 15,
+      "y": 28
+    },
+    {
+      "byte_size": 552,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/16/17.hyd",
+      "x": 16,
+      "y": 17
+    },
+    {
+      "byte_size": 7287,
+      "compressed": true,
+      "feature_count": 17,
+      "level": 5,
+      "path": "5/16/18.hyd",
+      "x": 16,
+      "y": 18
+    },
+    {
+      "byte_size": 7340,
+      "compressed": true,
+      "feature_count": 23,
+      "level": 5,
+      "path": "5/16/21.hyd",
+      "x": 16,
+      "y": 21
+    },
+    {
+      "byte_size": 11201,
+      "compressed": true,
+      "feature_count": 20,
+      "level": 5,
+      "path": "5/16/22.hyd",
+      "x": 16,
+      "y": 22
+    },
+    {
+      "byte_size": 6250,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 5,
+      "path": "5/16/23.hyd",
+      "x": 16,
+      "y": 23
+    },
+    {
+      "byte_size": 10383,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 5,
+      "path": "5/16/24.hyd",
+      "x": 16,
+      "y": 24
+    },
+    {
+      "byte_size": 5269,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/16/25.hyd",
+      "x": 16,
+      "y": 25
+    },
+    {
+      "byte_size": 1482,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/16/27.hyd",
+      "x": 16,
+      "y": 27
+    },
+    {
+      "byte_size": 646,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/17/15.hyd",
+      "x": 17,
+      "y": 15
+    },
+    {
+      "byte_size": 221,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/17/16.hyd",
+      "x": 17,
+      "y": 16
+    },
+    {
+      "byte_size": 7390,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/17/17.hyd",
+      "x": 17,
+      "y": 17
+    },
+    {
+      "byte_size": 1800,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/17/18.hyd",
+      "x": 17,
+      "y": 18
+    },
+    {
+      "byte_size": 1008,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/17/20.hyd",
+      "x": 17,
+      "y": 20
+    },
+    {
+      "byte_size": 5921,
+      "compressed": true,
+      "feature_count": 21,
+      "level": 5,
+      "path": "5/17/21.hyd",
+      "x": 17,
+      "y": 21
+    },
+    {
+      "byte_size": 13612,
+      "compressed": true,
+      "feature_count": 38,
+      "level": 5,
+      "path": "5/17/22.hyd",
+      "x": 17,
+      "y": 22
+    },
+    {
+      "byte_size": 10833,
+      "compressed": true,
+      "feature_count": 19,
+      "level": 5,
+      "path": "5/17/23.hyd",
+      "x": 17,
+      "y": 23
+    },
+    {
+      "byte_size": 12573,
+      "compressed": true,
+      "feature_count": 27,
+      "level": 5,
+      "path": "5/17/24.hyd",
+      "x": 17,
+      "y": 24
+    },
+    {
+      "byte_size": 1167,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/17/25.hyd",
+      "x": 17,
+      "y": 25
+    },
+    {
+      "byte_size": 2093,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/17/28.hyd",
+      "x": 17,
+      "y": 28
+    },
+    {
+      "byte_size": 752,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/18/7.hyd",
+      "x": 18,
+      "y": 7
+    },
+    {
+      "byte_size": 68,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/18/9.hyd",
+      "x": 18,
+      "y": 9
+    },
+    {
+      "byte_size": 1269,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/18/13.hyd",
+      "x": 18,
+      "y": 13
+    },
+    {
+      "byte_size": 6419,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/18/14.hyd",
+      "x": 18,
+      "y": 14
+    },
+    {
+      "byte_size": 7958,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/18/15.hyd",
+      "x": 18,
+      "y": 15
+    },
+    {
+      "byte_size": 5272,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/18/16.hyd",
+      "x": 18,
+      "y": 16
+    },
+    {
+      "byte_size": 4388,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/18/17.hyd",
+      "x": 18,
+      "y": 17
+    },
+    {
+      "byte_size": 3130,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/18/22.hyd",
+      "x": 18,
+      "y": 22
+    },
+    {
+      "byte_size": 11335,
+      "compressed": true,
+      "feature_count": 22,
+      "level": 5,
+      "path": "5/18/23.hyd",
+      "x": 18,
+      "y": 23
+    },
+    {
+      "byte_size": 18987,
+      "compressed": true,
+      "feature_count": 53,
+      "level": 5,
+      "path": "5/18/24.hyd",
+      "x": 18,
+      "y": 24
+    },
+    {
+      "byte_size": 17792,
+      "compressed": true,
+      "feature_count": 36,
+      "level": 5,
+      "path": "5/18/25.hyd",
+      "x": 18,
+      "y": 25
+    },
+    {
+      "byte_size": 7941,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 5,
+      "path": "5/18/26.hyd",
+      "x": 18,
+      "y": 26
+    },
+    {
+      "byte_size": 686,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/18/28.hyd",
+      "x": 18,
+      "y": 28
+    },
+    {
+      "byte_size": 530,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/19/6.hyd",
+      "x": 19,
+      "y": 6
+    },
+    {
+      "byte_size": 7615,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/19/7.hyd",
+      "x": 19,
+      "y": 7
+    },
+    {
+      "byte_size": 4605,
+      "compressed": true,
+      "feature_count": 15,
+      "level": 5,
+      "path": "5/19/8.hyd",
+      "x": 19,
+      "y": 8
+    },
+    {
+      "byte_size": 3430,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/19/9.hyd",
+      "x": 19,
+      "y": 9
+    },
+    {
+      "byte_size": 1385,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/19/10.hyd",
+      "x": 19,
+      "y": 10
+    },
+    {
+      "byte_size": 599,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/19/11.hyd",
+      "x": 19,
+      "y": 11
+    },
+    {
+      "byte_size": 563,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/19/12.hyd",
+      "x": 19,
+      "y": 12
+    },
+    {
+      "byte_size": 6066,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/19/13.hyd",
+      "x": 19,
+      "y": 13
+    },
+    {
+      "byte_size": 5412,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/19/14.hyd",
+      "x": 19,
+      "y": 14
+    },
+    {
+      "byte_size": 7212,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/19/15.hyd",
+      "x": 19,
+      "y": 15
+    },
+    {
+      "byte_size": 7026,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/19/16.hyd",
+      "x": 19,
+      "y": 16
+    },
+    {
+      "byte_size": 4507,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/19/17.hyd",
+      "x": 19,
+      "y": 17
+    },
+    {
+      "byte_size": 1088,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/19/19.hyd",
+      "x": 19,
+      "y": 19
+    },
+    {
+      "byte_size": 2579,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/19/23.hyd",
+      "x": 19,
+      "y": 23
+    },
+    {
+      "byte_size": 9235,
+      "compressed": true,
+      "feature_count": 25,
+      "level": 5,
+      "path": "5/19/24.hyd",
+      "x": 19,
+      "y": 24
+    },
+    {
+      "byte_size": 22571,
+      "compressed": true,
+      "feature_count": 51,
+      "level": 5,
+      "path": "5/19/25.hyd",
+      "x": 19,
+      "y": 25
+    },
+    {
+      "byte_size": 3571,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/19/26.hyd",
+      "x": 19,
+      "y": 26
+    },
+    {
+      "byte_size": 4802,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/19/27.hyd",
+      "x": 19,
+      "y": 27
+    },
+    {
+      "byte_size": 288,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/19/30.hyd",
+      "x": 19,
+      "y": 30
+    },
+    {
+      "byte_size": 381,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/20/7.hyd",
+      "x": 20,
+      "y": 7
+    },
+    {
+      "byte_size": 1650,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/20/8.hyd",
+      "x": 20,
+      "y": 8
+    },
+    {
+      "byte_size": 2105,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/20/9.hyd",
+      "x": 20,
+      "y": 9
+    },
+    {
+      "byte_size": 2773,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/20/10.hyd",
+      "x": 20,
+      "y": 10
+    },
+    {
+      "byte_size": 2891,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/20/11.hyd",
+      "x": 20,
+      "y": 11
+    },
+    {
+      "byte_size": 4650,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/20/12.hyd",
+      "x": 20,
+      "y": 12
+    },
+    {
+      "byte_size": 6894,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/20/13.hyd",
+      "x": 20,
+      "y": 13
+    },
+    {
+      "byte_size": 6698,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/20/14.hyd",
+      "x": 20,
+      "y": 14
+    },
+    {
+      "byte_size": 6397,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/20/15.hyd",
+      "x": 20,
+      "y": 15
+    },
+    {
+      "byte_size": 5094,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/20/16.hyd",
+      "x": 20,
+      "y": 16
+    },
+    {
+      "byte_size": 8501,
+      "compressed": true,
+      "feature_count": 18,
+      "level": 5,
+      "path": "5/20/17.hyd",
+      "x": 20,
+      "y": 17
+    },
+    {
+      "byte_size": 509,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/20/23.hyd",
+      "x": 20,
+      "y": 23
+    },
+    {
+      "byte_size": 1777,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/20/24.hyd",
+      "x": 20,
+      "y": 24
+    },
+    {
+      "byte_size": 92819,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/20/25.hyd",
+      "x": 20,
+      "y": 25
+    },
+    {
+      "byte_size": 666,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/20/26.hyd",
+      "x": 20,
+      "y": 26
+    },
+    {
+      "byte_size": 1198,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/21/9.hyd",
+      "x": 21,
+      "y": 9
+    },
+    {
+      "byte_size": 6303,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/21/10.hyd",
+      "x": 21,
+      "y": 10
+    },
+    {
+      "byte_size": 5988,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/21/11.hyd",
+      "x": 21,
+      "y": 11
+    },
+    {
+      "byte_size": 4125,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/21/12.hyd",
+      "x": 21,
+      "y": 12
+    },
+    {
+      "byte_size": 3358,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/21/13.hyd",
+      "x": 21,
+      "y": 13
+    },
+    {
+      "byte_size": 3794,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/21/14.hyd",
+      "x": 21,
+      "y": 14
+    },
+    {
+      "byte_size": 4948,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 5,
+      "path": "5/21/15.hyd",
+      "x": 21,
+      "y": 15
+    },
+    {
+      "byte_size": 5691,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/21/16.hyd",
+      "x": 21,
+      "y": 16
+    },
+    {
+      "byte_size": 1729,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/21/17.hyd",
+      "x": 21,
+      "y": 17
+    },
+    {
+      "byte_size": 1588,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/21/24.hyd",
+      "x": 21,
+      "y": 24
+    },
+    {
+      "byte_size": 1832,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/21/25.hyd",
+      "x": 21,
+      "y": 25
+    },
+    {
+      "byte_size": 148,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/22/9.hyd",
+      "x": 22,
+      "y": 9
+    },
+    {
+      "byte_size": 5317,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/22/10.hyd",
+      "x": 22,
+      "y": 10
+    },
+    {
+      "byte_size": 11934,
+      "compressed": true,
+      "feature_count": 15,
+      "level": 5,
+      "path": "5/22/11.hyd",
+      "x": 22,
+      "y": 11
+    },
+    {
+      "byte_size": 8250,
+      "compressed": true,
+      "feature_count": 18,
+      "level": 5,
+      "path": "5/22/12.hyd",
+      "x": 22,
+      "y": 12
+    },
+    {
+      "byte_size": 6136,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/22/13.hyd",
+      "x": 22,
+      "y": 13
+    },
+    {
+      "byte_size": 3412,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/22/14.hyd",
+      "x": 22,
+      "y": 14
+    },
+    {
+      "byte_size": 5074,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 5,
+      "path": "5/22/15.hyd",
+      "x": 22,
+      "y": 15
+    },
+    {
+      "byte_size": 5298,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/22/16.hyd",
+      "x": 22,
+      "y": 16
+    },
+    {
+      "byte_size": 160,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/22/17.hyd",
+      "x": 22,
+      "y": 17
+    },
+    {
+      "byte_size": 423,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/22/24.hyd",
+      "x": 22,
+      "y": 24
+    },
+    {
+      "byte_size": 396,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/23/10.hyd",
+      "x": 23,
+      "y": 10
+    },
+    {
+      "byte_size": 8318,
+      "compressed": true,
+      "feature_count": 15,
+      "level": 5,
+      "path": "5/23/11.hyd",
+      "x": 23,
+      "y": 11
+    },
+    {
+      "byte_size": 25932,
+      "compressed": true,
+      "feature_count": 39,
+      "level": 5,
+      "path": "5/23/12.hyd",
+      "x": 23,
+      "y": 12
+    },
+    {
+      "byte_size": 3734,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/23/13.hyd",
+      "x": 23,
+      "y": 13
+    },
+    {
+      "byte_size": 4099,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/23/14.hyd",
+      "x": 23,
+      "y": 14
+    },
+    {
+      "byte_size": 5395,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/23/15.hyd",
+      "x": 23,
+      "y": 15
+    },
+    {
+      "byte_size": 292,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/23/16.hyd",
+      "x": 23,
+      "y": 16
+    },
+    {
+      "byte_size": 274,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/24/11.hyd",
+      "x": 24,
+      "y": 11
+    },
+    {
+      "byte_size": 7566,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 5,
+      "path": "5/24/12.hyd",
+      "x": 24,
+      "y": 12
+    },
+    {
+      "byte_size": 2962,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/24/13.hyd",
+      "x": 24,
+      "y": 13
+    },
+    {
+      "byte_size": 9898,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/24/14.hyd",
+      "x": 24,
+      "y": 14
+    },
+    {
+      "byte_size": 1943,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/24/15.hyd",
+      "x": 24,
+      "y": 15
+    },
+    {
+      "byte_size": 420,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/25/13.hyd",
+      "x": 25,
+      "y": 13
+    },
+    {
+      "byte_size": 1389,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/25/14.hyd",
+      "x": 25,
+      "y": 14
+    },
+    {
+      "byte_size": 612,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/28/27.hyd",
+      "x": 28,
+      "y": 27
+    },
+    {
+      "byte_size": 1021,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/29/17.hyd",
+      "x": 29,
+      "y": 17
+    },
+    {
+      "byte_size": 5785,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/29/18.hyd",
+      "x": 29,
+      "y": 18
+    },
+    {
+      "byte_size": 467,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/30/16.hyd",
+      "x": 30,
+      "y": 16
+    },
+    {
+      "byte_size": 9584,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/30/17.hyd",
+      "x": 30,
+      "y": 17
+    },
+    {
+      "byte_size": 5519,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/30/18.hyd",
+      "x": 30,
+      "y": 18
+    },
+    {
+      "byte_size": 993,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/30/21.hyd",
+      "x": 30,
+      "y": 21
+    },
+    {
+      "byte_size": 1712,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/30/22.hyd",
+      "x": 30,
+      "y": 22
+    },
+    {
+      "byte_size": 2423,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/30/23.hyd",
+      "x": 30,
+      "y": 23
+    },
+    {
+      "byte_size": 2778,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 5,
+      "path": "5/30/25.hyd",
+      "x": 30,
+      "y": 25
+    },
+    {
+      "byte_size": 399,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/31/16.hyd",
+      "x": 31,
+      "y": 16
+    },
+    {
+      "byte_size": 18125,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/31/17.hyd",
+      "x": 31,
+      "y": 17
+    },
+    {
+      "byte_size": 7531,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/31/18.hyd",
+      "x": 31,
+      "y": 18
+    },
+    {
+      "byte_size": 603,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/31/19.hyd",
+      "x": 31,
+      "y": 19
+    },
+    {
+      "byte_size": 606,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/31/21.hyd",
+      "x": 31,
+      "y": 21
+    },
+    {
+      "byte_size": 2904,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/31/22.hyd",
+      "x": 31,
+      "y": 22
+    },
+    {
+      "byte_size": 5527,
+      "compressed": true,
+      "feature_count": 15,
+      "level": 5,
+      "path": "5/31/23.hyd",
+      "x": 31,
+      "y": 23
+    },
+    {
+      "byte_size": 380,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/31/24.hyd",
+      "x": 31,
+      "y": 24
+    },
+    {
+      "byte_size": 1854,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/31/25.hyd",
+      "x": 31,
+      "y": 25
+    },
+    {
+      "byte_size": 745,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/31/26.hyd",
+      "x": 31,
+      "y": 26
+    },
+    {
+      "byte_size": 132,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/32/16.hyd",
+      "x": 32,
+      "y": 16
+    },
+    {
+      "byte_size": 12317,
+      "compressed": true,
+      "feature_count": 16,
+      "level": 5,
+      "path": "5/32/17.hyd",
+      "x": 32,
+      "y": 17
+    },
+    {
+      "byte_size": 2633,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/32/18.hyd",
+      "x": 32,
+      "y": 18
+    },
+    {
+      "byte_size": 3707,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/32/23.hyd",
+      "x": 32,
+      "y": 23
+    },
+    {
+      "byte_size": 9119,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 5,
+      "path": "5/32/24.hyd",
+      "x": 32,
+      "y": 24
+    },
+    {
+      "byte_size": 2170,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/32/25.hyd",
+      "x": 32,
+      "y": 25
+    },
+    {
+      "byte_size": 2047,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/33/15.hyd",
+      "x": 33,
+      "y": 15
+    },
+    {
+      "byte_size": 2690,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/33/16.hyd",
+      "x": 33,
+      "y": 16
+    },
+    {
+      "byte_size": 3002,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/33/17.hyd",
+      "x": 33,
+      "y": 17
+    },
+    {
+      "byte_size": 1962,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/33/18.hyd",
+      "x": 33,
+      "y": 18
+    },
+    {
+      "byte_size": 791,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/33/23.hyd",
+      "x": 33,
+      "y": 23
+    },
+    {
+      "byte_size": 12395,
+      "compressed": true,
+      "feature_count": 29,
+      "level": 5,
+      "path": "5/33/24.hyd",
+      "x": 33,
+      "y": 24
+    },
+    {
+      "byte_size": 6063,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/33/25.hyd",
+      "x": 33,
+      "y": 25
+    },
+    {
+      "byte_size": 2606,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/33/26.hyd",
+      "x": 33,
+      "y": 26
+    },
+    {
+      "byte_size": 690,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/33/27.hyd",
+      "x": 33,
+      "y": 27
+    },
+    {
+      "byte_size": 325,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/34/10.hyd",
+      "x": 34,
+      "y": 10
+    },
+    {
+      "byte_size": 796,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/34/12.hyd",
+      "x": 34,
+      "y": 12
+    },
+    {
+      "byte_size": 2083,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/34/13.hyd",
+      "x": 34,
+      "y": 13
+    },
+    {
+      "byte_size": 2693,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/34/14.hyd",
+      "x": 34,
+      "y": 14
+    },
+    {
+      "byte_size": 5907,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 5,
+      "path": "5/34/15.hyd",
+      "x": 34,
+      "y": 15
+    },
+    {
+      "byte_size": 7097,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 5,
+      "path": "5/34/16.hyd",
+      "x": 34,
+      "y": 16
+    },
+    {
+      "byte_size": 5652,
+      "compressed": true,
+      "feature_count": 15,
+      "level": 5,
+      "path": "5/34/17.hyd",
+      "x": 34,
+      "y": 17
+    },
+    {
+      "byte_size": 3383,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/34/18.hyd",
+      "x": 34,
+      "y": 18
+    },
+    {
+      "byte_size": 1708,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/34/23.hyd",
+      "x": 34,
+      "y": 23
+    },
+    {
+      "byte_size": 6998,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 5,
+      "path": "5/34/24.hyd",
+      "x": 34,
+      "y": 24
+    },
+    {
+      "byte_size": 5035,
+      "compressed": true,
+      "feature_count": 15,
+      "level": 5,
+      "path": "5/34/25.hyd",
+      "x": 34,
+      "y": 25
+    },
+    {
+      "byte_size": 13773,
+      "compressed": true,
+      "feature_count": 44,
+      "level": 5,
+      "path": "5/34/26.hyd",
+      "x": 34,
+      "y": 26
+    },
+    {
+      "byte_size": 10677,
+      "compressed": true,
+      "feature_count": 38,
+      "level": 5,
+      "path": "5/34/27.hyd",
+      "x": 34,
+      "y": 27
+    },
+    {
+      "byte_size": 184,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/34/28.hyd",
+      "x": 34,
+      "y": 28
+    },
+    {
+      "byte_size": 276,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/35/9.hyd",
+      "x": 35,
+      "y": 9
+    },
+    {
+      "byte_size": 2181,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/35/10.hyd",
+      "x": 35,
+      "y": 10
+    },
+    {
+      "byte_size": 1346,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/35/11.hyd",
+      "x": 35,
+      "y": 11
+    },
+    {
+      "byte_size": 1503,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/35/12.hyd",
+      "x": 35,
+      "y": 12
+    },
+    {
+      "byte_size": 4213,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/35/13.hyd",
+      "x": 35,
+      "y": 13
+    },
+    {
+      "byte_size": 4187,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/35/14.hyd",
+      "x": 35,
+      "y": 14
+    },
+    {
+      "byte_size": 10353,
+      "compressed": true,
+      "feature_count": 17,
+      "level": 5,
+      "path": "5/35/15.hyd",
+      "x": 35,
+      "y": 15
+    },
+    {
+      "byte_size": 5186,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/35/16.hyd",
+      "x": 35,
+      "y": 16
+    },
+    {
+      "byte_size": 4834,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/35/17.hyd",
+      "x": 35,
+      "y": 17
+    },
+    {
+      "byte_size": 6371,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/35/23.hyd",
+      "x": 35,
+      "y": 23
+    },
+    {
+      "byte_size": 8258,
+      "compressed": true,
+      "feature_count": 19,
+      "level": 5,
+      "path": "5/35/24.hyd",
+      "x": 35,
+      "y": 24
+    },
+    {
+      "byte_size": 6050,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 5,
+      "path": "5/35/25.hyd",
+      "x": 35,
+      "y": 25
+    },
+    {
+      "byte_size": 2941,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/35/26.hyd",
+      "x": 35,
+      "y": 26
+    },
+    {
+      "byte_size": 5898,
+      "compressed": true,
+      "feature_count": 17,
+      "level": 5,
+      "path": "5/35/27.hyd",
+      "x": 35,
+      "y": 27
+    },
+    {
+      "byte_size": 2674,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 5,
+      "path": "5/35/28.hyd",
+      "x": 35,
+      "y": 28
+    },
+    {
+      "byte_size": 268,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/36/9.hyd",
+      "x": 36,
+      "y": 9
+    },
+    {
+      "byte_size": 6379,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/36/10.hyd",
+      "x": 36,
+      "y": 10
+    },
+    {
+      "byte_size": 4102,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/36/11.hyd",
+      "x": 36,
+      "y": 11
+    },
+    {
+      "byte_size": 5875,
+      "compressed": true,
+      "feature_count": 15,
+      "level": 5,
+      "path": "5/36/12.hyd",
+      "x": 36,
+      "y": 12
+    },
+    {
+      "byte_size": 6733,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/36/13.hyd",
+      "x": 36,
+      "y": 13
+    },
+    {
+      "byte_size": 7777,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 5,
+      "path": "5/36/14.hyd",
+      "x": 36,
+      "y": 14
+    },
+    {
+      "byte_size": 5236,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/36/15.hyd",
+      "x": 36,
+      "y": 15
+    },
+    {
+      "byte_size": 6619,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/36/16.hyd",
+      "x": 36,
+      "y": 16
+    },
+    {
+      "byte_size": 1669,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/36/17.hyd",
+      "x": 36,
+      "y": 17
+    },
+    {
+      "byte_size": 676,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/36/22.hyd",
+      "x": 36,
+      "y": 22
+    },
+    {
+      "byte_size": 4434,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/36/23.hyd",
+      "x": 36,
+      "y": 23
+    },
+    {
+      "byte_size": 6909,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/36/24.hyd",
+      "x": 36,
+      "y": 24
+    },
+    {
+      "byte_size": 4836,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/36/25.hyd",
+      "x": 36,
+      "y": 25
+    },
+    {
+      "byte_size": 15545,
+      "compressed": true,
+      "feature_count": 24,
+      "level": 5,
+      "path": "5/36/26.hyd",
+      "x": 36,
+      "y": 26
+    },
+    {
+      "byte_size": 20406,
+      "compressed": true,
+      "feature_count": 21,
+      "level": 5,
+      "path": "5/36/27.hyd",
+      "x": 36,
+      "y": 27
+    },
+    {
+      "byte_size": 3915,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/36/28.hyd",
+      "x": 36,
+      "y": 28
+    },
+    {
+      "byte_size": 1829,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/37/10.hyd",
+      "x": 37,
+      "y": 10
+    },
+    {
+      "byte_size": 4438,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/37/11.hyd",
+      "x": 37,
+      "y": 11
+    },
+    {
+      "byte_size": 2734,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/37/12.hyd",
+      "x": 37,
+      "y": 12
+    },
+    {
+      "byte_size": 7644,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/37/13.hyd",
+      "x": 37,
+      "y": 13
+    },
+    {
+      "byte_size": 8685,
+      "compressed": true,
+      "feature_count": 17,
+      "level": 5,
+      "path": "5/37/14.hyd",
+      "x": 37,
+      "y": 14
+    },
+    {
+      "byte_size": 13529,
+      "compressed": true,
+      "feature_count": 19,
+      "level": 5,
+      "path": "5/37/15.hyd",
+      "x": 37,
+      "y": 15
+    },
+    {
+      "byte_size": 11004,
+      "compressed": true,
+      "feature_count": 19,
+      "level": 5,
+      "path": "5/37/16.hyd",
+      "x": 37,
+      "y": 16
+    },
+    {
+      "byte_size": 4540,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/37/17.hyd",
+      "x": 37,
+      "y": 17
+    },
+    {
+      "byte_size": 2084,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/37/18.hyd",
+      "x": 37,
+      "y": 18
+    },
+    {
+      "byte_size": 3052,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/37/19.hyd",
+      "x": 37,
+      "y": 19
+    },
+    {
+      "byte_size": 5268,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/37/20.hyd",
+      "x": 37,
+      "y": 20
+    },
+    {
+      "byte_size": 3094,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/37/21.hyd",
+      "x": 37,
+      "y": 21
+    },
+    {
+      "byte_size": 2030,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/37/22.hyd",
+      "x": 37,
+      "y": 22
+    },
+    {
+      "byte_size": 1564,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/37/23.hyd",
+      "x": 37,
+      "y": 23
+    },
+    {
+      "byte_size": 7376,
+      "compressed": true,
+      "feature_count": 27,
+      "level": 5,
+      "path": "5/37/24.hyd",
+      "x": 37,
+      "y": 24
+    },
+    {
+      "byte_size": 7733,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 5,
+      "path": "5/37/25.hyd",
+      "x": 37,
+      "y": 25
+    },
+    {
+      "byte_size": 12620,
+      "compressed": true,
+      "feature_count": 39,
+      "level": 5,
+      "path": "5/37/26.hyd",
+      "x": 37,
+      "y": 26
+    },
+    {
+      "byte_size": 24237,
+      "compressed": true,
+      "feature_count": 50,
+      "level": 5,
+      "path": "5/37/27.hyd",
+      "x": 37,
+      "y": 27
+    },
+    {
+      "byte_size": 6062,
+      "compressed": true,
+      "feature_count": 19,
+      "level": 5,
+      "path": "5/37/28.hyd",
+      "x": 37,
+      "y": 28
+    },
+    {
+      "byte_size": 1913,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/38/12.hyd",
+      "x": 38,
+      "y": 12
+    },
+    {
+      "byte_size": 5813,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 5,
+      "path": "5/38/13.hyd",
+      "x": 38,
+      "y": 13
+    },
+    {
+      "byte_size": 5063,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/38/14.hyd",
+      "x": 38,
+      "y": 14
+    },
+    {
+      "byte_size": 5769,
+      "compressed": true,
+      "feature_count": 16,
+      "level": 5,
+      "path": "5/38/15.hyd",
+      "x": 38,
+      "y": 15
+    },
+    {
+      "byte_size": 3379,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/38/16.hyd",
+      "x": 38,
+      "y": 16
+    },
+    {
+      "byte_size": 5724,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/38/17.hyd",
+      "x": 38,
+      "y": 17
+    },
+    {
+      "byte_size": 4938,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/38/18.hyd",
+      "x": 38,
+      "y": 18
+    },
+    {
+      "byte_size": 454,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/38/19.hyd",
+      "x": 38,
+      "y": 19
+    },
+    {
+      "byte_size": 1570,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/38/21.hyd",
+      "x": 38,
+      "y": 21
+    },
+    {
+      "byte_size": 7517,
+      "compressed": true,
+      "feature_count": 18,
+      "level": 5,
+      "path": "5/38/22.hyd",
+      "x": 38,
+      "y": 22
+    },
+    {
+      "byte_size": 2425,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/38/23.hyd",
+      "x": 38,
+      "y": 23
+    },
+    {
+      "byte_size": 7305,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/38/24.hyd",
+      "x": 38,
+      "y": 24
+    },
+    {
+      "byte_size": 6134,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 5,
+      "path": "5/38/25.hyd",
+      "x": 38,
+      "y": 25
+    },
+    {
+      "byte_size": 12122,
+      "compressed": true,
+      "feature_count": 34,
+      "level": 5,
+      "path": "5/38/26.hyd",
+      "x": 38,
+      "y": 26
+    },
+    {
+      "byte_size": 9116,
+      "compressed": true,
+      "feature_count": 27,
+      "level": 5,
+      "path": "5/38/27.hyd",
+      "x": 38,
+      "y": 27
+    },
+    {
+      "byte_size": 2810,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/38/28.hyd",
+      "x": 38,
+      "y": 28
+    },
+    {
+      "byte_size": 372,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/39/11.hyd",
+      "x": 39,
+      "y": 11
+    },
+    {
+      "byte_size": 681,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/39/12.hyd",
+      "x": 39,
+      "y": 12
+    },
+    {
+      "byte_size": 356,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/39/13.hyd",
+      "x": 39,
+      "y": 13
+    },
+    {
+      "byte_size": 191,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/39/14.hyd",
+      "x": 39,
+      "y": 14
+    },
+    {
+      "byte_size": 1214,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/39/15.hyd",
+      "x": 39,
+      "y": 15
+    },
+    {
+      "byte_size": 4679,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/39/16.hyd",
+      "x": 39,
+      "y": 16
+    },
+    {
+      "byte_size": 2930,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/39/17.hyd",
+      "x": 39,
+      "y": 17
+    },
+    {
+      "byte_size": 775,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/39/18.hyd",
+      "x": 39,
+      "y": 18
+    },
+    {
+      "byte_size": 4078,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/39/21.hyd",
+      "x": 39,
+      "y": 21
+    },
+    {
+      "byte_size": 9157,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/39/22.hyd",
+      "x": 39,
+      "y": 22
+    },
+    {
+      "byte_size": 2827,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/39/23.hyd",
+      "x": 39,
+      "y": 23
+    },
+    {
+      "byte_size": 7725,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/39/24.hyd",
+      "x": 39,
+      "y": 24
+    },
+    {
+      "byte_size": 4556,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/39/25.hyd",
+      "x": 39,
+      "y": 25
+    },
+    {
+      "byte_size": 6592,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 5,
+      "path": "5/39/26.hyd",
+      "x": 39,
+      "y": 26
+    },
+    {
+      "byte_size": 2512,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/39/27.hyd",
+      "x": 39,
+      "y": 27
+    },
+    {
+      "byte_size": 334,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/40/11.hyd",
+      "x": 40,
+      "y": 11
+    },
+    {
+      "byte_size": 3109,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/40/12.hyd",
+      "x": 40,
+      "y": 12
+    },
+    {
+      "byte_size": 387,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/40/13.hyd",
+      "x": 40,
+      "y": 13
+    },
+    {
+      "byte_size": 1194,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/40/16.hyd",
+      "x": 40,
+      "y": 16
+    },
+    {
+      "byte_size": 6153,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 5,
+      "path": "5/40/21.hyd",
+      "x": 40,
+      "y": 21
+    },
+    {
+      "byte_size": 4660,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/40/22.hyd",
+      "x": 40,
+      "y": 22
+    },
+    {
+      "byte_size": 3097,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/40/23.hyd",
+      "x": 40,
+      "y": 23
+    },
+    {
+      "byte_size": 3685,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/40/24.hyd",
+      "x": 40,
+      "y": 24
+    },
+    {
+      "byte_size": 10643,
+      "compressed": true,
+      "feature_count": 15,
+      "level": 5,
+      "path": "5/40/25.hyd",
+      "x": 40,
+      "y": 25
+    },
+    {
+      "byte_size": 3992,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/40/26.hyd",
+      "x": 40,
+      "y": 26
+    },
+    {
+      "byte_size": 3302,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/40/27.hyd",
+      "x": 40,
+      "y": 27
+    },
+    {
+      "byte_size": 567,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/41/22.hyd",
+      "x": 41,
+      "y": 22
+    },
+    {
+      "byte_size": 2373,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/41/24.hyd",
+      "x": 41,
+      "y": 24
+    },
+    {
+      "byte_size": 6591,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 5,
+      "path": "5/41/25.hyd",
+      "x": 41,
+      "y": 25
+    },
+    {
+      "byte_size": 6520,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/41/26.hyd",
+      "x": 41,
+      "y": 26
+    },
+    {
+      "byte_size": 2897,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/41/27.hyd",
+      "x": 41,
+      "y": 27
+    },
+    {
+      "byte_size": 750,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/41/28.hyd",
+      "x": 41,
+      "y": 28
+    },
+    {
+      "byte_size": 292,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/42/21.hyd",
+      "x": 42,
+      "y": 21
+    },
+    {
+      "byte_size": 1799,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/42/22.hyd",
+      "x": 42,
+      "y": 22
+    },
+    {
+      "byte_size": 2579,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/42/23.hyd",
+      "x": 42,
+      "y": 23
+    },
+    {
+      "byte_size": 4223,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/42/24.hyd",
+      "x": 42,
+      "y": 24
+    },
+    {
+      "byte_size": 4766,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/42/25.hyd",
+      "x": 42,
+      "y": 25
+    },
+    {
+      "byte_size": 6705,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/42/26.hyd",
+      "x": 42,
+      "y": 26
+    },
+    {
+      "byte_size": 3408,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/42/27.hyd",
+      "x": 42,
+      "y": 27
+    },
+    {
+      "byte_size": 1430,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/43/21.hyd",
+      "x": 43,
+      "y": 21
+    },
+    {
+      "byte_size": 1866,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/43/22.hyd",
+      "x": 43,
+      "y": 22
+    },
+    {
+      "byte_size": 3192,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/43/23.hyd",
+      "x": 43,
+      "y": 23
+    },
+    {
+      "byte_size": 2146,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/43/24.hyd",
+      "x": 43,
+      "y": 24
+    },
+    {
+      "byte_size": 4799,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/43/25.hyd",
+      "x": 43,
+      "y": 25
+    },
+    {
+      "byte_size": 3973,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/43/26.hyd",
+      "x": 43,
+      "y": 26
+    },
+    {
+      "byte_size": 5612,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 5,
+      "path": "5/43/27.hyd",
+      "x": 43,
+      "y": 27
+    },
+    {
+      "byte_size": 224,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/43/28.hyd",
+      "x": 43,
+      "y": 28
+    },
+    {
+      "byte_size": 152,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/44/7.hyd",
+      "x": 44,
+      "y": 7
+    },
+    {
+      "byte_size": 282,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/44/19.hyd",
+      "x": 44,
+      "y": 19
+    },
+    {
+      "byte_size": 2690,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/44/20.hyd",
+      "x": 44,
+      "y": 20
+    },
+    {
+      "byte_size": 4893,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/44/21.hyd",
+      "x": 44,
+      "y": 21
+    },
+    {
+      "byte_size": 3661,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/44/22.hyd",
+      "x": 44,
+      "y": 22
+    },
+    {
+      "byte_size": 5111,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/44/23.hyd",
+      "x": 44,
+      "y": 23
+    },
+    {
+      "byte_size": 1752,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/44/24.hyd",
+      "x": 44,
+      "y": 24
+    },
+    {
+      "byte_size": 4958,
+      "compressed": true,
+      "feature_count": 15,
+      "level": 5,
+      "path": "5/44/25.hyd",
+      "x": 44,
+      "y": 25
+    },
+    {
+      "byte_size": 6962,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/44/26.hyd",
+      "x": 44,
+      "y": 26
+    },
+    {
+      "byte_size": 1124,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/44/27.hyd",
+      "x": 44,
+      "y": 27
+    },
+    {
+      "byte_size": 1395,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/44/28.hyd",
+      "x": 44,
+      "y": 28
+    },
+    {
+      "byte_size": 379,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/45/17.hyd",
+      "x": 45,
+      "y": 17
+    },
+    {
+      "byte_size": 7237,
+      "compressed": true,
+      "feature_count": 19,
+      "level": 5,
+      "path": "5/45/18.hyd",
+      "x": 45,
+      "y": 18
+    },
+    {
+      "byte_size": 6211,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/45/19.hyd",
+      "x": 45,
+      "y": 19
+    },
+    {
+      "byte_size": 7528,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/45/20.hyd",
+      "x": 45,
+      "y": 20
+    },
+    {
+      "byte_size": 10407,
+      "compressed": true,
+      "feature_count": 20,
+      "level": 5,
+      "path": "5/45/21.hyd",
+      "x": 45,
+      "y": 21
+    },
+    {
+      "byte_size": 4274,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/45/22.hyd",
+      "x": 45,
+      "y": 22
+    },
+    {
+      "byte_size": 4067,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/45/23.hyd",
+      "x": 45,
+      "y": 23
+    },
+    {
+      "byte_size": 5852,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/45/24.hyd",
+      "x": 45,
+      "y": 24
+    },
+    {
+      "byte_size": 6235,
+      "compressed": true,
+      "feature_count": 17,
+      "level": 5,
+      "path": "5/45/25.hyd",
+      "x": 45,
+      "y": 25
+    },
+    {
+      "byte_size": 6383,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/45/26.hyd",
+      "x": 45,
+      "y": 26
+    },
+    {
+      "byte_size": 2441,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/45/27.hyd",
+      "x": 45,
+      "y": 27
+    },
+    {
+      "byte_size": 132,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/45/28.hyd",
+      "x": 45,
+      "y": 28
+    },
+    {
+      "byte_size": 2290,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/46/17.hyd",
+      "x": 46,
+      "y": 17
+    },
+    {
+      "byte_size": 3119,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/46/18.hyd",
+      "x": 46,
+      "y": 18
+    },
+    {
+      "byte_size": 6154,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/46/19.hyd",
+      "x": 46,
+      "y": 19
+    },
+    {
+      "byte_size": 8652,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/46/20.hyd",
+      "x": 46,
+      "y": 20
+    },
+    {
+      "byte_size": 7028,
+      "compressed": true,
+      "feature_count": 21,
+      "level": 5,
+      "path": "5/46/21.hyd",
+      "x": 46,
+      "y": 21
+    },
+    {
+      "byte_size": 1871,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/46/22.hyd",
+      "x": 46,
+      "y": 22
+    },
+    {
+      "byte_size": 3331,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/46/23.hyd",
+      "x": 46,
+      "y": 23
+    },
+    {
+      "byte_size": 5582,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/46/24.hyd",
+      "x": 46,
+      "y": 24
+    },
+    {
+      "byte_size": 3686,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/46/25.hyd",
+      "x": 46,
+      "y": 25
+    },
+    {
+      "byte_size": 4296,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/46/26.hyd",
+      "x": 46,
+      "y": 26
+    },
+    {
+      "byte_size": 2739,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/46/27.hyd",
+      "x": 46,
+      "y": 27
+    },
+    {
+      "byte_size": 148,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/46/28.hyd",
+      "x": 46,
+      "y": 28
+    },
+    {
+      "byte_size": 2268,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/47/19.hyd",
+      "x": 47,
+      "y": 19
+    },
+    {
+      "byte_size": 8637,
+      "compressed": true,
+      "feature_count": 15,
+      "level": 5,
+      "path": "5/47/20.hyd",
+      "x": 47,
+      "y": 20
+    },
+    {
+      "byte_size": 7540,
+      "compressed": true,
+      "feature_count": 25,
+      "level": 5,
+      "path": "5/47/21.hyd",
+      "x": 47,
+      "y": 21
+    },
+    {
+      "byte_size": 2571,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/47/22.hyd",
+      "x": 47,
+      "y": 22
+    },
+    {
+      "byte_size": 2220,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/47/23.hyd",
+      "x": 47,
+      "y": 23
+    },
+    {
+      "byte_size": 3012,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/47/24.hyd",
+      "x": 47,
+      "y": 24
+    },
+    {
+      "byte_size": 5891,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 5,
+      "path": "5/47/25.hyd",
+      "x": 47,
+      "y": 25
+    },
+    {
+      "byte_size": 2582,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/47/26.hyd",
+      "x": 47,
+      "y": 26
+    },
+    {
+      "byte_size": 2767,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/47/27.hyd",
+      "x": 47,
+      "y": 27
+    },
+    {
+      "byte_size": 4523,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/47/28.hyd",
+      "x": 47,
+      "y": 28
+    },
+    {
+      "byte_size": 162,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/47/29.hyd",
+      "x": 47,
+      "y": 29
+    },
+    {
+      "byte_size": 1165,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/48/18.hyd",
+      "x": 48,
+      "y": 18
+    },
+    {
+      "byte_size": 4005,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/48/19.hyd",
+      "x": 48,
+      "y": 19
+    },
+    {
+      "byte_size": 10978,
+      "compressed": true,
+      "feature_count": 21,
+      "level": 5,
+      "path": "5/48/20.hyd",
+      "x": 48,
+      "y": 20
+    },
+    {
+      "byte_size": 9167,
+      "compressed": true,
+      "feature_count": 16,
+      "level": 5,
+      "path": "5/48/21.hyd",
+      "x": 48,
+      "y": 21
+    },
+    {
+      "byte_size": 4738,
+      "compressed": true,
+      "feature_count": 18,
+      "level": 5,
+      "path": "5/48/22.hyd",
+      "x": 48,
+      "y": 22
+    },
+    {
+      "byte_size": 3480,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/48/24.hyd",
+      "x": 48,
+      "y": 24
+    },
+    {
+      "byte_size": 6459,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/48/25.hyd",
+      "x": 48,
+      "y": 25
+    },
+    {
+      "byte_size": 3523,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/48/26.hyd",
+      "x": 48,
+      "y": 26
+    },
+    {
+      "byte_size": 2717,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/48/27.hyd",
+      "x": 48,
+      "y": 27
+    },
+    {
+      "byte_size": 3541,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 5,
+      "path": "5/48/28.hyd",
+      "x": 48,
+      "y": 28
+    },
+    {
+      "byte_size": 722,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/48/29.hyd",
+      "x": 48,
+      "y": 29
+    },
+    {
+      "byte_size": 306,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/49/15.hyd",
+      "x": 49,
+      "y": 15
+    },
+    {
+      "byte_size": 1655,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/49/16.hyd",
+      "x": 49,
+      "y": 16
+    },
+    {
+      "byte_size": 5089,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/49/18.hyd",
+      "x": 49,
+      "y": 18
+    },
+    {
+      "byte_size": 7817,
+      "compressed": true,
+      "feature_count": 15,
+      "level": 5,
+      "path": "5/49/19.hyd",
+      "x": 49,
+      "y": 19
+    },
+    {
+      "byte_size": 8411,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/49/20.hyd",
+      "x": 49,
+      "y": 20
+    },
+    {
+      "byte_size": 8337,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 5,
+      "path": "5/49/21.hyd",
+      "x": 49,
+      "y": 21
+    },
+    {
+      "byte_size": 4592,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/49/22.hyd",
+      "x": 49,
+      "y": 22
+    },
+    {
+      "byte_size": 1997,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/49/24.hyd",
+      "x": 49,
+      "y": 24
+    },
+    {
+      "byte_size": 6041,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 5,
+      "path": "5/49/25.hyd",
+      "x": 49,
+      "y": 25
+    },
+    {
+      "byte_size": 3022,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/49/26.hyd",
+      "x": 49,
+      "y": 26
+    },
+    {
+      "byte_size": 1941,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/49/27.hyd",
+      "x": 49,
+      "y": 27
+    },
+    {
+      "byte_size": 2390,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/49/28.hyd",
+      "x": 49,
+      "y": 28
+    },
+    {
+      "byte_size": 2871,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/49/29.hyd",
+      "x": 49,
+      "y": 29
+    },
+    {
+      "byte_size": 1699,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/50/15.hyd",
+      "x": 50,
+      "y": 15
+    },
+    {
+      "byte_size": 1017,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/50/16.hyd",
+      "x": 50,
+      "y": 16
+    },
+    {
+      "byte_size": 1038,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/50/17.hyd",
+      "x": 50,
+      "y": 17
+    },
+    {
+      "byte_size": 10673,
+      "compressed": true,
+      "feature_count": 17,
+      "level": 5,
+      "path": "5/50/18.hyd",
+      "x": 50,
+      "y": 18
+    },
+    {
+      "byte_size": 7275,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 5,
+      "path": "5/50/19.hyd",
+      "x": 50,
+      "y": 19
+    },
+    {
+      "byte_size": 6893,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/50/20.hyd",
+      "x": 50,
+      "y": 20
+    },
+    {
+      "byte_size": 7919,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/50/21.hyd",
+      "x": 50,
+      "y": 21
+    },
+    {
+      "byte_size": 3250,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/50/22.hyd",
+      "x": 50,
+      "y": 22
+    },
+    {
+      "byte_size": 341,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/50/23.hyd",
+      "x": 50,
+      "y": 23
+    },
+    {
+      "byte_size": 2838,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/50/24.hyd",
+      "x": 50,
+      "y": 24
+    },
+    {
+      "byte_size": 10820,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/50/25.hyd",
+      "x": 50,
+      "y": 25
+    },
+    {
+      "byte_size": 6306,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/50/26.hyd",
+      "x": 50,
+      "y": 26
+    },
+    {
+      "byte_size": 2400,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/50/27.hyd",
+      "x": 50,
+      "y": 27
+    },
+    {
+      "byte_size": 3094,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/50/28.hyd",
+      "x": 50,
+      "y": 28
+    },
+    {
+      "byte_size": 1458,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/50/29.hyd",
+      "x": 50,
+      "y": 29
+    },
+    {
+      "byte_size": 1191,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/51/15.hyd",
+      "x": 51,
+      "y": 15
+    },
+    {
+      "byte_size": 2248,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/51/16.hyd",
+      "x": 51,
+      "y": 16
+    },
+    {
+      "byte_size": 1988,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/51/18.hyd",
+      "x": 51,
+      "y": 18
+    },
+    {
+      "byte_size": 326,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/51/19.hyd",
+      "x": 51,
+      "y": 19
+    },
+    {
+      "byte_size": 8916,
+      "compressed": true,
+      "feature_count": 15,
+      "level": 5,
+      "path": "5/51/20.hyd",
+      "x": 51,
+      "y": 20
+    },
+    {
+      "byte_size": 7598,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/51/21.hyd",
+      "x": 51,
+      "y": 21
+    },
+    {
+      "byte_size": 6175,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 5,
+      "path": "5/51/22.hyd",
+      "x": 51,
+      "y": 22
+    },
+    {
+      "byte_size": 3061,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/51/23.hyd",
+      "x": 51,
+      "y": 23
+    },
+    {
+      "byte_size": 2237,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/51/24.hyd",
+      "x": 51,
+      "y": 24
+    },
+    {
+      "byte_size": 6142,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/51/25.hyd",
+      "x": 51,
+      "y": 25
+    },
+    {
+      "byte_size": 3425,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/51/26.hyd",
+      "x": 51,
+      "y": 26
+    },
+    {
+      "byte_size": 11704,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/51/27.hyd",
+      "x": 51,
+      "y": 27
+    },
+    {
+      "byte_size": 3045,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/51/28.hyd",
+      "x": 51,
+      "y": 28
+    },
+    {
+      "byte_size": 447,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/51/29.hyd",
+      "x": 51,
+      "y": 29
+    },
+    {
+      "byte_size": 1002,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/52/9.hyd",
+      "x": 52,
+      "y": 9
+    },
+    {
+      "byte_size": 1780,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/52/10.hyd",
+      "x": 52,
+      "y": 10
+    },
+    {
+      "byte_size": 3149,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/52/15.hyd",
+      "x": 52,
+      "y": 15
+    },
+    {
+      "byte_size": 3786,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/52/16.hyd",
+      "x": 52,
+      "y": 16
+    },
+    {
+      "byte_size": 6271,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/52/20.hyd",
+      "x": 52,
+      "y": 20
+    },
+    {
+      "byte_size": 19224,
+      "compressed": true,
+      "feature_count": 58,
+      "level": 5,
+      "path": "5/52/21.hyd",
+      "x": 52,
+      "y": 21
+    },
+    {
+      "byte_size": 3964,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 5,
+      "path": "5/52/22.hyd",
+      "x": 52,
+      "y": 22
+    },
+    {
+      "byte_size": 2995,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/52/23.hyd",
+      "x": 52,
+      "y": 23
+    },
+    {
+      "byte_size": 3228,
+      "compressed": true,
+      "feature_count": 14,
+      "level": 5,
+      "path": "5/52/24.hyd",
+      "x": 52,
+      "y": 24
+    },
+    {
+      "byte_size": 4253,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/52/25.hyd",
+      "x": 52,
+      "y": 25
+    },
+    {
+      "byte_size": 2175,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/52/26.hyd",
+      "x": 52,
+      "y": 26
+    },
+    {
+      "byte_size": 4456,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/52/27.hyd",
+      "x": 52,
+      "y": 27
+    },
+    {
+      "byte_size": 3552,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/52/28.hyd",
+      "x": 52,
+      "y": 28
+    },
+    {
+      "byte_size": 2917,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/53/10.hyd",
+      "x": 53,
+      "y": 10
+    },
+    {
+      "byte_size": 2620,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/53/11.hyd",
+      "x": 53,
+      "y": 11
+    },
+    {
+      "byte_size": 287,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/53/12.hyd",
+      "x": 53,
+      "y": 12
+    },
+    {
+      "byte_size": 1203,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/53/18.hyd",
+      "x": 53,
+      "y": 18
+    },
+    {
+      "byte_size": 662,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/53/19.hyd",
+      "x": 53,
+      "y": 19
+    },
+    {
+      "byte_size": 552,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/53/20.hyd",
+      "x": 53,
+      "y": 20
+    },
+    {
+      "byte_size": 8023,
+      "compressed": true,
+      "feature_count": 21,
+      "level": 5,
+      "path": "5/53/21.hyd",
+      "x": 53,
+      "y": 21
+    },
+    {
+      "byte_size": 1153,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/53/22.hyd",
+      "x": 53,
+      "y": 22
+    },
+    {
+      "byte_size": 3745,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/53/23.hyd",
+      "x": 53,
+      "y": 23
+    },
+    {
+      "byte_size": 3048,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/53/24.hyd",
+      "x": 53,
+      "y": 24
+    },
+    {
+      "byte_size": 3810,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/53/25.hyd",
+      "x": 53,
+      "y": 25
+    },
+    {
+      "byte_size": 4367,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/53/26.hyd",
+      "x": 53,
+      "y": 26
+    },
+    {
+      "byte_size": 3264,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/53/27.hyd",
+      "x": 53,
+      "y": 27
+    },
+    {
+      "byte_size": 2127,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/53/28.hyd",
+      "x": 53,
+      "y": 28
+    },
+    {
+      "byte_size": 68,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/53/29.hyd",
+      "x": 53,
+      "y": 29
+    },
+    {
+      "byte_size": 443,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/54/11.hyd",
+      "x": 54,
+      "y": 11
+    },
+    {
+      "byte_size": 2922,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/54/12.hyd",
+      "x": 54,
+      "y": 12
+    },
+    {
+      "byte_size": 2126,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/54/13.hyd",
+      "x": 54,
+      "y": 13
+    },
+    {
+      "byte_size": 618,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/54/17.hyd",
+      "x": 54,
+      "y": 17
+    },
+    {
+      "byte_size": 2150,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/54/22.hyd",
+      "x": 54,
+      "y": 22
+    },
+    {
+      "byte_size": 5291,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/54/23.hyd",
+      "x": 54,
+      "y": 23
+    },
+    {
+      "byte_size": 6003,
+      "compressed": true,
+      "feature_count": 15,
+      "level": 5,
+      "path": "5/54/24.hyd",
+      "x": 54,
+      "y": 24
+    },
+    {
+      "byte_size": 7461,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/54/25.hyd",
+      "x": 54,
+      "y": 25
+    },
+    {
+      "byte_size": 2019,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/54/26.hyd",
+      "x": 54,
+      "y": 26
+    },
+    {
+      "byte_size": 1107,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/54/27.hyd",
+      "x": 54,
+      "y": 27
+    },
+    {
+      "byte_size": 2045,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/54/28.hyd",
+      "x": 54,
+      "y": 28
+    },
+    {
+      "byte_size": 322,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/54/29.hyd",
+      "x": 54,
+      "y": 29
+    },
+    {
+      "byte_size": 570,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/55/10.hyd",
+      "x": 55,
+      "y": 10
+    },
+    {
+      "byte_size": 637,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/55/11.hyd",
+      "x": 55,
+      "y": 11
+    },
+    {
+      "byte_size": 986,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/55/12.hyd",
+      "x": 55,
+      "y": 12
+    },
+    {
+      "byte_size": 3768,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/55/13.hyd",
+      "x": 55,
+      "y": 13
+    },
+    {
+      "byte_size": 2079,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/55/23.hyd",
+      "x": 55,
+      "y": 23
+    },
+    {
+      "byte_size": 4798,
+      "compressed": true,
+      "feature_count": 10,
+      "level": 5,
+      "path": "5/55/24.hyd",
+      "x": 55,
+      "y": 24
+    },
+    {
+      "byte_size": 3065,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/55/25.hyd",
+      "x": 55,
+      "y": 25
+    },
+    {
+      "byte_size": 3391,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/55/26.hyd",
+      "x": 55,
+      "y": 26
+    },
+    {
+      "byte_size": 3774,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/55/27.hyd",
+      "x": 55,
+      "y": 27
+    },
+    {
+      "byte_size": 2178,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/55/28.hyd",
+      "x": 55,
+      "y": 28
+    },
+    {
+      "byte_size": 1320,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/56/9.hyd",
+      "x": 56,
+      "y": 9
+    },
+    {
+      "byte_size": 5627,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/56/10.hyd",
+      "x": 56,
+      "y": 10
+    },
+    {
+      "byte_size": 733,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/56/11.hyd",
+      "x": 56,
+      "y": 11
+    },
+    {
+      "byte_size": 203,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/56/12.hyd",
+      "x": 56,
+      "y": 12
+    },
+    {
+      "byte_size": 335,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/56/13.hyd",
+      "x": 56,
+      "y": 13
+    },
+    {
+      "byte_size": 1110,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/56/14.hyd",
+      "x": 56,
+      "y": 14
+    },
+    {
+      "byte_size": 2674,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/56/15.hyd",
+      "x": 56,
+      "y": 15
+    },
+    {
+      "byte_size": 1173,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/56/22.hyd",
+      "x": 56,
+      "y": 22
+    },
+    {
+      "byte_size": 3384,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/56/24.hyd",
+      "x": 56,
+      "y": 24
+    },
+    {
+      "byte_size": 4775,
+      "compressed": true,
+      "feature_count": 11,
+      "level": 5,
+      "path": "5/56/25.hyd",
+      "x": 56,
+      "y": 25
+    },
+    {
+      "byte_size": 2258,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/56/26.hyd",
+      "x": 56,
+      "y": 26
+    },
+    {
+      "byte_size": 1738,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/56/27.hyd",
+      "x": 56,
+      "y": 27
+    },
+    {
+      "byte_size": 2681,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/56/28.hyd",
+      "x": 56,
+      "y": 28
+    },
+    {
+      "byte_size": 1190,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/57/8.hyd",
+      "x": 57,
+      "y": 8
+    },
+    {
+      "byte_size": 3227,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/57/9.hyd",
+      "x": 57,
+      "y": 9
+    },
+    {
+      "byte_size": 2840,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/57/10.hyd",
+      "x": 57,
+      "y": 10
+    },
+    {
+      "byte_size": 1614,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/57/12.hyd",
+      "x": 57,
+      "y": 12
+    },
+    {
+      "byte_size": 2351,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/57/13.hyd",
+      "x": 57,
+      "y": 13
+    },
+    {
+      "byte_size": 3950,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/57/14.hyd",
+      "x": 57,
+      "y": 14
+    },
+    {
+      "byte_size": 3531,
+      "compressed": true,
+      "feature_count": 5,
+      "level": 5,
+      "path": "5/57/15.hyd",
+      "x": 57,
+      "y": 15
+    },
+    {
+      "byte_size": 121,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/57/22.hyd",
+      "x": 57,
+      "y": 22
+    },
+    {
+      "byte_size": 569,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/57/23.hyd",
+      "x": 57,
+      "y": 23
+    },
+    {
+      "byte_size": 453,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/57/24.hyd",
+      "x": 57,
+      "y": 24
+    },
+    {
+      "byte_size": 213,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/57/25.hyd",
+      "x": 57,
+      "y": 25
+    },
+    {
+      "byte_size": 1169,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/57/26.hyd",
+      "x": 57,
+      "y": 26
+    },
+    {
+      "byte_size": 3030,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/57/27.hyd",
+      "x": 57,
+      "y": 27
+    },
+    {
+      "byte_size": 1941,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/57/28.hyd",
+      "x": 57,
+      "y": 28
+    },
+    {
+      "byte_size": 1951,
+      "compressed": true,
+      "feature_count": 6,
+      "level": 5,
+      "path": "5/58/8.hyd",
+      "x": 58,
+      "y": 8
+    },
+    {
+      "byte_size": 1885,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/58/9.hyd",
+      "x": 58,
+      "y": 9
+    },
+    {
+      "byte_size": 5301,
+      "compressed": true,
+      "feature_count": 9,
+      "level": 5,
+      "path": "5/58/10.hyd",
+      "x": 58,
+      "y": 10
+    },
+    {
+      "byte_size": 2964,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/58/11.hyd",
+      "x": 58,
+      "y": 11
+    },
+    {
+      "byte_size": 1384,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/58/12.hyd",
+      "x": 58,
+      "y": 12
+    },
+    {
+      "byte_size": 703,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/58/26.hyd",
+      "x": 58,
+      "y": 26
+    },
+    {
+      "byte_size": 3670,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/58/27.hyd",
+      "x": 58,
+      "y": 27
+    },
+    {
+      "byte_size": 3093,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/58/28.hyd",
+      "x": 58,
+      "y": 28
+    },
+    {
+      "byte_size": 632,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/59/11.hyd",
+      "x": 59,
+      "y": 11
+    },
+    {
+      "byte_size": 1765,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/59/27.hyd",
+      "x": 59,
+      "y": 27
+    },
+    {
+      "byte_size": 3034,
+      "compressed": true,
+      "feature_count": 8,
+      "level": 5,
+      "path": "5/59/28.hyd",
+      "x": 59,
+      "y": 28
+    },
+    {
+      "byte_size": 1483,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/60/25.hyd",
+      "x": 60,
+      "y": 25
+    },
+    {
+      "byte_size": 478,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/60/26.hyd",
+      "x": 60,
+      "y": 26
+    },
+    {
+      "byte_size": 2280,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/60/27.hyd",
+      "x": 60,
+      "y": 27
+    },
+    {
+      "byte_size": 2696,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/60/28.hyd",
+      "x": 60,
+      "y": 28
+    },
+    {
+      "byte_size": 3903,
+      "compressed": true,
+      "feature_count": 13,
+      "level": 5,
+      "path": "5/61/7.hyd",
+      "x": 61,
+      "y": 7
+    },
+    {
+      "byte_size": 293,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/61/8.hyd",
+      "x": 61,
+      "y": 8
+    },
+    {
+      "byte_size": 2154,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/61/27.hyd",
+      "x": 61,
+      "y": 27
+    },
+    {
+      "byte_size": 2721,
+      "compressed": true,
+      "feature_count": 7,
+      "level": 5,
+      "path": "5/62/7.hyd",
+      "x": 62,
+      "y": 7
+    },
+    {
+      "byte_size": 9630,
+      "compressed": true,
+      "feature_count": 36,
+      "level": 5,
+      "path": "5/62/8.hyd",
+      "x": 62,
+      "y": 8
+    },
+    {
+      "byte_size": 903,
+      "compressed": true,
+      "feature_count": 3,
+      "level": 5,
+      "path": "5/62/9.hyd",
+      "x": 62,
+      "y": 9
+    },
+    {
+      "byte_size": 2220,
+      "compressed": true,
+      "feature_count": 4,
+      "level": 5,
+      "path": "5/62/27.hyd",
+      "x": 62,
+      "y": 27
+    },
+    {
+      "byte_size": 537,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/62/28.hyd",
+      "x": 62,
+      "y": 28
+    },
+    {
+      "byte_size": 5630,
+      "compressed": true,
+      "feature_count": 12,
+      "level": 5,
+      "path": "5/63/8.hyd",
+      "x": 63,
+      "y": 8
+    },
+    {
+      "byte_size": 6718,
+      "compressed": true,
+      "feature_count": 23,
+      "level": 5,
+      "path": "5/63/9.hyd",
+      "x": 63,
+      "y": 9
+    },
+    {
+      "byte_size": 405,
+      "compressed": true,
+      "feature_count": 2,
+      "level": 5,
+      "path": "5/63/27.hyd",
+      "x": 63,
+      "y": 27
+    },
+    {
+      "byte_size": 333,
+      "compressed": true,
+      "feature_count": 1,
+      "level": 5,
+      "path": "5/63/28.hyd",
+      "x": 63,
+      "y": 28
+    }
+  ],
+  "total_bytes": 14642696
+}

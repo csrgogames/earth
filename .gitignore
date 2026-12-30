@@ -1,0 +1,77 @@
+# Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+sysinfo.txt
+crashlytics-build.properties
+/[Aa]ssets/AssetStoreTools*
+
+# The staged data archive is generated from data/pack by
+# Tools/stage_unity_data.py and must not be committed.
+/[Aa]ssets/StreamingAssets/earthdata.zip
+/[Aa]ssets/StreamingAssets/*.zip
+
+# Android
+/[Aa]ndroid/
+*.apk
+*.aab
+*.keystore
+*.jks
+keystore.properties
+local.properties
+
+# Signing material must never enter the repository.
+*.p12
+*.pfx
+signing/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Notebooks and scratch
+.ipynb_checkpoints/
+*.ipynb
+scratch/
+tmp/
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs and reports
+*.log
+logs/
+reports/
+qa/screenshots/*.tmp

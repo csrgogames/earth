@@ -1,0 +1,19 @@
+{
+    "name": "EARTH.UI",
+    "rootNamespace": "EARTH.UI",
+    "references": [
+        "EARTH.Geospatial",
+        "EARTH.Gameplay",
+        "UnityEngine.UI",
+        "EARTH.Update"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

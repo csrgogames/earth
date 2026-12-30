@@ -1,0 +1,214 @@
+name: ci
+
+# The continuous integration workflow.
+#
+# It validates the repository, runs the offline geospatial test suite, and
+# compiles the Unity project and runs its EditMode and PlayMode tests with a
+# pinned Unity version.
+#
+# The workflow fails on a compilation error, a failed test, an invalid
+# manifest or a missing required configuration.  A step that could not run
+# because of a missing licence is reported as blocked rather than silently
+# passing.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository:
+    name: repository hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: check out the repository
+        uses: actions/checkout@v4
+
+      - name: validate the repository layout
+        run: python Tools/validate_repository.py
+
+      - name: run the C# static check
+        run: python Tools/check_csharp.py
+
+      - name: parse the C# with the tree-sitter grammar
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r Tools/requirements.txt
+          python Tools/check_csharp_syntax.py
+          python Tools/check_csharp_members.py
+          python Tools/check_csharp_usings.py
+
+      - name: validate the dataset manifest
+        working-directory: DataPipeline
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m earthpy.cli validate-manifest --manifest ../data/manifest.json
+
+  geospatial:
+    name: geospatial pipeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: repository
+
+    steps:
+      - name: check out the repository
+        uses: actions/checkout@v4
+
+      - name: set up python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: install the geospatial dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r DataPipeline/requirements.txt
+          python -m pip install -r Tools/requirements.txt
+
+      - name: run the test suite
+        run: python -m pytest Tests/Geospatial -q
+
+      - name: verify the golden reference vectors
+        run: python Tools/generate_golden_vectors.py --check
+
+      - name: verify the lunar phase catalogue
+        run: python Tools/validate_lunar_phases.py
+
+      - name: stage and verify the data archive
+        run: |
+          python Tools/stage_unity_data.py
+          python Tools/stage_unity_data.py --check
+
+      - name: verify the terrain pack seams
+        working-directory: DataPipeline
+        run: |
+          python -m earthpy.cli verify-pack --directory ../data/pack/terrain \
+            --max-edge-difference 0.05
+
+      - name: upload the test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: geospatial-test-report
+          path: |
+            ${{ env.PYTEST_XML_REPORT }}
+          if-no-files-found: ignore
+          retention-days: 14
+
+  unity:
+    name: unity compile and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    needs: repository
+
+    steps:
+      - name: check out the repository
+        uses: actions/checkout@v4
+
+      - name: check the unity credentials are configured
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        run: |
+          configured() { [ -n "$1" ] && echo yes || echo no; }
+          echo "UNITY_LICENSE configured: $(configured "$UNITY_LICENSE")"
+          echo "UNITY_EMAIL configured: $(configured "$UNITY_EMAIL")"
+          echo "UNITY_PASSWORD configured: $(configured "$UNITY_PASSWORD")"
+          echo "UNITY_SERIAL configured: $(configured "$UNITY_SERIAL")"
+          if [ -z "$UNITY_LICENSE" ] && [ -z "$UNITY_SERIAL" ] && { [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; }; then
+            echo "::error::No usable Unity licence strategy is configured. Set UNITY_EMAIL and UNITY_PASSWORD for a Personal licence, UNITY_SERIAL with them for a Professional licence, or UNITY_LICENSE to a valid Enterprise/Industry .ulf contents. See Documentation/RELEASE_PROCESS.md."
+            exit 1
+          fi
+
+      - name: activate the unity licence
+        uses: game-ci/unity-activate@v3.0.0-beta.1
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          unityVersion: "6000.0.40f1"
+
+      - name: download the game-ci cli
+        run: |
+          mkdir -p .game-ci-cli
+          curl -fsSL "https://github.com/game-ci/cli/releases/download/v0.1.86/game-ci-linux-x64.tar.gz" -o .game-ci-cli/cli.tar.gz
+          tar -xzf .game-ci-cli/cli.tar.gz -C .game-ci-cli
+          ls -la .game-ci-cli
+          .game-ci-cli/game-ci --version || true
+
+      - name: run the editmode tests
+        id: editmode
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        run: |
+          set +e
+          .game-ci-cli/game-ci test --docker --dockerShmSize=1025m --engine=unity . \
+            --testPlatforms=editmode --engineVersion=6000.0.40f1 \
+            --artifactsPath=build/editmode-results --customParameters=-nographics \
+            > cli-editmode.log 2>&1
+          code=$?
+          echo "game-ci cli exit code: $code" >> cli-editmode.log
+          exit $code
+
+      - name: run the playmode tests
+        id: playmode
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        run: |
+          set +e
+          .game-ci-cli/game-ci test --docker --dockerShmSize=1025m --engine=unity . \
+            --testPlatforms=playmode --engineVersion=6000.0.40f1 \
+            --artifactsPath=build/playmode-results --customParameters=-nographics \
+            > cli-playmode.log 2>&1
+          code=$?
+          echo "game-ci cli exit code: $code" >> cli-playmode.log
+          exit $code
+
+      - name: surface unity errors as annotations
+        if: failure()
+        run: |
+          set +e
+          find build manual-repro -type f -printf '%p (%s bytes)\n' 2>/dev/null | sort > /tmp/build-files.txt
+          sed -e 's/%/%25/g' -e 's/$/%0A/' /tmp/build-files.txt | tr -d '\n' > /tmp/build-files-msg.txt
+          echo "::notice::Files under build/: $(cat /tmp/build-files-msg.txt)"
+          { find build manual-repro -type f \( -name '*.log' -o -name '*.xml' -o -name '*.txt' \) 2>/dev/null; find . -maxdepth 1 -name 'cli-*.log' 2>/dev/null; } | sort | head -8 | while IFS= read -r f; do
+            if [[ "$f" == *results.xml ]]; then
+              # Publish only the failed test blocks; the rest is noise.
+              { echo "=== $f (failed tests) ==="; grep -E 'result="Failed"|<failure>|<message>|<stack-trace>|Expected:|But was:' "$f" 2>/dev/null | head -60; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/log-msg.txt
+            else
+              { echo "=== $f ==="; grep -E 'Unexpected exit code|Run failure|Run succeeded|Aborting batchmode|error CS|FAILURE|Segmentation|cli exit code|Test run failed' "$f" 2>/dev/null | head -25; echo "--- tail ---"; tail -25 "$f" 2>/dev/null; } | sed -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' > /tmp/log-msg.txt
+            fi
+            echo "::error::$(cat /tmp/log-msg.txt)"
+          done
+
+      - name: upload the unity test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-test-results
+          path: |
+            build
+            cli-*.log
+          if-no-files-found: ignore
+          retention-days: 14

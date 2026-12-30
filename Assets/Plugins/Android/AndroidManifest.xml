@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  EARTH - the Android manifest additions.
+
+  Unity merges this file into the generated manifest.  Only the entries
+  that Unity does not generate itself are declared here: Unity 6 owns
+  the <application> element, the launcher activity and the app icon
+  (@mipmap/app_icon, driven by PlayerSettings), and redeclaring them
+  makes the manifest merger fail on duplicate attributes.
+
+  REQUEST_INSTALL_PACKAGES is required from Android 8.0 for an application
+  to ask the user to install a package.  The user still approves the
+  install in Android's own dialog; the permission only allows the request
+  to be made.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The release feed, the tile endpoint and the update download. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Asking the user to install a downloaded update. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!--
+      The updater writes the downloaded APK through the system's download
+      provider.  The legacy storage permission is only needed up to
+      Android 9; from Android 10 the download provider owns the file.
+    -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+                     android:maxSdkVersion="28" />
+
+    <!--
+      On Android 11 and later an implicit intent is only resolvable when
+      the target is declared here.  The client launches the package
+      installer directly, but the declaration keeps the resolution
+      reliable.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/vnd.android.package-archive" />
+        </intent>
+    </queries>
+
+</manifest>

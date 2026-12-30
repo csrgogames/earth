@@ -1,0 +1,49 @@
+{
+  "bathymetry_zones": {
+    "0": 0,
+    "1000": 587110,
+    "10000": 14,
+    "200": 636964,
+    "2000": 555421,
+    "3000": 497557,
+    "4000": 349942,
+    "5000": 140573,
+    "6000": 8400,
+    "7000": 1174,
+    "8000": 422,
+    "9000": 107
+  },
+  "format": "earth-base-1.0",
+  "land_cells": 363778,
+  "notes": [
+    "No measured land DEM was supplied for this build; land cells sit at the base level (0 m). The runtime labels this coverage as coarse/unmeasured until a DEM pack is installed.",
+    "Ocean cells outside every published bathymetry polygon were assigned the deepest published zone (-10000 m)."
+  ],
+  "ocean_cells": 673022,
+  "outputs": {
+    "base_surface": "base_surface.tif",
+    "bathymetry_depth": "bathymetry_depth.tif",
+    "land_mask": "land_mask.tif"
+  },
+  "resolution_degrees": 0.25,
+  "shape": [
+    720,
+    1440
+  ],
+  "sources": {
+    "bathymetry": "Natural Earth 1:10m bathymetry polygons (depth attribute)",
+    "land": "Natural Earth 1:10m land polygons"
+  },
+  "statistics": {
+    "count": 1036800,
+    "max_height": 0.0,
+    "mean_height": -2499.091435185185,
+    "min_height": -10000.0,
+    "nodata_count": 0,
+    "p01_height": -10000.0,
+    "p50_height": -3000.0,
+    "p99_height": 0.0,
+    "std_height": 2513.111517339422,
+    "valid_count": 1036800
+  }
+}

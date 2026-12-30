@@ -1,0 +1,21 @@
+{
+    "name": "EARTH.Editor",
+    "rootNamespace": "EARTH.Editor",
+    "references": [
+        "EARTH.Geospatial",
+        "EARTH.Gameplay",
+        "EARTH.UI",
+        "EARTH.Update"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

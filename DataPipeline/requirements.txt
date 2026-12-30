@@ -1,0 +1,11 @@
+# The offline geospatial pipeline.
+#
+# The versions are lower bounds rather than pins so that the pipeline keeps
+# working with the security updates that the package index publishes.
+numpy>=1.26
+rasterio>=1.3
+pyshp>=2.3
+pyproj>=3.6
+shapely>=2.0
+pillow>=10.0
+pytest>=8.0

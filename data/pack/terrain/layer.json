@@ -1,0 +1,23 @@
+{
+  "availableLevels": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "extensions": {
+    "quantized-mesh": {
+      "version": "1.0"
+    }
+  },
+  "extensionsUsed": [
+    "quantized-mesh"
+  ],
+  "projection": "EPSG:4326",
+  "scheme": "Geographic",
+  "tileType": "terrain",
+  "tileUrlTemplate": "{z}/{x}/{y}.terrain",
+  "tileset": "earth",
+  "version": "1.0.0"
+}

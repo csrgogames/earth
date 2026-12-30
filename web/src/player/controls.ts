@@ -16,12 +16,20 @@ export interface GroundSettings {
 const SETTINGS_KEY = "earth.groundSettings.v1";
 
 export function defaultSettings(isCoarsePointer: boolean): GroundSettings {
+  // Capability-aware tier defaults (M7): touch devices and weak
+  // hardware (<=4 cores or <=3 GB reported memory) start Low; strong
+  // desktops (>=8 cores, >=6 GB) start High; everything else Medium.
+  // Users can override in Settings; the choice persists. deviceMemory
+  // is Chromium-only — absent elsewhere, treated as plentiful.
+  const nav = typeof navigator !== "undefined" ? navigator : undefined;
+  const cores = nav?.hardwareConcurrency ?? 8;
+  const mem = (nav as { deviceMemory?: number } | undefined)?.deviceMemory ?? 8;
+  const weak = cores <= 4 || mem <= 3;
+  const strong = cores >= 8 && mem >= 6;
   return {
     sensitivity: 1,
     joystickOpacity: 0.85,
-    // Conservative mobile-first defaults (spec): touch devices start Low,
-    // desktop starts Medium; both are one tap away from High.
-    quality: isCoarsePointer ? "low" : "medium",
+    quality: isCoarsePointer || weak ? "low" : strong ? "high" : "medium",
   };
 }
 

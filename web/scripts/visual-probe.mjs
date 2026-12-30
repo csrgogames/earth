@@ -87,6 +87,13 @@ await page.waitForTimeout(2600);
 await shot(page, "character-run");
 await page.keyboard.up("KeyW");
 
+// Jump: tuck at apex, then touchdown landing dip.
+await page.keyboard.press("Space");
+await page.waitForTimeout(450);
+await shot(page, "character-jump");
+await page.waitForTimeout(1400);
+await shot(page, "character-land");
+
 // Night (local midnight jump).
 await clickTime(page, "midnight");
 await page.waitForTimeout(2200);

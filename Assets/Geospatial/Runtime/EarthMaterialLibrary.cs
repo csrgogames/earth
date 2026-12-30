@@ -59,6 +59,17 @@ namespace EARTH.Geospatial
                 shader = Shader.Find("Standard");
             }
 
+            if (shader == null)
+            {
+                // new Material(null) throws; a missing material only
+                // costs the surface its shading, so degrade instead of
+                // taking the whole application down at startup.
+                Debug.LogError(
+                    $"EARTH: no shader is available for material '{name}'.");
+                _materials[name] = null;
+                return null;
+            }
+
             var material = new Material(shader) { name = name };
             if (material.HasProperty("_BaseColor"))
             {

@@ -157,7 +157,7 @@ export function createProceduralTextures(scene: Scene): ProceduralTextures {
       const lean = (rand() - 0.5) * 30;
       const width = 2.2 + rand() * 1.6;
       const hue = 82 + rand() * 38;
-      const light = 36 + rand() * 28;
+      const light = 46 + rand() * 30;
       ctx.fillStyle = `hsl(${hue} 48% ${light}%)`;
       ctx.beginPath();
       ctx.moveTo(x0 - width / 2, 256);
@@ -186,14 +186,32 @@ export function createProceduralTextures(scene: Scene): ProceduralTextures {
     const [, ctx] = cloudBin;
     const rand = mulberry32(777);
     ctx.clearRect(0, 0, 256, 128);
-    for (let puff = 0; puff < 90; puff++) {
+    // NOTE: canvas textures upload premultiplied; the shader multiplies
+    // RGB by alpha again, so puff centres must saturate alpha to ~1 or the
+    // clouds render dark slate (baseline audit D1). Build alpha up with
+    // many stronger puffs; the falloff rim reads as soft cloud shading.
+    for (let puff = 0; puff < 150; puff++) {
       const cx = 30 + rand() * 196;
       const cy = 44 + rand() * 44;
       const r = 12 + rand() * 30;
       const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-      const alpha = 0.10 + rand() * 0.16;
+      const alpha = 0.30 + rand() * 0.32;
       grad.addColorStop(0, `rgba(255,255,255,${alpha})`);
       grad.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Cool shaded underside puffs for a little fake volume.
+    for (let puff = 0; puff < 50; puff++) {
+      const cx = 36 + rand() * 184;
+      const cy = 72 + rand() * 34;
+      const r = 14 + rand() * 26;
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      const alpha = 0.18 + rand() * 0.22;
+      grad.addColorStop(0, `rgba(198,210,228,${alpha})`);
+      grad.addColorStop(1, "rgba(198,210,228,0)");
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);

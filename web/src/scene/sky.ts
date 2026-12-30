@@ -219,7 +219,9 @@ export class SkyRig {
     this.cloudGroup.metadata.tint = tint;
     for (const mesh of this.cloudMeshes) {
       const mat = mesh.material as StandardMaterial;
-      mat.diffuseColor = tint;
+      // Mild over-brightening compensates the premultiplied-alpha upload
+      // (see proceduralTextures cloud note) without blowing out the sky.
+      mat.diffuseColor = tint.clone().scale(1.3);
       mat.emissiveColor = tint.clone().scale(0.22);
     }
   }
@@ -249,10 +251,10 @@ export class SkyRig {
     const hor = p.horizon;
     const below = hor.scale(0.55);
     grad.addColorStop(0, css(zen));
-    grad.addColorStop(0.42, css(zen.clone().add(hor).scale(0.5)));
-    grad.addColorStop(0.56, css(hor));
-    grad.addColorStop(0.62, css(below));
-    grad.addColorStop(1, css(below.scale(0.7)));
+    grad.addColorStop(0.4, css(zen.clone().add(hor).scale(0.5)));
+    grad.addColorStop(0.52, css(hor));
+    grad.addColorStop(0.58, css(hor.clone().scale(0.82)));
+    grad.addColorStop(1, css(below.scale(0.6)));
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 

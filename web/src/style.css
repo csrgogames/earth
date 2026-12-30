@@ -567,6 +567,28 @@ body:not(.mode-ground) #groundHud {
   transform: translate(-50%, 0);
 }
 
+/* Compact ground HUD on narrow screens: the coordinate chip must never
+   slide under the clock/time cluster (baseline audit D8). */
+@media (max-width: 1024px) {
+  #groundTopLeft {
+    max-width: 54vw;
+  }
+  #groundTopRight {
+    max-width: 48vw;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 6px;
+  }
+  #groundTopLeft .chip {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chip {
+    font-size: 12px;
+  }
+}
+
 @media (max-width: 640px) {
   #groundTopLeft {
     max-width: 56vw;
@@ -576,5 +598,14 @@ body:not(.mode-ground) #groundHud {
   }
   #groundClock {
     display: none;
+  }
+  #groundCoordsChip {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  .time-btn {
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 12px;
   }
 }

@@ -310,6 +310,22 @@ const CLASS_AMPLITUDE: Record<number, number> = {
 const RELIEF_SEED = 1723;
 
 /**
+ * Visual seabed shelf for ocean areas (metres). The pack's ocean floors sit
+ * at depth-class values (-1000s of metres); rendered raw, the local ground
+ * patch would drop kilometres below the wading player and read as floating
+ * over a void. This soft clamp compresses deep floors onto a gentle shelf
+ * (asymptote -13 m) for *rendering/physics-local* use only — the sampler's
+ * charted values remain the truth for the elevation readout. Pure function,
+ * continuous at the shoreline (h = 0). Exported for tests.
+ */
+export function seabedShelfHeight(baseHeightM: number): number {
+  if (baseHeightM >= 0) {
+    return baseHeightM;
+  }
+  return -13 * (1 - Math.exp(baseHeightM / 18));
+}
+
+/**
  * Combine charted base height with procedural relief. Exported for tests.
  * `baseHeight` is the pack value (land ~0, ocean negative depth-class).
  */

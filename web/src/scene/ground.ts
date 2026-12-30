@@ -18,7 +18,7 @@ import {
   VertexData,
 } from "@babylonjs/core";
 import { LocalTangentFrame } from "../geo/geodesy";
-import { LandcoverClass, TerrainSampler } from "../geo/terrainSampler";
+import { LandcoverClass, TerrainSampler, seabedShelfHeight } from "../geo/terrainSampler";
 import { fbm, lerp, smoothstep } from "../util/noise";
 import { ProceduralTextures } from "./proceduralTextures";
 
@@ -122,7 +122,13 @@ export function buildGroundPatch(
     for (let ix = 0; ix < vertsPerSide; ix++) {
       const east = -extentHalf + ix * step;
       const geo = frame.localToGeodetic(east, north, 0);
-      const h = sampler.groundHeightAt(geo.latitude, geo.longitude);
+      let h = sampler.groundHeightAt(geo.latitude, geo.longitude);
+      // Ocean floors: compress the pack's deep depth-classes onto a local
+      // shelf so the seabed stays near the surface the player wades in
+      // (sampler truth is unchanged; see seabedShelfHeight).
+      if (h < 0 && sampler.classAt(geo.latitude, geo.longitude) === LandcoverClass.Ocean) {
+        h = seabedShelfHeight(h);
+      }
       const idx = (iz * vertsPerSide + ix) * 3;
       positions[idx] = east;
       positions[idx + 1] = h;
@@ -233,16 +239,23 @@ export function buildGroundPatch(
   // --- water plane at sea level -------------------------------------------
   const waterMat = new StandardMaterial("earth-water-mat", scene);
   waterMat.diffuseTexture = textures.waterRipple;
-  textures.waterRipple.uScale = 260;
-  textures.waterRipple.vScale = 260;
+  textures.waterRipple.uScale = 420;
+  textures.waterRipple.vScale = 420;
   waterMat.bumpTexture = textures.waterRipple;
-  waterMat.diffuseColor = new Color3(0.16, 0.42, 0.5);
-  waterMat.specularColor = new Color3(0.55, 0.6, 0.6);
-  waterMat.specularPower = 90;
-  waterMat.alpha = 0.82;
+  waterMat.diffuseColor = new Color3(0.045, 0.2, 0.3);
+  waterMat.specularColor = new Color3(0.85, 0.88, 0.9);
+  waterMat.specularPower = 160;
+  waterMat.alpha = 0.9;
+  // Double-sided so the surface still renders when the camera dips just
+  // under it while wading (Babylon flips normals for back faces).
+  waterMat.sideOrientation = VertexData.DOUBLESIDE;
 
   const water = Mesh.CreateDisc("earth-water", extentHalf * 2.1, 48, scene, false);
-  water.rotation.x = -Math.PI / 2; // disc is built in XY facing +Z; lay it flat facing +Y
+  // Disc is built in XY facing +Z. Empirically (live probe): rotation.x =
+  // -PI/2 lays it facing DOWN (backface-culled from above — the sea surface
+  // never rendered; the "water" in baseline shots was the seabed shelf).
+  // +PI/2 faces +Y.
+  water.rotation.x = Math.PI / 2;
   water.material = waterMat;
   water.isPickable = false;
   water.freezeWorldMatrix();

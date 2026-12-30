@@ -24,9 +24,9 @@ Build type: none — no APK exists
 | The lunar phase catalogue | **Pass** — 30 of 30 phase instants within 0.80 minutes |
 | The terrain pack seams | **Pass** — 0.0 m on every sampled neighbour pair |
 | The data orientation | **Pass** — the ocean and the land are where they belong |
-| The Unity compilation | **Not run** — GitHub CI stops at the licence credential preflight because no usable Unity licence strategy secret is configured (run `52586452267`) |
-| The EditMode and PlayMode tests | **Not run** — they need the editor |
-| The APK build | **Not run** |
+| The Unity compilation | **Pass in CI** — Unity 6000.0.40f1 compiles the project; run `52623088243` |
+| The EditMode and PlayMode tests | **Pass in CI** — both suites green under the GameCI CLI (run `52623088243`) |
+| The APK build | **Pass in CI** — arm64 APK built and published (run `52681023662`), debug-signed because no release keystore secret is configured yet |
 | The install and the launch | **Not run** |
 | The rendering | **Not run** — there is no screenshot of EARTH |
 | The performance | **Not run** — no frame-rate or memory measurement exists |
@@ -176,13 +176,14 @@ Python reference implementation of the same formulae.
 
 ### 2.8 The GitHub CI evidence
 
-Run `52586452267` on this branch produced:
+Run `52623088243` on this branch produced (see also `52681023652` on HEAD):
 
 | Job | Result |
 |---|---|
 | Repository hygiene | **Pass** — repository validation, all C# static checks and manifest validation |
 | Geospatial pipeline | **Pass** — 178 tests, golden vectors, lunar catalogue, staged archive, terrain seams |
-| Unity compile and tests | **Blocked before compilation** — the credential preflight found no usable Unity licence strategy secret |
+| Unity compile and tests | **Pass** — EditMode and PlayMode suites green under Unity 6000.0.40f1 via the GameCI CLI |
+| Android build | **Pass** (run `52681023662`) — arm64 APK, `release-manifest.json` and `SHA256SUMS.txt` published; debug-signed until a release keystore secret is configured |
 
 ## 3. The data
 
@@ -221,7 +222,7 @@ There are none.  No image of EARTH has ever been rendered.
 
 | # | Issue | Severity | Notes |
 |---|---|---|---|
-| 1 | The C# has never been compiled | **Blocker** | The first CI run will surface real errors.  The static review has already fixed the missing `EARTH.Geospatial` imports in the gameplay assembly, the URP camera-data namespace and assembly reference in the quality manager, the nested `EarthWeatherModel.WeatherSample` type reference in the vegetation system, the gzip handling in the quantized-mesh decoder, the missing namespace imports and the missing assembly reference in the editor, gameplay and UI assemblies, the broken floating-origin rebase, the broken download-provider cursor reads and the broken `Intent` construction in the updater. |
+| 1 | ~~The C# has never been compiled~~ | **Resolved (2026-12-29)** | Unity 6000.0.40f1 compiles the project in CI and both test suites pass (run `52623088243`).  Getting there took: removing the unresolvable `com.unity.collab-proxy` package, fixing a batch of Unity 6 API/type mismatches (URP shadow resolution, `BuildStepMessage`, object destruction, dropdown clearing), modelling the golden-vector tolerances as a nested class for `JsonUtility`, and fixing a C# negative-modulo bug in the solar position.  The earlier static-review fixes (imports, URP camera data, gzip decoder, origin rebase, updater cursor/intent) are in the commit history. |
 | 2 | There is no measured global DEM | **Blocker for visual quality** | The land is flat at 0 m.  Six authoritative sources are recorded as not ingested. |
 | 3 | The land cover is a 0.25° region classification | Major | ESA WorldCover is the intended 10 m source. |
 | 4 | The weather is climatology, not a forecast | Major | The interface says so. |

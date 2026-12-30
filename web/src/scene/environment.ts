@@ -52,14 +52,14 @@ interface PaletteStop {
 }
 
 const STOPS: PaletteStop[] = [
-  { alt: -18, zenith: [0.012, 0.02, 0.05], horizon: [0.04, 0.055, 0.11], sun: [0.4, 0.4, 0.5], sunI: 0, hemiSky: [0.17, 0.22, 0.39], hemiGround: [0.08, 0.085, 0.11], hemiI: 0.5, fogD: 0.00016, stars: 1 },
-  { alt: -9, zenith: [0.02, 0.035, 0.09], horizon: [0.09, 0.11, 0.2], sun: [0.5, 0.42, 0.5], sunI: 0, hemiSky: [0.21, 0.27, 0.45], hemiGround: [0.09, 0.095, 0.12], hemiI: 0.7, fogD: 0.00018, stars: 0.85 },
+  { alt: -18, zenith: [0.012, 0.02, 0.05], horizon: [0.04, 0.055, 0.11], sun: [0.4, 0.4, 0.5], sunI: 0, hemiSky: [0.17, 0.22, 0.39], hemiGround: [0.08, 0.085, 0.11], hemiI: 0.68, fogD: 0.00016, stars: 1 },
+  { alt: -9, zenith: [0.02, 0.035, 0.09], horizon: [0.09, 0.11, 0.2], sun: [0.5, 0.42, 0.5], sunI: 0, hemiSky: [0.21, 0.27, 0.45], hemiGround: [0.09, 0.095, 0.12], hemiI: 0.85, fogD: 0.00018, stars: 0.85 },
   { alt: -4, zenith: [0.03, 0.06, 0.16], horizon: [0.36, 0.18, 0.2], sun: [0.9, 0.45, 0.3], sunI: 0.02, hemiSky: [0.16, 0.2, 0.34], hemiGround: [0.07, 0.06, 0.06], hemiI: 1.05, fogD: 0.00022, stars: 0.4 },
-  { alt: -1, zenith: [0.08, 0.16, 0.36], horizon: [0.98, 0.5, 0.28], sun: [1.0, 0.55, 0.3], sunI: 0.35, hemiSky: [0.24, 0.3, 0.46], hemiGround: [0.1, 0.085, 0.075], hemiI: 1.25, fogD: 0.00026, stars: 0.08 },
-  { alt: 1.5, zenith: [0.16, 0.3, 0.58], horizon: [1.0, 0.72, 0.45], sun: [1.0, 0.68, 0.42], sunI: 0.9, hemiSky: [0.34, 0.44, 0.62], hemiGround: [0.14, 0.12, 0.1], hemiI: 0.95, fogD: 0.0003, stars: 0 },
-  { alt: 6, zenith: [0.25, 0.45, 0.78], horizon: [0.82, 0.85, 0.92], sun: [1.0, 0.82, 0.6], sunI: 1.5, hemiSky: [0.45, 0.58, 0.78], hemiGround: [0.18, 0.16, 0.13], hemiI: 0.85, fogD: 0.00026, stars: 0 },
-  { alt: 15, zenith: [0.2, 0.42, 0.8], horizon: [0.72, 0.82, 0.95], sun: [1.0, 0.92, 0.78], sunI: 1.9, hemiSky: [0.5, 0.64, 0.84], hemiGround: [0.2, 0.19, 0.15], hemiI: 0.72, fogD: 0.00022, stars: 0 },
-  { alt: 40, zenith: [0.15, 0.38, 0.82], horizon: [0.65, 0.8, 0.96], sun: [1.0, 0.97, 0.9], sunI: 2.1, hemiSky: [0.52, 0.66, 0.86], hemiGround: [0.21, 0.2, 0.16], hemiI: 0.75, fogD: 0.0002, stars: 0 },
+  { alt: -1, zenith: [0.08, 0.16, 0.36], horizon: [0.98, 0.5, 0.28], sun: [1.0, 0.5, 0.24], sunI: 0.6, hemiSky: [0.24, 0.3, 0.46], hemiGround: [0.1, 0.085, 0.075], hemiI: 1.35, fogD: 0.00026, stars: 0.08 },
+  { alt: 1.5, zenith: [0.16, 0.3, 0.58], horizon: [1.0, 0.72, 0.45], sun: [1.0, 0.62, 0.34], sunI: 1.35, hemiSky: [0.34, 0.44, 0.62], hemiGround: [0.14, 0.12, 0.1], hemiI: 1.12, fogD: 0.0003, stars: 0 },
+  { alt: 6, zenith: [0.25, 0.45, 0.78], horizon: [0.82, 0.85, 0.92], sun: [1.0, 0.8, 0.55], sunI: 1.7, hemiSky: [0.45, 0.58, 0.78], hemiGround: [0.18, 0.16, 0.13], hemiI: 0.85, fogD: 0.00026, stars: 0 },
+  { alt: 15, zenith: [0.2, 0.42, 0.8], horizon: [0.72, 0.82, 0.95], sun: [1.0, 0.92, 0.78], sunI: 1.9, hemiSky: [0.5, 0.64, 0.84], hemiGround: [0.2, 0.19, 0.15], hemiI: 0.72, fogD: 0.00026, stars: 0 },
+  { alt: 40, zenith: [0.15, 0.38, 0.82], horizon: [0.65, 0.8, 0.96], sun: [1.0, 0.97, 0.9], sunI: 2.1, hemiSky: [0.52, 0.66, 0.86], hemiGround: [0.21, 0.2, 0.16], hemiI: 0.75, fogD: 0.00024, stars: 0 },
 ];
 
 function mix3(a: [number, number, number], b: [number, number, number], t: number): Color3 {

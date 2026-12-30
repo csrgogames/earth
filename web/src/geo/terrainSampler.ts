@@ -325,6 +325,134 @@ export function seabedShelfHeight(baseHeightM: number): number {
   return -13 * (1 - Math.exp(baseHeightM / 18));
 }
 
+// ---------------------------------------------------------------------------
+// Showcase biome site (AAA visual reconstruction gate #1): a temperate
+// forest in the Black Forest, Germany, with a carved lake + meandering
+// river so the first fully-finished biome is demonstrable at a real
+// lat/lon. The shaping is local (<= ~1.6 km box) and blends the existing
+// procedural relief into a lake bowl / river channel; everywhere else the
+// height function is unchanged. Pure function of lat/lon (deterministic,
+// seam-free under patch recentring).
+export const SHOWCASE_SITE = { lat: 48.28, lon: 8.23 } as const;
+/** Lake centre offset east/north of the site anchor, metres. */
+export const SHOWCASE_LAKE = { eastM: 150, northM: 215, radiusE: 205, radiusN: 150 } as const;
+/** River centreline through the site, [eastM, northM] offsets from the anchor. */
+export const SHOWCASE_RIVER: ReadonlyArray<readonly [number, number]> = [
+  [-1000, -650],
+  [-520, -260],
+  [-140, -40],
+  [70, 130],
+  [150, 215],
+  [310, 400],
+  [560, 720],
+  [900, 1050],
+];
+
+/** True when lat/lon is the Black Forest showcase anchor neighbourhood. */
+export function isShowcaseSite(latDeg: number, lonDeg: number): boolean {
+  return (
+    Math.abs(latDeg - SHOWCASE_SITE.lat) < 0.012 &&
+    Math.abs(lonDeg - SHOWCASE_SITE.lon) < 0.02
+  );
+}
+
+/** Site-local offset (east/north metres) -> absolute lat/lon. */
+export function showcaseOffsetToLatLon(
+  eastM: number,
+  northM: number,
+): { lat: number; lon: number } {
+  const cosLat = Math.cos((SHOWCASE_SITE.lat * Math.PI) / 180);
+  return {
+    lat: SHOWCASE_SITE.lat + northM / 111320,
+    lon: SHOWCASE_SITE.lon + eastM / (111320 * cosLat),
+  };
+}
+
+function distToSegmentM(
+  px: number,
+  py: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+): number {
+  const abx = bx - ax;
+  const aby = by - ay;
+  const len2 = abx * abx + aby * aby;
+  const t = len2 > 0 ? Math.min(1, Math.max(0, ((px - ax) * abx + (py - ay) * aby) / len2)) : 0;
+  const cx = ax + abx * t;
+  const cy = ay + aby * t;
+  return Math.hypot(px - cx, py - cy);
+}
+
+/**
+ * Showcase lake/river shaping: blend `landHeight` toward the lake floor /
+ * river channel near the site. Returns null outside the site box (caller
+ * keeps the unshaped height). Exported for tests.
+ */
+export function showcaseHeightAt(
+  latDeg: number,
+  lonDeg: number,
+  landHeight: number,
+): number | null {
+  const cosLat = Math.cos((SHOWCASE_SITE.lat * Math.PI) / 180);
+  const east = (lonDeg - SHOWCASE_SITE.lon) * 111320 * cosLat;
+  const north = (latDeg - SHOWCASE_SITE.lat) * 111320;
+  if (Math.abs(east) > 1600 || Math.abs(north) > 1600) {
+    return null;
+  }
+  if (landHeight < -2) {
+    return landHeight; // never raise charted seabed/lake floors nearby
+  }
+  // View corridor from the spawn pad toward the lake centre: the terrain
+  // falls away below the first-paint sightline (a grassy slope to the
+  // shore) so the water is actually visible on arrival. Applied to the
+  // base height first; lake/river masks still win where they apply.
+  const lakeDirLen = Math.hypot(SHOWCASE_LAKE.eastM, SHOWCASE_LAKE.northM);
+  const along = (east * SHOWCASE_LAKE.eastM + north * SHOWCASE_LAKE.northM) / lakeDirLen;
+  const side = Math.abs(east * SHOWCASE_LAKE.northM - north * SHOWCASE_LAKE.eastM) / lakeDirLen;
+  let base = landHeight;
+  if (along > 6 && along < 200) {
+    const t = clamp((along - 6) / 170, 0, 1);
+    const rampY = 51 * (1 - t) - t - 3 * Math.sin(Math.PI * t);
+    const corridorMask = smoothstep(140, 40, side);
+    base = landHeight + (rampY - landHeight) * corridorMask;
+  }
+  // Elliptical lake bowl.
+  const ex = (east - SHOWCASE_LAKE.eastM) / SHOWCASE_LAKE.radiusE;
+  const ey = (north - SHOWCASE_LAKE.northM) / SHOWCASE_LAKE.radiusN;
+  const e = Math.sqrt(ex * ex + ey * ey);
+  const lakeMask = smoothstep(1.3, 0.78, e);
+  const lakeFloor = -0.6 - 1.9 * Math.max(0, 1 - e * e);
+  // Meandering river channel.
+  let dRiver = Number.POSITIVE_INFINITY;
+  for (let i = 0; i + 1 < SHOWCASE_RIVER.length; i++) {
+    const a = SHOWCASE_RIVER[i] as readonly [number, number];
+    const b = SHOWCASE_RIVER[i + 1] as readonly [number, number];
+    dRiver = Math.min(dRiver, distToSegmentM(east, north, a[0], a[1], b[0], b[1]));
+  }
+  const riverMask = smoothstep(30, 8, dRiver);
+  const riverFloor = -1.5;
+  let mask = 0;
+  let target = base;
+  if (lakeMask > mask) {
+    mask = lakeMask;
+    target = lakeFloor;
+  }
+  if (riverMask > mask) {
+    mask = riverMask;
+    target = riverFloor;
+  }
+  // Soft outer falloff so the site box edge never shows a step.
+  const edge = smoothstep(1600, 900, Math.max(Math.abs(east), Math.abs(north)));
+  mask *= edge;
+  const shaped = base + (target - base) * mask;
+  // Spawn knoll: flattened micro-relief at the anchor so first paint is a
+  // stable viewpoint over the lake bowl just north-east.
+  const knoll = smoothstep(55, 22, Math.hypot(east, north));
+  return shaped + (52 - shaped) * knoll * 0.9;
+}
+
 /**
  * Combine charted base height with procedural relief. Exported for tests.
  * `baseHeight` is the pack value (land ~0, ocean negative depth-class).
@@ -387,7 +515,9 @@ export function combineHeight(
   const micro =
     0.65 * valueNoise(lon * 540, lat * 540, RELIEF_SEED + 900, 540 * 360) +
     0.35 * valueNoise(lon * 1620, lat * 1620, RELIEF_SEED + 901, 1620 * 360);
-  const microAmp = 0.5 + amp * 0.01;
+  const microAmp =
+    (0.5 + amp * 0.01) *
+    (classId === LandcoverClass.Desert || classId === LandcoverClass.Ice ? 1 : 1.3);
 
   let relief = shape * amp + (micro - 0.5) * 2 * microAmp;
 
@@ -398,6 +528,12 @@ export function combineHeight(
   }
 
   relief *= coast > 0 ? Math.max(coast, 0.12) : 0;
+
+  // Showcase lake/river carve (Black Forest site box only; see above).
+  const showcaseH = showcaseHeightAt(lat, lon, baseHeight + Math.max(relief, 0.3));
+  if (showcaseH !== null) {
+    return showcaseH;
+  }
 
   if (classId === LandcoverClass.InlandWater) {
     // Lakes sit in a depression so the sea-level water plane fills them.

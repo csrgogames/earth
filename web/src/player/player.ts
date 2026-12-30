@@ -111,11 +111,13 @@ export class Player {
       return m;
     };
     const skin = mat("earth-skin", [0.85, 0.62, 0.44], { specular: 0.18 });
-    const shirt = mat("earth-shirt", [0.13, 0.46, 0.42], { cloth: true });
-    const shirtDark = mat("earth-shirt-dark", [0.09, 0.33, 0.30], { cloth: true });
-    const pants = mat("earth-pants", [0.45, 0.38, 0.27], { cloth: true });
+    const shirt = mat("earth-shirt", [0.08, 0.23, 0.21], { cloth: true });
+    shirt.specularColor = new Color3(0.05, 0.05, 0.05);
+    const shirtDark = mat("earth-shirt-dark", [0.08, 0.28, 0.26], { cloth: true });
+    const pants = mat("earth-pants", [0.33, 0.3, 0.22], { cloth: true });
     const boots = mat("earth-boots", [0.32, 0.20, 0.12], { specular: 0.28 });
-    const capMat = mat("earth-cap", [0.72, 0.30, 0.20], { cloth: true });
+    const capMat = mat("earth-cap", [0.36, 0.17, 0.13], { cloth: true });
+    capMat.specularColor = new Color3(0.05, 0.05, 0.05);
     const hair = mat("earth-hair", [0.16, 0.11, 0.08], { specular: 0.22 });
     const pack = mat("earth-pack", [0.38, 0.42, 0.26], { cloth: true });
     const packDark = mat("earth-pack-dark", [0.27, 0.31, 0.19], { cloth: true });
@@ -231,16 +233,26 @@ export class Player {
       pouch.parent = packGroup;
       pouch.position = new Vector3(side * 0.20, -0.08, 0);
     }
+    for (const side of [-1, 1] as const) {
+      const pst = MeshBuilder.CreateBox(
+        side < 0 ? "earth-pack-strap-l" : "earth-pack-strap-r",
+        { width: 0.045, height: 0.46, depth: 0.02 },
+        scene,
+      );
+      pst.material = strap;
+      pst.parent = packGroup;
+      pst.position = new Vector3(side * 0.09, 0.02, 0.152);
+    }
     // Chest straps over the jacket front.
     for (const side of [-1, 1] as const) {
       const st = MeshBuilder.CreateBox(
         side < 0 ? "earth-strap-l" : "earth-strap-r",
-        { width: 0.055, height: 0.32, depth: 0.018 },
+        { width: 0.045, height: 0.26, depth: 0.018 },
         scene,
       );
       st.material = strap;
       st.parent = this.torso;
-      st.position = new Vector3(side * 0.105, 0.42, -0.14);
+      st.position = new Vector3(side * 0.09, 0.44, -0.155);
       st.rotation.x = -0.08;
     }
 
@@ -277,11 +289,11 @@ export class Player {
       ear.position = new Vector3(side * 0.104, 0.13, 0);
       ear.scaling = new Vector3(0.5, 1, 0.7);
     }
-    const hairCap = MeshBuilder.CreateSphere("earth-hair", { diameter: 0.252, segments: 20 }, scene);
+    const hairCap = MeshBuilder.CreateSphere("earth-hair", { diameter: 0.245, segments: 20 }, scene);
     hairCap.material = hair;
     hairCap.parent = this.headPivot;
-    hairCap.position = new Vector3(0, 0.185, 0.028);
-    hairCap.scaling = new Vector3(1.0, 0.98, 1.0);
+    hairCap.position = new Vector3(0, 0.19, 0.045);
+    hairCap.scaling = new Vector3(1.0, 0.92, 1.0);
     const cap = MeshBuilder.CreateCylinder(
       "earth-cap",
       { diameterTop: 0.20, diameterBottom: 0.245, height: 0.085, tessellation: 18 },
@@ -290,12 +302,12 @@ export class Player {
     cap.material = capMat;
     cap.parent = this.headPivot;
     cap.position.y = 0.25;
-    const brim = MeshBuilder.CreateDisc("earth-cap-brim", { radius: 0.115, tessellation: 18 }, scene);
+    const brim = MeshBuilder.CreateDisc("earth-cap-brim", { radius: 0.085, tessellation: 18 }, scene);
     brim.material = capMat;
     brim.parent = this.headPivot;
-    brim.position = new Vector3(0, 0.215, -0.155);
-    brim.rotation.x = Math.PI / 2 - 0.15;
-    brim.scaling = new Vector3(1.25, 1, 1);
+    brim.position = new Vector3(0, 0.212, -0.125);
+    brim.rotation.x = Math.PI / 2 + 0.38;
+    brim.scaling = new Vector3(1.05, 1, 0.9);
 
     // Arms: shoulder pivot -> sleeved upper arm -> elbow pivot ->
     // rolled sleeve + skin forearm + hand.
@@ -328,11 +340,11 @@ export class Player {
 
     // Legs: hip pivot -> thigh -> knee pivot -> shin + boot (shaft/foot/toe).
     const mkLeg = (side: 1 | -1, name: string): [TransformNode, TransformNode] => {
-      const hip = limb(scene, `${name}-thigh`, this.hips, new Vector3(side * 0.105, -0.02, 0), 0.072, 0.46, pants);
+      const hip = limb(scene, `${name}-thigh`, this.hips, new Vector3(side * 0.105, -0.02, 0), 0.082, 0.46, pants);
       const knee = new TransformNode(`${name}-knee`, scene);
       knee.parent = hip;
       knee.position.y = -0.44;
-      const shin = MeshBuilder.CreateCapsule(`${name}-shin`, { radius: 0.055, height: 0.40, tessellation: 10 }, scene);
+      const shin = MeshBuilder.CreateCapsule(`${name}-shin`, { radius: 0.063, height: 0.40, tessellation: 10 }, scene);
       shin.material = pants;
       shin.parent = knee;
       shin.position.y = -0.19;
@@ -365,14 +377,23 @@ export class Player {
 
   /** Teleport (used on (re)spawn / patch recentre): keeps velocity sane. */
   placeAt(pos: Vector3, yaw?: number): void {
-    this.position.copyFrom(pos);
+    // B8 Vector3.copyFrom reads private _x/_y/_z, so a plain {x,y,z}
+    // object would poison every field to undefined (diag46). Copy via the
+    // public accessors and refuse non-finite placements outright.
+    const px = pos.x;
+    const py = pos.y;
+    const pz = pos.z;
+    if (!Number.isFinite(px) || !Number.isFinite(py) || !Number.isFinite(pz)) {
+      return;
+    }
+    this.position.copyFromFloats(px, py, pz);
     if (yaw !== undefined) {
       this.yaw = yaw;
     }
     this.velX = 0;
     this.velZ = 0;
     this.velY = 0;
-    this.root.position.copyFrom(pos);
+    this.root.position.copyFromFloats(px, py, pz);
   }
 
   /**

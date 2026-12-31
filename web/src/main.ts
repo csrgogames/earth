@@ -32,12 +32,15 @@ import { Diagnostics } from "./diagnostics";
 import {
   LocalTangentFrame,
   clamp,
+  julianDayFromDate,
+  solarPosition,
   type GeodeticPosition,
 } from "./geo/geodesy";
 import {
   LANDCOVER_NAMES,
   TerrainSampler,
   seabedShelfHeight,
+  isShowcaseSite,
 } from "./geo/terrainSampler";
 import {
   babylonToLatLon,
@@ -47,9 +50,11 @@ import {
   ecefToBabylon,
   formatLatLon,
   GLOBE_RADIUS,
+  createGlobeSky,
 } from "./scene/globe";
+import { colorizeGlobeCanvas } from "./scene/globeColors";
 import { geodeticToEcef } from "./geo/geodesy";
-import { GroundPatch, buildGroundPatch, animateWater } from "./scene/ground";
+import { GroundPatch, buildGroundPatch, animateWater, animateMist } from "./scene/ground";
 import { VegetationField } from "./scene/vegetation";
 import { SkyRig } from "./scene/sky";
 import { ProceduralTextures, createProceduralTextures } from "./scene/proceduralTextures";
@@ -74,6 +79,17 @@ const INIT_ALPHA = 0;
 const INIT_BETA = 1.22;
 const INIT_RADIUS = 235;
 
+/** Portrait fit: grow the home distance so the whole disc fits the
+ * narrower (horizontal) field of view on tall viewports. Landscape
+ * framing is unchanged. */
+function globeFitRadius(aspect: number, fovRad: number): number {
+  if (aspect >= 1) {
+    return INIT_RADIUS;
+  }
+  const hHalf = Math.atan(Math.tan(fovRad / 2) * aspect);
+  return Math.max(INIT_RADIUS, GLOBE_RADIUS / Math.sin(hHalf * 0.92));
+}
+
 type AppMode = "globe" | "to-ground" | "ground" | "to-globe";
 type QualityName = "low" | "medium" | "high";
 
@@ -87,24 +103,30 @@ interface QualityPreset {
   bushes: number;
   grassRadius: number;
   grassCap: number;
+  fernCap: number;
+  flowerCap: number;
+  reedCap: number;
   shadows: boolean;
   shadowSize: number;
 }
 
 const QUALITY: Record<QualityName, QualityPreset> = {
   low: {
-    pixelRatio: 1, segments: 112, extentHalf: 1800, vegRadius: 210,
-    trees: 200, rocks: 140, bushes: 180, grassRadius: 55, grassCap: 800,
+    pixelRatio: 1, segments: 128, extentHalf: 1800, vegRadius: 260,
+    trees: 340, rocks: 140, bushes: 180, grassRadius: 55, grassCap: 800,
+    fernCap: 220, flowerCap: 160, reedCap: 120,
     shadows: false, shadowSize: 512,
   },
   medium: {
-    pixelRatio: 1.5, segments: 160, extentHalf: 2200, vegRadius: 330,
-    trees: 430, rocks: 240, bushes: 330, grassRadius: 78, grassCap: 1700,
+    pixelRatio: 1.5, segments: 192, extentHalf: 2200, vegRadius: 420,
+    trees: 700, rocks: 240, bushes: 330, grassRadius: 78, grassCap: 1700,
+    fernCap: 420, flowerCap: 300, reedCap: 220,
     shadows: true, shadowSize: 1024,
   },
   high: {
-    pixelRatio: 2, segments: 224, extentHalf: 2600, vegRadius: 470,
-    trees: 720, rocks: 380, bushes: 540, grassRadius: 98, grassCap: 2800,
+    pixelRatio: 2, segments: 288, extentHalf: 2600, vegRadius: 600,
+    trees: 1200, rocks: 380, bushes: 540, grassRadius: 98, grassCap: 2800,
+    fernCap: 650, flowerCap: 450, reedCap: 320,
     shadows: true, shadowSize: 2048,
   },
 };
@@ -185,6 +207,7 @@ class EarthApp {
   private sky: SkyRig | null = null;
   private textures: ProceduralTextures | null = null;
   private patch: GroundPatch | null = null;
+  private globeClouds: ReturnType<typeof createGlobeSky>["clouds"] | null = null;
   private vegetation: VegetationField | null = null;
   private player: Player | null = null;
   private controls: GroundControls | null = null;
@@ -241,7 +264,7 @@ class EarthApp {
       "globe-camera",
       INIT_ALPHA,
       INIT_BETA,
-      INIT_RADIUS,
+      globeFitRadius((this.engine.getRenderWidth() / Math.max(1, this.engine.getRenderHeight())), 0.8),
       Vector3.Zero(),
       this.scene,
     );
@@ -255,6 +278,7 @@ class EarthApp {
     this.camera.panningSensibility = 0;
     this.camera.wheelPrecision = 60;
     this.camera.pinchPrecision = 80;
+    this.frameGlobeOnNoon();
 
     this.globeHemi = new HemisphericLight("hemi", new Vector3(0, 1, 0), this.scene);
     this.globeHemi.intensity = 0.85;
@@ -278,8 +302,19 @@ class EarthApp {
       this.setLoading(frac, `Streaming globe imagery tiles (${done}/${total})…`);
     });
 
+    // The imagery pack is grayscale shaded relief (saturating it changes
+    // nothing); tint it from the land-cover grid, keeping pack luminance
+    // as relief shading. Land cover streams in parallel with the tiles;
+    // if it failed, the globe simply stays shaded-relief grey.
+    const landcoverOk = await this.landcoverPromise;
+    if (landcoverOk && this.sampler.landcoverReady) {
+      this.setLoading(0.95, "Colourising the globe…");
+      colorizeGlobeCanvas(canvas, (lat, lon) => this.sampler.classAt(lat, lon));
+    }
+
     this.setLoading(0.97, "Building the globe…");
     const globe = createGlobeMesh(this.scene, canvas);
+    this.globeClouds = createGlobeSky(this.scene).clouds;
     this.installPickingTarget(globe);
     this.canvas.addEventListener("dblclick", () => {
       if (this.mode === "globe" && this.selected) {
@@ -341,22 +376,51 @@ class EarthApp {
     });
   }
 
+  /**
+   * First paint: face the sub-solar longitude so the globe opens in daylight
+   * instead of whichever hemisphere happens to be night-side at launch.
+   * ArcRotateCamera places the camera at
+   * (cos a * sin b, cos b, sin a * sin b) * r, hence a = atan2(z, x).
+   */
+  private frameGlobeOnNoon(): void {
+    const now = new Date();
+    const utcHours =
+      now.getUTCHours() + now.getUTCMinutes() / 60 + now.getUTCSeconds() / 3600;
+    // Approximate sub-solar longitude (equation of time ignored, <= ~4 deg).
+    let lon = 180 - 15 * utcHours;
+    lon = ((lon + 540) % 360) - 180;
+    const sun = solarPosition(julianDayFromDate(now), 0, lon);
+    const lat = clamp(sun.declinationDegrees, -35, 35);
+    const phi = (lat * Math.PI) / 180;
+    const lambda = (lon * Math.PI) / 180;
+    const dir = ecefToBabylon(
+      Math.cos(phi) * Math.cos(lambda),
+      Math.cos(phi) * Math.sin(lambda),
+      Math.sin(phi),
+    ).normalize();
+    this.camera.alpha = Math.atan2(dir.z, dir.x);
+    this.camera.beta = clamp(Math.acos(clamp(dir.y, -1, 1)), 0.45, Math.PI - 0.45);
+  }
+
   private showUpdateBanner(info: UpdateInfo): void {
     if (document.getElementById("update-banner")) {
       return;
     }
     const banner = document.createElement("div");
     banner.id = "update-banner";
+    // On narrow phones the title row + buttons stack into two rows, so a
+    // centred pill at +58px lands on top of the EARTH title / build pill.
+    // There, drop below the header and stretch edge-to-edge instead.
+    const narrow = window.matchMedia("(max-width: 640px)").matches;
     banner.style.cssText = [
       "position:fixed",
-      "top:calc(env(safe-area-inset-top, 0px) + 58px)",
-      "left:50%",
-      "transform:translateX(-50%)",
+      narrow
+        ? "top:calc(env(safe-area-inset-top, 0px) + 118px);left:8px;right:8px"
+        : "top:calc(env(safe-area-inset-top, 0px) + 58px);left:50%;transform:translateX(-50%);max-width:min(92vw, 440px)",
       "z-index:60",
       "display:flex",
       "align-items:center",
       "gap:10px",
-      "max-width:min(92vw, 440px)",
       "padding:8px 8px 8px 16px",
       "border-radius:999px",
       "background:rgba(13,20,36,0.88)",
@@ -369,8 +433,16 @@ class EarthApp {
     ].join(";");
 
     const label = document.createElement("span");
-    label.textContent = `New version available (${info.tag})`;
-    label.style.cssText = "white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+    // flex + min-width:0 makes the ellipsis engage inside the pill instead
+    // of the label forcing the pill wider than the viewport.
+    label.style.cssText =
+      "flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+    const labelMain = document.createElement("span");
+    labelMain.textContent = narrow ? "Update available " : "New version available ";
+    const labelTag = document.createElement("span");
+    labelTag.textContent = `(${info.tag})`;
+    labelTag.style.cssText = "opacity:0.65";
+    label.append(labelMain, labelTag);
 
     const btn = document.createElement("button");
     btn.textContent = "Update";
@@ -467,18 +539,26 @@ class EarthApp {
     }
     this.renderLoopRunning = true;
     this.engine.runRenderLoop(() => {
-      const dt = Math.min(0.1, this.engine.getDeltaTime() / 1000);
-      this.elapsed += dt;
-      this.timeControl.tick();
-      if (this.mode === "ground" && this.groundScene) {
-        this.updateGround(dt);
-        this.groundScene.render();
-      } else {
-        this.updateGlobeSun();
-        this.scene.render();
-        if (this.mode === "globe") {
-          this.updateCenterChip();
+      try {
+        const dt = Math.min(0.1, this.engine.getDeltaTime() / 1000);
+        this.elapsed += dt;
+        if (this.globeClouds) {
+          this.globeClouds.rotation.y += dt * 0.004;
         }
+        this.timeControl.tick();
+        if (this.mode === "ground" && this.groundScene) {
+          this.updateGround(dt);
+          this.groundScene.render();
+        } else {
+          this.updateGlobeSun();
+          this.scene.render();
+          if (this.mode === "globe") {
+            this.updateCenterChip();
+          }
+        }
+      } catch (err) {
+        // A single bad frame must never freeze the simulation view.
+        console.error("tick error", err);
       }
     });
   }
@@ -750,12 +830,12 @@ class EarthApp {
         pos = new Vector3(0, this.groundHeightAtENU(0, 0), 0);
       }
       this.player.placeAt(pos, keepPlayerGeo ? this.player.yaw : 0);
-      veg.refreshGrass(
+      veg.refreshNearField(
         keepPlayerGeo ? keepPlayerGeo.latitude : lat,
         keepPlayerGeo ? keepPlayerGeo.longitude : lon,
         frame,
         q.grassRadius,
-        q.grassCap,
+        { grass: q.grassCap, ferns: q.fernCap, flowers: q.flowerCap, reeds: q.reedCap },
       );
       this.cameraSnapped = true;
     }
@@ -807,9 +887,9 @@ class EarthApp {
       }
       this.buildWorldAt(lat, lon, null);
       if (this.controls) {
-        this.controls.yaw = 0;
-        this.controls.elevation = 0.34;
-        this.controls.distance = 7.5;
+        this.controls.yaw = isShowcaseSite(lat, lon) ? -0.61 : 0;
+        this.controls.elevation = 0.42;
+        this.controls.distance = 9;
         this.controls.settings = this.settings;
       }
       this.smoothTarget = this.player.position.add(new Vector3(0, 1.55, 0));
@@ -879,7 +959,8 @@ class EarthApp {
     await this.tweenCamera(1700, (k) => {
       this.camera.alpha = start.alpha + (endAlpha - start.alpha) * k;
       this.camera.beta = start.beta + (INIT_BETA - start.beta) * k;
-      this.camera.radius = start.radius + (INIT_RADIUS - start.radius) * k;
+      this.camera.radius =
+        start.radius + (globeFitRadius((this.engine.getRenderWidth() / Math.max(1, this.engine.getRenderHeight())), this.camera.fov) - start.radius) * k;
       this.camera.setTarget(Vector3.Lerp(start.target, Vector3.Zero(), k));
     });
     this.camera.attachControl(this.canvas, true);
@@ -930,10 +1011,23 @@ class EarthApp {
     this.envLighting.apply(this.groundScene as Scene, state, player.position);
     this.sky.update(state, player.position, Math.min(dt, 0.1));
     animateWater(this.textures, this.elapsed);
+    this.vegetation?.animateWind(this.elapsed);
+    if (this.patch) {
+      animateMist(this.patch, this.elapsed);
+    }
 
     // Camera rig: smoothed chase target + orbit offset, ground-clamped.
-    const target = player.position.add(new Vector3(0, 1.55, 0));
-    if (this.cameraSnapped) {
+    let target = player.position.add(new Vector3(0, 1.55, 0));
+    if (!Number.isFinite(target.x + target.y + target.z)) {
+      // Poisoned position (diag46): fall back to the last good target.
+      target = Number.isFinite(this.smoothTarget.x + this.smoothTarget.y + this.smoothTarget.z)
+        ? this.smoothTarget.clone()
+        : new Vector3(0, 1.55, 0);
+    }
+    if (
+      this.cameraSnapped ||
+      !Number.isFinite(this.smoothTarget.x + this.smoothTarget.y + this.smoothTarget.z)
+    ) {
       this.smoothTarget.copyFrom(target);
       const off0 = cameraOffset(this.controls.yaw, this.controls.elevation);
       this.smoothCamPos.copyFrom(
@@ -980,8 +1074,14 @@ class EarthApp {
     }
     // Snap faster when collision truncated the segment so the camera
     // never lags into the hillside while pulling in.
+    if (!Number.isFinite(desired.x + desired.y + desired.z)) {
+      desired.copyFrom(this.smoothTarget);
+    }
     const kc = 1 - Math.exp(-(tLimit < 1 ? 30 : 18) * dt);
     this.smoothCamPos.copyFrom(Vector3.Lerp(this.smoothCamPos, desired, kc));
+    if (!Number.isFinite(this.smoothCamPos.x + this.smoothCamPos.y + this.smoothCamPos.z)) {
+      this.smoothCamPos.copyFrom(desired);
+    }
     const floorY = this.groundHeightAtENU(this.smoothCamPos.x, this.smoothCamPos.z) + 0.35;
     if (this.smoothCamPos.y < floorY) {
       this.smoothCamPos.y = floorY;
@@ -1002,12 +1102,17 @@ class EarthApp {
       this.vegetation &&
       this.vegetation.grassStale(playerGeo.latitude, playerGeo.longitude)
     ) {
-      this.vegetation.refreshGrass(
+      this.vegetation.refreshNearField(
         playerGeo.latitude,
         playerGeo.longitude,
         this.frame,
         this.quality.grassRadius,
-        this.quality.grassCap,
+        {
+          grass: this.quality.grassCap,
+          ferns: this.quality.fernCap,
+          flowers: this.quality.flowerCap,
+          reeds: this.quality.reedCap,
+        },
       );
     }
 
@@ -1137,7 +1242,7 @@ class EarthApp {
     el("btnReset").addEventListener("click", () => {
       this.camera.alpha = INIT_ALPHA;
       this.camera.beta = INIT_BETA;
-      this.camera.radius = INIT_RADIUS;
+      this.camera.radius = globeFitRadius((this.engine.getRenderWidth() / Math.max(1, this.engine.getRenderHeight())), this.camera.fov);
       this.camera.setTarget(Vector3.Zero());
     });
     el("btnDescend").addEventListener("click", () => {

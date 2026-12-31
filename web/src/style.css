@@ -602,6 +602,30 @@ body:not(.mode-ground) #groundHud {
   #groundCoordsChip {
     font-size: 11px;
     padding: 4px 8px;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #groundTopLeft {
+    min-width: 0;
+  }
+  #groundTopRight {
+    top: 106px;
+  }
+  #groundHint {
+    font-size: 11px;
+    max-width: 92vw;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.35;
+  }
+  #coordsChip {
+    max-width: 44vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .time-btn {
     min-height: 36px;

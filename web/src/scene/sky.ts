@@ -284,9 +284,11 @@ export class SkyRig {
   }
 }
 
+function cssSafe(v: number): number {
+  const n = Number.isFinite(v) ? clamp(v, 0, 1) : 0;
+  return Math.round(n * 255);
+}
+
 function css(c: Color3): string {
-  const r = Math.round(clamp(c.r, 0, 1) * 255);
-  const g = Math.round(clamp(c.g, 0, 1) * 255);
-  const b = Math.round(clamp(c.b, 0, 1) * 255);
-  return `rgb(${r},${g},${b})`;
+  return `rgb(${cssSafe(c.r)},${cssSafe(c.g)},${cssSafe(c.b)})`;
 }

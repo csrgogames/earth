@@ -12,15 +12,17 @@
 import {
   Color3,
   Mesh,
+  MeshBuilder,
   PBRMaterial,
   Scene,
   StandardMaterial,
+  Vector3,
   VertexBuffer,
   VertexData,
 } from "@babylonjs/core";
 import { LocalTangentFrame } from "../geo/geodesy";
 import { LandcoverClass, TerrainSampler, seabedShelfHeight } from "../geo/terrainSampler";
-import { fbm, lerp, smoothstep } from "../util/noise";
+import { fbm, lerp, mulberry32, smoothstep } from "../util/noise";
 import { ProceduralTextures } from "./proceduralTextures";
 
 export interface GroundPaletteEntry {
@@ -36,15 +38,15 @@ const CLASS_COLORS: Record<number, [number, number, number]> = {
   [LandcoverClass.Ice]: [0.92, 0.95, 0.98],
   [LandcoverClass.Desert]: [0.94, 0.76, 0.43],
   [LandcoverClass.Mountain]: [0.48, 0.44, 0.4],
-  [LandcoverClass.Tundra]: [0.5, 0.56, 0.42],
-  [LandcoverClass.Plain]: [0.44, 0.63, 0.33],
-  [LandcoverClass.Plateau]: [0.6, 0.63, 0.37],
-  [LandcoverClass.Lowland]: [0.36, 0.58, 0.31],
+  [LandcoverClass.Tundra]: [0.6, 0.66, 0.5],
+  [LandcoverClass.Plain]: [0.56, 0.74, 0.42],
+  [LandcoverClass.Plateau]: [0.68, 0.72, 0.46],
+  [LandcoverClass.Lowland]: [0.5, 0.72, 0.42],
   [LandcoverClass.Wetland]: [0.36, 0.39, 0.29],
-  [LandcoverClass.Valley]: [0.43, 0.62, 0.32],
-  [LandcoverClass.Foothills]: [0.54, 0.58, 0.36],
-  [LandcoverClass.Vegetated]: [0.33, 0.48, 0.25],
-  [LandcoverClass.Unknown]: [0.5, 0.58, 0.36],
+  [LandcoverClass.Valley]: [0.55, 0.73, 0.42],
+  [LandcoverClass.Foothills]: [0.62, 0.68, 0.44],
+  [LandcoverClass.Vegetated]: [0.47, 0.64, 0.35],
+  [LandcoverClass.Unknown]: [0.58, 0.68, 0.44],
 };
 
 const ROCK: [number, number, number] = [0.47, 0.44, 0.4];
@@ -84,6 +86,8 @@ function classColorAt(sampler: TerrainSampler, lat: number, lon: number): [numbe
 export interface GroundPatch {
   mesh: Mesh;
   water: Mesh;
+  /** Drifting ground-mist billboards (empty over oceans/deserts). */
+  mist: Mesh[];
   /** Coarse continuation of the same height field out to the sky dome. */
   skirt: Mesh;
   dispose: () => void;
@@ -190,6 +194,29 @@ export function buildGroundPatch(
         const beachT = smoothstep(2.6, 0.5, h) * smoothness(h);
         col = mixRgb(col, SAND, beachT * 0.85);
       }
+      // Wet shoreline band: dark saturated soil just above the waterline.
+      if (cls !== LandcoverClass.Ice) {
+        const wetT = smoothstep(1.4, 0.15, h) * smoothness(h);
+        if (wetT > 0) {
+          col = mixRgb(col, [0.2, 0.17, 0.12], wetT * 0.55);
+        }
+      }
+      // Leaf-litter mulch under forest (fine patch noise breaks the edge).
+      if (
+        cls === LandcoverClass.Vegetated ||
+        cls === LandcoverClass.Lowland ||
+        cls === LandcoverClass.Valley
+      ) {
+        const litterT = smoothstep(0.58, 0.8, patchFine) * (1 - rockT) * 0.45;
+        if (litterT > 0) {
+          col = mixRgb(col, [0.36, 0.28, 0.16], litterT);
+        }
+      }
+      // Shallow gravel bed just below the surface (visible through water).
+      if (h < 0.1 && h > -3.2) {
+        const gravelT = smoothstep(-3.2, -0.2, h) * 0.55;
+        col = mixRgb(col, [0.47, 0.44, 0.37], gravelT);
+      }
       // Underwater floor darkens with depth.
       if (h < 0) {
         const depthT = Math.min(1, -h / 60);
@@ -242,12 +269,29 @@ export function buildGroundPatch(
   // and as bump. Vertex colours multiply albedo in PBR (verified in QA
   // round m2); if a future Babylon drops that, colours vanish visibly.
   const material = new PBRMaterial("earth-ground-mat", scene);
-  material.albedoTexture = textures.groundDetail;
-  textures.groundDetail.uScale = (extentHalf * 2) / 12;
-  textures.groundDetail.vScale = (extentHalf * 2) / 12;
-  material.bumpTexture = textures.groundDetail;
+  // Class-aware detail: the forest-floor tile reads as green confetti on
+  // sand and dirt on snow (diag48 desert audit). Patch-centre class picks
+  // the neutral sand/snow tiles where they belong.
+  const centreCls = sampler.classAt(anchorLat, anchorLon);
+  material.albedoTexture =
+    centreCls === LandcoverClass.Desert
+      ? textures.sandFloor
+      : centreCls === LandcoverClass.Ice
+        ? textures.snowFloor
+        : textures.forestFloor;
+  const floorRepeat = (extentHalf * 2) / 9;
+  for (const t of [textures.forestFloor, textures.sandFloor, textures.snowFloor]) {
+    t.uScale = floorRepeat;
+    t.vScale = floorRepeat;
+  }
+  // No bump map: Babylon 8 bump strength is fixed, and full-strength bump
+  // over the detailed albedo read as mud. Roughness variation carries the
+  // micro-surface instead.
+  textures.forestFloorBump.uScale = floorRepeat;
+  textures.forestFloorBump.vScale = floorRepeat;
+  material.microSurfaceTexture = textures.forestFloorBump;
   material.metallic = 0;
-  material.roughness = 0.94;
+  material.roughness = 1.0;
   material.albedoColor = new Color3(1, 1, 1);
 
   const mesh = new Mesh("earth-ground", scene);
@@ -261,13 +305,14 @@ export function buildGroundPatch(
   // --- water plane at sea level -------------------------------------------
   const waterMat = new StandardMaterial("earth-water-mat", scene);
   waterMat.diffuseTexture = textures.waterRipple;
-  textures.waterRipple.uScale = 90;
-  textures.waterRipple.vScale = 90;
-  waterMat.diffuseColor = new Color3(0.045, 0.2, 0.3);
-  waterMat.specularColor = new Color3(0.55, 0.58, 0.62);
-  waterMat.specularPower = 180;
+  textures.waterRipple.uScale = 110;
+  textures.waterRipple.vScale = 110;
+  waterMat.diffuseColor = new Color3(0.05, 0.24, 0.33);
+  waterMat.specularColor = new Color3(0.85, 0.92, 1.0);
+  waterMat.specularPower = 260;
+  waterMat.emissiveColor = new Color3(0.008, 0.02, 0.03);
   textures.waterRipple.anisotropicFilteringLevel = 8;
-  waterMat.alpha = 0.9;
+  waterMat.alpha = 0.86;
   // Double-sided so the surface still renders when the camera dips just
   // under it while wading (Babylon flips normals for back faces).
   waterMat.sideOrientation = VertexData.DOUBLESIDE;
@@ -383,18 +428,75 @@ export function buildGroundPatch(
   skirt.isPickable = false;
   skirt.freezeWorldMatrix();
 
+  // --- drifting ground mist --------------------------------------------------
+  // Soft billboards hugging low ground near the anchor (forests, wetlands,
+  // valleys). Lit by the scene lights, so they dim naturally at night. A
+  // seeded scatter keeps rebuilds stable-looking; animateMist() drifts them.
+  const mist: Mesh[] = [];
+  let mistMat: StandardMaterial | null = null;
+  const anchorCls = sampler.classAt(anchorLat, anchorLon);
+  const mistClasses: number[] = [
+    LandcoverClass.Vegetated,
+    LandcoverClass.Lowland,
+    LandcoverClass.Valley,
+    LandcoverClass.Wetland,
+    LandcoverClass.Plain,
+    LandcoverClass.Unknown,
+  ];
+  if (mistClasses.includes(anchorCls)) {
+    mistMat = new StandardMaterial("earth-mist-mat", scene);
+    mistMat.diffuseTexture = textures.cloudPuff;
+    mistMat.diffuseColor = new Color3(0.78, 0.82, 0.88);
+    mistMat.specularColor = Color3.Black();
+    mistMat.alpha = 0.13;
+    mistMat.sideOrientation = VertexData.DOUBLESIDE;
+    mistMat.disableLighting = false;
+    const rand = mulberry32(2468);
+    for (let i = 0; i < 12; i++) {
+      const east = (rand() - 0.5) * extentHalf * 0.9;
+      const north = (rand() - 0.5) * extentHalf * 0.9;
+      const geo = frame.localToGeodetic(east, north, 0);
+      const gh = sampler.groundHeightAt(geo.latitude, geo.longitude);
+      if (gh < 0.2) {
+        continue;
+      }
+      const w = 55 + rand() * 95;
+      const m = MeshBuilder.CreatePlane(`earth-mist-${i}`, { width: w, height: w * 0.16 }, scene);
+      m.material = mistMat;
+      m.billboardMode = Mesh.BILLBOARDMODE_Y;
+      m.isPickable = false;
+      m.position = new Vector3(east, gh + 1.0 + rand() * 1.3, -north);
+      m.metadata = { baseX: east, baseZ: -north, phase: rand() * Math.PI * 2 };
+      mist.push(m);
+    }
+  }
+
   return {
     mesh,
     water,
     skirt,
+    mist,
     dispose: () => {
       mesh.dispose();
       water.dispose();
       skirt.dispose();
+      for (const m of mist) {
+        m.dispose();
+      }
+      mistMat?.dispose();
       material.dispose();
       waterMat.dispose();
     },
   };
+}
+
+/** Drift the ground-mist billboards (called per frame with elapsed seconds). */
+export function animateMist(patch: GroundPatch, tSeconds: number): void {
+  for (const m of patch.mist) {
+    const meta = m.metadata as { baseX: number; baseZ: number; phase: number };
+    m.position.x = meta.baseX + Math.sin(tSeconds * 0.045 + meta.phase) * 7;
+    m.position.z = meta.baseZ + Math.cos(tSeconds * 0.038 + meta.phase * 1.3) * 5;
+  }
 }
 
 /** Animate the water ripple (called per frame with elapsed seconds). */

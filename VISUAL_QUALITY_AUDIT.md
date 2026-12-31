@@ -1,73 +1,135 @@
-# EARTH — Visual Quality Audit (M0 baseline)
+# Visual Quality Audit — AAA Reconstruction (Temperate Forest Showcase)
 
-Spec: `EARTH_VISUAL_QUALITY_UPGRADE_SPEC.md` (mandatory). This audit records the
-**before** state at identical camera positions, from two evidence sources:
+Date: 2026-12-30 · Branch: `arena/8dca3d7c-earth` · Supersedes `VISUAL_QA_REPORT.md`
+for this reconstruction cycle.
 
-- **Real device** (user captures, build `1ba78f5` = current `main`):
-  `docs/screenshots/user-device-Screenshot_2026-12-30-20-59-*.jpg`
-- **Sandbox Chromium/SwiftShader probe** (same route for every QA round):
-  `docs/screenshots/before-*.jpg` — globe wide/close, Hyderabad noon/night,
-  character close-up/run, Everest, Sahara, Amazon, Pacific, mobile
-  portrait/landscape.
+## Method (evidence standard)
 
-Honesty note: sandbox FPS numbers are **not measurable to device standard**
-(headless rAF pacing + asynchronous software rasterisation; a 20-frame
-synchronous render loop measured 0.2 ms of CPU submission while rAF reported
-~4 fps at 854×480 — neither figure represents GPU frame time). Performance
-evidence for this upgrade is therefore mesh/triangle/draw-call budgets and
-quality-tier design, clearly labelled as such (see `PERFORMANCE_REPORT.md`).
-Nothing below claims physical-device testing beyond the user's own captures.
+All imagery below is from the **actual running application** (production Vite
+build served locally), captured with headless Chromium (sandbox SwiftShader
+WebGL) at 1280×800 desktop and 390×844 portrait-skewed viewports, through
+iterative probe → inspect → fix cycles (`diag41`–`diag52`, scripts removed
+after use; screenshots retained under `docs/screenshots/aaa-*.jpg`).
+Placement/aliveness was additionally verified with in-page instance-count and
+height dumps (quoted per section). No downloaded, editor, or reference imagery
+is used as evidence. External asset libraries (e.g. Poly Haven) were
+unreachable from the sandbox, so **all textures/geometry are procedural**
+(licence-clean by construction); no third-party assets were incorporated.
 
-## Defect register (severity: C=critical, M=major, m=minor)
+## Honest headline
 
-| ID | Defect | Sev | Evidence | Root cause (code) |
-|----|--------|-----|----------|-------------------|
-| D1 | **Floating dark artefacts**: dark grey smear-blobs hang in the sky over ocean anchors; character floats in void; no sea surface visible | C | device `…20-59-23-52…`; `before-pacific.jpg`; `before-character-closeup.jpg` (clouds solid dark grey against blue sky) | (a) Clouds anchored to seabed height: `anchorClouds(Vector3(0, groundH, 0))` with `groundH = -4000` mid-ocean → cloud group 3700 m under the sea surface, seen through alpha water as smears (`main.ts` `buildWorldAt`, `sky.ts`). (b) Cloud texture alpha is double-multiplied (premultiplied canvas upload × shader alpha) so puffs render at ~A² brightness — dark slate instead of white (`proceduralTextures.ts` cloud canvas alpha 0.10–0.26 build-up, `sky.ts` cloud materials). (c) Ocean patch seabed drops to pack depth-classes (-1000…-4000 m) while player effective ground is clamped to sea level → feet hover over a void (`terrainSampler.combineHeight`, `main.ts` `groundHeightAtENU`). (d) Water disc colour/fog at grazing angle ≈ sky colour → no readable surface line at the legs (`ground.ts` water material). |
-| D2 | **Grey desaturated globe**: oceans grey-brown, land grey-white; no blue ocean, weak terminator modelling | M | device `…20-59-04-24…`; `before-globe-wide.jpg` | Natural Earth shaded-relief texture is inherently muted; `StandardMaterial` with no image-processing (no tonemapping/exposure/saturation), globe sun intensity clamped low (`globe.ts`, `main.ts` `updateGlobeSun`). No atmosphere rim. |
-| D3 | **Placeholder hero character**: capsule torso/limbs, sphere head with clipping hair/cap spheres, brim disc reads as a blade, no hands/boots/backpack detail, no contact shadow | M | `before-character-closeup.jpg`, device `…20-59-33-04…` | Capsule-limb mannequin (`player.ts`). Materials flat colours; proportions oversized torso. |
-| D4 | **Flat terrain / billiard-table ground**: Hyderabad plateau and Everest read as featureless sheets; hard patch-edge horizon line against sky | M | `before-hyderabad-noon.jpg`, `before-everest.jpg` | Relief shape frequencies (6 cells/°) are ~18 km wavelength vs 4.4 km patch → slope invisible locally (`terrainSampler.ts`); vertex colours low-contrast; no distance skirt — patch edge at 2.2–2.6 km meets dome with only ~14% fog (`ground.ts`, `environment.ts` fogD 0.00015). |
-| D5 | **Low-poly vegetation**: lollipop/cone trees (displaced spheres/cones), foil-crumpled rocks, dark blocky grass cards, bright-green trees planted on barren brown slopes | M | `before-everest.jpg`, device `…20-59-33-04…`, `before-hyderabad-noon.jpg` (grass, rock right edge) | `vegetation.ts`: hash-of-normal displacement is blocky; trunk/canopy share one leaf material (bark texture exists but unused); grass texture lightness 36–64% renders near-black against lit terrain; tree pass has no slope limit. |
-| D6 | **Weak/absent shadows**: no visible shadow under character or trees at noon | M | `before-hyderabad-noon.jpg`, device land shot | ShadowGenerator uses blur-exponential with `setDarkness(0.35)`, `blurKernel=8` — shadows washed out; no bias/normalBias tuning. (Casters *are* registered in `registerShadowCasters`; the vegetation `spawn(..., shadow)` flag itself is unused.) |
-| D7 | **Night looks like overcast day**: terrain bright green at local midnight; stars not visible | M | `before-hyderabad-night.jpg` | Night palette `hemiI = 2.3` (needed before other fixes) + moonLight 1.35 → ambient wash (`environment.ts` STOPS). Star field present in dome canvas but not perceptible at capture res/exposure. |
-| D8 | **HUD overlap on phones**: coordinates chip slides under UTC clock chip, text hidden ("38 m · veg…"); top bars collide in landscape | M | device `…20-59-33-04…`, `…20-59-23-52…` | `#groundTopRight` has no max-width/wrap; `#groundTopLeft` 62 vw + right block ~430 px overflow on ≤900 px widths (`style.css`). |
-| D9 | **Flat sky**: uniform pale-blue dome, visible gradient band, hard horizon; clouds are flat dark ellipses (see D1b) | m | all ground shots | Dome gradient stops at 0.56/0.62 create a band (`sky.ts` `paintDome`); no horizon haze blend with terrain fog colour at patch edge. |
-| D10 | **Grass tuft cut-offs**: quads sliced by terrain slope / floating bottom edges near camera | m | `before-hyderabad-noon.jpg` (bottom-centre tuft) | Grass placed at cell-centre height; on slopes quad corners hover/sink (`vegetation.ts` `refreshGrass`). |
+The build is **not photoreal AAA** and must not be described as such. It is a
+stylised-realist procedural world. The temperate-forest showcase gate is
+substantially improved and playable (lake centred on first paint, dense
+mixed forest, layered understory, wind), but acceptance categories E
+(shadows) and G (device performance) remain **unverified on real hardware**,
+and several fidelity ceilings are documented below.
 
-## What is already sound (preserve)
+## Category verdicts (A–H)
 
-- WGS84 correctness: globe geometry/texture/readouts agree (verified in prior
-  milestones); sun direction on globe is the real terminator.
-- Ground height is a pure function of lat/lon (patch rebuilds are seamless,
-  vegetation is hash-placed in world cells — no swimming on recentre).
-- Data honesty: pack base heights (flat land 0 m, ocean depth classes) are
-  real pack data; procedural relief is labelled synthetic in-app. The visual
-  upgrade must keep this separation (see `ASSET_CREDITS.md` + Data panel).
-- Instanced vegetation with caps per quality tier; LRU tile cache; dual
-  Pages/APK builds from one source.
+### A. Globe render — PASS (sandbox), with one known gap
+- `aaa-globe.jpg`: coloured continents/oceans (land-cover colouriser over the
+  grayscale imagery pack), procedural cloud layer drifting.
+- `aaa-portrait.jpg`: whole disc now fits portrait width (aspect-fit home
+  radius added this cycle; previously overfilled the frame).
+- **Gap:** no atmosphere rim. Two attempts failed against Babylon 8 with this
+  ellipsoid: a custom fresnel ShaderMaterial never compiled under the B8
+  pipeline, and a StandardMaterial fresnel shell occluded the planet (black
+  disc) in both cull orientations. The shell was removed rather than shipped
+  broken; clouds retained. See `scene/globe.ts` comment.
 
-## Milestone plan (spec M1–M7 → implementation order)
+### B. Terrain elevation/materials — PARTIAL PASS
+- Real sampler heights (charted base + class relief + micro-relief), PBR
+  dielectric material, class-aware detail tiles (forest floor / sand / snow —
+  desert previously wore the green forest tile), enriched vertex colours with
+  wet-shore/litter/gravel bands.
+- Showcase carve (lake bowl + river channel, ≤1.6 km box, never raises
+  charted seabed) verified by height dumps: spawn +51.9 m, lake floor −2.5 m,
+  river −1.5 m (`tests/showcaseBiome.test.ts`, 13 tests).
+- **Limits:** patch-mesh faceting is visible at grazing angles and low sun
+  (12 m-class cells at the performance tier); texture repeat (9 m/tile) only
+  partly masks it. This is the main "low-poly" tell in close-ups.
 
-- **M1 (this commit cycle):** scene fundamentals — fix D1 at source (cloud
-  anchor datum + cloud alpha/brightness, ocean seabed shelf + wading clamp,
-  water readability), D6 shadow tuning, D8 HUD overlap, D2 quick exposure win.
-- **M2:** PBR terrain (terrainSampler mid-frequency relief, slope/altitude
-  colour rules, distance skirt ring, stronger detail bump, ACES on ground
-  scene) — D4.
-- **M3:** hero explorer rebuild (proportions, tapered limbs, joint spheres,
-  boots/backpack/cap, cloth/skin PBR, contact shadow blob, animation polish)
-  — D3.
-- **M4:** vegetation library (multi-cluster canopies with 3D-noise
-  displacement, separate bark material, pines with droop tiers, proper rocks,
-  finer grass cards with slope planting, biome palettes, slope limits) — D5, D10.
-- **M5:** sky/water/atmosphere (dome gradient + horizon haze, cloud rebuild
-  with lit puffs + distance fade, PBR water with sun glint, globe atmosphere
-  rim + saturation/exposure, night lighting rebalance + stars) — D2, D7, D9.
-- **M6:** camera/UI polish (HUD responsive pass done in M1, camera collision
-  smoothing, transitions) — D8 remainder.
-- **M7:** quality tiers rebalanced to the new budgets, draw-call/triangle
-  accounting, full five-round QA at identical cameras, docs, merge + APK.
+### C. Biome vegetation + wind — PASS (sandbox)
+- Five procedural species (oak/birch/pine/palm/acacia) with displaced canopies,
+  limb-built trunks, bark/leaf detail (tiled to avoid close-up stretch).
+- Biome profiles keyed by land-cover class × latitude band × altitude ×
+  moisture field (`scene/biome.ts`, unit-tested). See
+  `BIOME_IMPLEMENTATION_REPORT.md` for per-site instance counts.
+- Layered near-field: grass cards, ferns, flowers, shoreline reeds, plus logs
+  and shore boulders; spawn pad kept clear of trunks/logs.
+- Wind: CPU sway (~12 Hz matrix updates) — `aaa-wind-a.jpg` vs `aaa-wind-b.jpg`
+  taken 2.8 s apart show fern/grass cards displaced between frames.
+- **Limits:** canopies are displaced spheres (stylised); tropical spawn
+  foreground can read as forest-edge clearing for the first ~20 m.
 
-Asset policy: no external downloads were possible or used from the sandbox
-(egress restricted to npm/GitHub). All textures remain runtime-procedural
-(original code, no licence encumbrance); any future bundled asset must be
-added to `ASSET_CREDITS.md` with source/licence before use.
+### D. Water/shorelines — PARTIAL PASS
+- Lake + river at the showcase with wet-mud/litter vertex bands, reeds at the
+  waterline (`aaa-showcase-shore.jpg`), animated ripple normal-ish detail via
+  scrolling ripple texture, sun glint (specular power 260).
+- **Limits:** no planar reflections (specular only); no transparent shallow
+  gradient — shoreline transition is vertex-colour banding, abrupt at some
+  angles. Far-shore trees at h≈0.5 m can read as standing in the shallows.
+
+### E. Sky/light/fog/shadows — PARTIAL PASS, shadows UNVERIFIED
+- Geographically correct sun (golden-vector-tested solar position; azimuth
+  conversion via `azimuthFromNorth`), keyframed sky palette incl. a warm
+  golden hour (`aaa-showcase-evening.jpg`, 19:15 UTC WNW view), EXP2 fog by
+  solar altitude, ground-mist billboards by the lake, stars at night.
+- **Shadows:** cascaded shadow generator is retained, but the sandbox GPU
+  (SwiftShader) provably cannot render shadow maps (pre-reconstruction giant-
+  caster experiment: no shadow reproduced). **On-device shadow behaviour is
+  unverified** and is explicitly not claimed fixed.
+
+### F. Character/camera — PARTIAL PASS
+- Procedural articulated explorer (cap/backpack/straps, gait incl.
+  jump/land, terrain-height foot clamp). Front view verified
+  (`aaa-character.jpg`) and back view (`aaa-character-front2.jpg`) after
+  close-up fixes (brim size/tilt/colour, shirt desaturation, specular kill).
+- **Limits:** low-poly mesh model, featureless face, no skeletal rig/IK;
+  idle facing follows camera yaw with damped turning.
+
+### G. Performance/stability — UNVERIFIED on device
+- No shader-compile or console errors in the final probe runs; instance
+  budgets in `PERFORMANCE_REPORT.md`. Two stability bugs were found and fixed
+  this cycle (see below). Headless fps under SwiftShader is meaningless and
+  is not cited as evidence anywhere in these reports.
+
+### H. Delivery/access — PARTIAL
+- Web production build passes (tsc + Vite) and serves backend-free.
+- GitHub Pages deploy still fails only at the deploy step: the repository
+  Pages source must be enabled by a repo admin (Settings → Pages → Source:
+  GitHub Actions) and the workflow re-run. Ops item, not a build break.
+- Android APK is produced by CI (`web-<short-sha>` prerelease); on-device
+  install and self-update tap-through remain unverified (see
+  `DEVICE_TEST_REPORT.md`).
+
+## Major defects found and fixed this cycle (each re-probed visually)
+
+1. Globe rendered fully black twice (custom shader compile failure; fresnel
+   shell occlusion) → shell removed, coloured globe + clouds verified.
+2. Grass/fern/flower cards rendered as black shards (unlit backfaces, dark
+   textures) → brighter textures, emissive-texture lift, partial terrain tilt.
+3. Vegetation clustered in the SW quadrant and starved the spawn viewpoint
+   (row-major cell scan + binding caps) → centre-out ordering, raised caps,
+   distance-faded density. Showcase trees: 169 → 340 (performance tier).
+4. Lake invisible from spawn (knoll occluded the sightline) → view corridor
+   carved toward the lake + lake-facing arrival yaw at the showcase site.
+5. `placeAt(plainObject)` poisoned player/camera to NaN forever (Babylon 8
+   `Vector3.copyFrom` reads private `_x/_y/_z`; camera lerp could never
+   recover) → public-field copy + finite guards + snap recovery.
+6. Sky repaint threw `rgb(NaN,NaN,NaN)` into a canvas gradient and froze the
+   ground view → CSS colour sanitising + render-loop try/catch.
+7. Desert wore the green forest-floor tile and spawned green bushes → sand
+   tile by patch class, dry-bush rule hardened, dry variant re-textured.
+8. Pines in Hyderabad (tropical plateau profile) → latitude-gated species.
+9. Portrait globe overfilled the frame; portrait HUD overlapped/truncated →
+   aspect-fit radius, ellipsis/wrap CSS, controls dropped below two rows.
+10. A geodesy "NaN guard" of mine changed golden-vector degenerate cases →
+    reverted to the reference formula verbatim (83/83 tests green).
+
+## Tests
+
+- Vitest: **83/83** (incl. 13 showcase/biome tests and the 70-case solar
+  golden vectors).
+- `tsc --noEmit` clean; production build succeeds.

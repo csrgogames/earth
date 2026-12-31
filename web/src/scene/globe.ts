@@ -32,6 +32,7 @@ import {
   type GeodeticPosition,
 } from "../geo/geodesy";
 import { numberOfXTilesAtLevel, numberOfYTilesAtLevel } from "../geo/tiling";
+import { fbm } from "../util/noise";
 
 export const GLOBE_RADIUS = 100;
 const SCALE = GLOBE_RADIUS / SEMI_MAJOR_AXIS;
@@ -66,9 +67,10 @@ export async function buildGlobeCanvas(
   const total = nx * ny;
   let done = 0;
   const jobs: Promise<void>[] = [];
-  // The Natural Earth shaded-relief pack is deliberately muted; a baked
-  // saturation lift (canvas filter, ignored where unsupported) restores
-  // blue oceans / warm land without touching geography. Appearance only.
+  // The Natural Earth pack is pure grayscale shaded relief, so a saturation
+  // lift would change nothing. Colour is applied afterwards from the
+  // land-cover grid (colorizeGlobeCanvas in globeColors.ts); the mild
+  // contrast lift below only deepens the relief shading. Appearance only.
   try {
     ctx.filter = "saturate(1.32) contrast(1.04)";
   } catch {
@@ -220,6 +222,75 @@ export function createGlobeMesh(scene: Scene, canvas: HTMLCanvasElement): Mesh {
   mesh.material = material;
   mesh.isPickable = true;
   return mesh;
+}
+
+export interface GlobeSky {
+  clouds: Mesh;
+}
+
+/**
+ * Procedural equirect cloud layer for the globe. (An earlier fresnel
+ * atmosphere shell was removed: with this ellipsoid winding it occluded
+ * the planet under Babylon 8 culling in both orientations — see audit.)
+ * The cloud texture is generated from tileable fbm (period-wrapped in u so
+ * the lon seam is invisible); the glow is the classic back-side fresnel
+ * shell. Both are pure presentation layers over the imagery globe.
+ */
+export function createGlobeSky(scene: Scene): GlobeSky {
+  const data = buildEllipsoidArrays(120, 60);
+
+  // --- cloud layer ---------------------------------------------------------
+  const cw = 768;
+  const ch = 384;
+  const cloudCanvas = document.createElement("canvas");
+  cloudCanvas.width = cw;
+  cloudCanvas.height = ch;
+  const cctx = cloudCanvas.getContext("2d");
+  if (cctx !== null) {
+    const image = cctx.createImageData(cw, ch);
+    for (let y = 0; y < ch; y++) {
+      for (let x = 0; x < cw; x++) {
+        const u = (x / cw) * 9;
+        const v = fbm(u, (y / ch) * 4.5, 3311, 5, 9, 9);
+        const cov = Math.min(1, Math.max(0, (v - 0.52) / 0.24));
+        const i = (y * cw + x) * 4;
+        const shade = 205 + v * 50;
+        image.data[i] = shade;
+        image.data[i + 1] = shade;
+        image.data[i + 2] = Math.min(255, shade + 8);
+        image.data[i + 3] = cov * 235;
+      }
+    }
+    cctx.putImageData(image, 0, 0);
+  }
+  const cloudTex = new DynamicTexture("globe-clouds", cloudCanvas, scene, true);
+  cloudTex.hasAlpha = true;
+  cloudTex.wrapU = Texture.WRAP_ADDRESSMODE;
+  cloudTex.wrapV = Texture.CLAMP_ADDRESSMODE;
+  cloudTex.vScale = -1;
+  cloudTex.vOffset = 1;
+  cloudTex.update();
+
+  const cloudMat = new StandardMaterial("globe-cloud-mat", scene);
+  cloudMat.diffuseTexture = cloudTex;
+  cloudMat.useAlphaFromDiffuseTexture = true;
+  cloudMat.disableLighting = true;
+  cloudMat.alpha = 0.9;
+  cloudMat.emissiveColor = new Color3(1, 1, 1);
+  cloudMat.specularColor = Color3.Black();
+
+  const clouds = new Mesh("globe-clouds-mesh", scene);
+  const cloudData = new VertexData();
+  cloudData.positions = data.positions;
+  cloudData.normals = data.normals;
+  cloudData.uvs = data.uvs;
+  cloudData.indices = data.indices;
+  cloudData.applyToMesh(clouds);
+  clouds.material = cloudMat;
+  clouds.scaling = new Vector3(1.012, 1.012, 1.012);
+  clouds.isPickable = false;
+
+  return { clouds };
 }
 
 /** Small marker sphere dropped at the selected geographic point. */
